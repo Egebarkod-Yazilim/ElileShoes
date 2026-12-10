@@ -1,0 +1,113 @@
+﻿@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Services.Catalog
+@using Nop.Services.Security
+@using Nop.Services.Seo
+@using Nop.Services.Stores
+@using Nop.Web.Factories
+@using Nop.Web.Framework.Mvc.Routing
+@inject IAclService aclService
+@inject ICategoryService categoryService
+@inject IProductModelFactory productModelFactory
+@inject IProductService productService
+@inject IStoreContext storeContext
+@inject IStoreMappingService storeMappingService
+@inject IUrlRecordService urlRecordService
+@{
+    const string categorySlug = "yeni-eklenen-modeller";
+    const string categoryName = "Yeni Eklenen Modeller";
+
+    var categoryId = 0;
+    var record = await urlRecordService.GetBySlugAsync(categorySlug);
+    if (record is not null && record.IsActive &&
+        string.Equals(record.EntityName, nameof(Category), StringComparison.OrdinalIgnoreCase))
+    {
+        categoryId = record.EntityId;
+    }
+
+    if (categoryId <= 0)
+    {
+        var categories = await categoryService.GetAllCategoriesAsync(showHidden: true);
+        categoryId = categories.FirstOrDefault(c =>
+            !c.Deleted && string.Equals(c.Name, categoryName, StringComparison.OrdinalIgnoreCase))?.Id ?? 0;
+    }
+
+    if (categoryId <= 0)
+    {
+        return;
+    }
+
+    var store = await storeContext.GetCurrentStoreAsync();
+    var products = await productService.SearchProductsAsync(
+        pageSize: 24,
+        categoryIds: new List<int> { categoryId },
+        storeId: store.Id,
+        visibleIndividuallyOnly: true,
+        orderBy: ProductSortingEnum.CreatedOn);
+
+    var available = new List<Product>();
+    foreach (var product in products)
+    {
+        if (!await aclService.AuthorizeAsync(product) || !await storeMappingService.AuthorizeAsync(product))
+            continue;
+        if (!productService.ProductIsAvailable(product) || !product.VisibleIndividually)
+            continue;
+        available.Add(product);
+    }
+
+    if (!available.Any())
+    {
+        return;
+    }
+
+    var category = await categoryService.GetCategoryByIdAsync(categoryId);
+    if (category is null)
+    {
+        return;
+    }
+
+    var items = (await productModelFactory.PrepareProductOverviewModelsAsync(available, true, true)).ToList();
+    var seName = await urlRecordService.GetSeNameAsync(category, 0, true, ensureTwoPublishedLanguages: false);
+    var viewAllUrl = Url.RouteUrl(NopRoutingDefaults.RouteName.Generic.Category, new { SeName = seName }) ?? $"/{seName}";
+}
+<section class="DYSHOES-picked DYSHOES-new-models" data-DYSHOES-product-carousel aria-labelledby="DYSHOES-new-models-title">
+    <header class="DYSHOES-picked-bar DYSHOES-section-head">
+        <div class="DYSHOES-picked-label">
+            <span class="DYSHOES-picked-rule" aria-hidden="true"></span>
+            <p class="DYSHOES-eyebrow">Yeni gelenler</p>
+            <span class="DYSHOES-picked-rule" aria-hidden="true"></span>
+        </div>
+        <h2 id="DYSHOES-new-models-title" class="DYSHOES-section-title">Yeni Eklenen Modeller</h2>
+        <p class="DYSHOES-carousel-viewall">
+            <a href="@viewAllUrl">TÃ¼mÃ¼nÃ¼ gÃ¶r</a>
+        </p>
+    </header>
+
+    <div class="DYSHOES-picked-carousel">
+        <div class="DYSHOES-picked-fade DYSHOES-picked-fade--left" aria-hidden="true"></div>
+        <div class="DYSHOES-picked-fade DYSHOES-picked-fade--right" aria-hidden="true"></div>
+
+        <button type="button" class="DYSHOES-picked-nav DYSHOES-picked-nav--prev" aria-label="Ã–nceki Ã¼rÃ¼nler">
+            <span aria-hidden="true"></span>
+        </button>
+        <button type="button" class="DYSHOES-picked-nav DYSHOES-picked-nav--next" aria-label="Sonraki Ã¼rÃ¼nler">
+            <span aria-hidden="true"></span>
+        </button>
+
+        <div class="swiper DYSHOES-picked-swiper">
+            <div class="swiper-wrapper">
+                @foreach (var item in items)
+                {
+                    <div class="swiper-slide">
+                        @await Html.PartialAsync("_ProductBox", item)
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="DYSHOES-picked-progress" aria-hidden="true">
+            <span class="DYSHOES-picked-progress-bar"></span>
+        </div>
+    </div>
+</section>
+

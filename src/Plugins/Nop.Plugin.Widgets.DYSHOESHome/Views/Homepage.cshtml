@@ -1,0 +1,181 @@
+@model HomepageViewModel
+@using Nop.Web.Framework.UI
+
+@{
+    NopHtml.AppendCssFileParts("~/lib_npm/swiper/swiper-bundle.min.css");
+    NopHtml.AppendCssFileParts("~/Plugins/Widgets.DYSHOESHome/Content/css/DYSHOES-home.css");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/swiper/swiper-bundle.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/Plugins/Widgets.DYSHOESHome/Content/js/DYSHOES-home.js");
+}
+
+<div class="DYSHOES-home">
+    @{ ViewData["StoreName"] = Model.StoreName; }
+    @if (Model.ShowHeroBanners && Model.HeroBanners.Any())
+    {
+        var firstHero = Model.HeroBanners[0];
+        var lcpUrl = !string.IsNullOrWhiteSpace(firstHero.MobilePictureUrl)
+            ? firstHero.MobilePictureUrl
+            : (!string.IsNullOrWhiteSpace(firstHero.PictureUrl) ? firstHero.PictureUrl : null);
+        if (!string.IsNullOrWhiteSpace(lcpUrl))
+        {
+            NopHtml.AddHeadCustomParts($"<link rel=\"preload\" as=\"image\" href=\"{lcpUrl}\" fetchpriority=\"high\">");
+        }
+        <section class="DYSHOES-hero-slider"
+                 aria-label="Kampanyalar"
+                 data-hero-autoplay="@Model.HeroSliderAutoplay.ToString().ToLowerInvariant()"
+                 data-hero-delay="@Model.HeroSliderDelayMs"
+                 data-hero-loop="@Model.HeroSliderLoop.ToString().ToLowerInvariant()"
+                 data-hero-pagination="@Model.HeroSliderPagination.ToString().ToLowerInvariant()">
+            <div class="swiper DYSHOES-hero-swiper">
+                <div class="swiper-wrapper">
+                    @{ var heroIndex = 0; }
+                    @foreach (var banner in Model.HeroBanners)
+                    {
+                        var isFirstHero = heroIndex == 0;
+                        var href = string.IsNullOrWhiteSpace(banner.LinkUrl) ? "#" : banner.LinkUrl;
+                        var desktopSrc = !string.IsNullOrWhiteSpace(banner.PictureUrl) ? banner.PictureUrl : banner.MobilePictureUrl;
+                        var mobileSrc = !string.IsNullOrWhiteSpace(banner.MobilePictureUrl) ? banner.MobilePictureUrl : banner.PictureUrl;
+                        var hasMobile = !string.IsNullOrWhiteSpace(banner.MobilePictureUrl);
+                        var hasVideo = !string.IsNullOrWhiteSpace(banner.VideoUrl);
+                        var hasImage = !string.IsNullOrWhiteSpace(desktopSrc) || !string.IsNullOrWhiteSpace(mobileSrc);
+                        <div class="swiper-slide">
+                            <a class="DYSHOES-hero-slide @(hasMobile ? "has-mobile-picture" : null) @(hasVideo ? "has-video" : null) @(hasImage ? "has-image" : null)" href="@href" @(href == "#" ? "aria-disabled=true" : null)>
+                                @if (hasImage)
+                                {
+                                    @* Single responsive image — avoids double download / CLS. *@
+                                    <picture>
+                                        @if (!string.IsNullOrWhiteSpace(mobileSrc) && !string.Equals(mobileSrc, desktopSrc, StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <source media="(max-width: 767px)" srcset="@mobileSrc" />
+                                        }
+                                        <img class="DYSHOES-hero-picture"
+                                             src="@desktopSrc"
+                                             alt="@banner.Title"
+                                             width="1920"
+                                             height="840"
+                                             decoding="async"
+                                             loading="@(isFirstHero ? "eager" : "lazy")"
+                                             @(isFirstHero ? Html.Raw("fetchpriority=\"high\"") : null) />
+                                    </picture>
+                                }
+                                @if (hasVideo)
+                                {
+                                    @* Desktop enrichment only; image remains LCP on mobile. *@
+                                    <video class="DYSHOES-hero-slide-video"
+                                           muted
+                                           loop
+                                           playsinline
+                                           preload="none"
+                                           poster="@(string.IsNullOrWhiteSpace(banner.PictureUrl) ? null : banner.PictureUrl)"
+                                           data-desktop-only="true">
+                                        <source data-src="@banner.VideoUrl" />
+                                    </video>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(banner.Title) || !string.IsNullOrWhiteSpace(banner.Subtitle))
+                                {
+                                    <span class="DYSHOES-hero-slide-copy">
+                                        <span class="DYSHOES-hero-slide-brand" aria-hidden="true">@Model.StoreName</span>
+                                        @if (!string.IsNullOrWhiteSpace(banner.Title))
+                                        {
+                                            <span class="DYSHOES-hero-slide-title">@banner.Title</span>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(banner.Subtitle))
+                                        {
+                                            <span class="DYSHOES-hero-slide-sub">@banner.Subtitle</span>
+                                        }
+                                    </span>
+                                }
+                            </a>
+                        </div>
+                        heroIndex++;
+                    }
+                </div>
+                @if (Model.HeroSliderPagination && Model.HeroBanners.Count > 1)
+                {
+                    <div class="swiper-pagination DYSHOES-hero-pagination"></div>
+                }
+            </div>
+        </section>
+    }
+
+    @{
+        var newsletterSections = Model.ProductSections
+            .Where(s => s.Carousel?.Title?.Contains("Yeni Loafer", StringComparison.OrdinalIgnoreCase) == true
+                || s.Carousel?.Title?.Contains("Zamansız", StringComparison.OrdinalIgnoreCase) == true)
+            .ToList();
+        var mainSections = Model.ProductSections.Except(newsletterSections).ToList();
+        var terlikSection = mainSections.FirstOrDefault(s =>
+            s.Carousel?.Title?.Contains("Stil Sahibi Terlikler", StringComparison.OrdinalIgnoreCase) == true
+            || s.Carousel?.Title?.Contains("Doğal Dokular", StringComparison.OrdinalIgnoreCase) == true);
+        var terlikBanners = terlikSection is null
+            ? new List<WideBannerModel>()
+            : Model.WideBanners.ToList();
+        var remainingBanners = Model.WideBanners.Except(terlikBanners).ToList();
+        var endBanners = remainingBanners
+            .Where(b => b.InsertAfterIndex < 0 || b.InsertAfterIndex >= 99)
+            .ToList();
+    }
+
+    @{
+        var categoryBannersRendered = false;
+    }
+    @foreach (var section in mainSections)
+    {
+        if (terlikSection is not null && ReferenceEquals(section, terlikSection))
+        {
+            foreach (var banner in terlikBanners)
+            {
+                @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_DYSHOESWideBanner.cshtml", banner)
+            }
+        }
+
+        @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_DYSHOESProductCarousel.cshtml", section.Carousel)
+
+        @foreach (var banner in remainingBanners.Where(b => b.InsertAfterIndex == section.SectionIndex))
+        {
+            @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_DYSHOESWideBanner.cshtml", banner)
+        }
+
+        @if (Model.ShowCategoryBanners && !categoryBannersRendered && section.SectionIndex == Model.CategoryBannersInsertAfterIndex)
+        {
+            categoryBannersRendered = true;
+            @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_DYSHOESCategoryBanners.cshtml", Model.CategoryBanners)
+        }
+    }
+
+    @foreach (var banner in endBanners)
+    {
+        @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_DYSHOESWideBanner.cshtml", banner)
+    }
+
+    @if (Model.ShowCategoryBanners && !categoryBannersRendered)
+    {
+        @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_DYSHOESCategoryBanners.cshtml", Model.CategoryBanners)
+    }
+
+    @foreach (var section in newsletterSections)
+    {
+        @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_DYSHOESProductCarousel.cshtml", section.Carousel)
+    }
+
+    @if (Model.ShowNewsletter)
+    {
+        <section class="DYSHOES-newsletter" aria-label="Bülten">
+            <div class="DYSHOES-newsletter-inner">
+                @if (!string.IsNullOrWhiteSpace(Model.NewsletterTitle))
+                {
+                    <h2 class="DYSHOES-newsletter-title">@Model.NewsletterTitle</h2>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.NewsletterText))
+                {
+                    <p class="DYSHOES-newsletter-text">@Model.NewsletterText</p>
+                }
+                <div class="DYSHOES-newsletter-form">
+                    @await Component.InvokeAsync(typeof(Nop.Web.Components.NewsLetterBoxViewComponent))
+                </div>
+            </div>
+        </section>
+    }
+</div>
+
+

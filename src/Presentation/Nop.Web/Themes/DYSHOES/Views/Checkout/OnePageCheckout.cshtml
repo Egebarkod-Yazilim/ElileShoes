@@ -1,0 +1,263 @@
+﻿@model OnePageCheckoutModel
+@using Nop.Core
+@using Nop.Services.Customers
+@inject IWebHelper webHelper
+@inject IWorkContext workContext
+@inject ICustomerService customerService
+@{
+    Layout = "_ColumnsOne";
+
+    var storeLocation = webHelper.GetStoreLocation();
+    var customer = await workContext.GetCurrentCustomerAsync();
+    var isGuest = await customerService.IsGuestAsync(customer);
+
+    NopHtml.AddTitleParts(T("PageTitle.Checkout").Text);
+    NopHtml.AppendPageCssClassParts("html-checkout-page");
+    NopHtml.AppendPageCssClassParts("html-DYSHOES-checkout");
+
+    var billingAddressStepNumber = 1;
+    var shippingAddressStepNumber = 2;
+    var shippingMethodStepNumber = 3;
+    var paymentMethodStepNumber = 4;
+    var paymentInfoStepNumber = 5;
+    var confirmOrderStepNumber = 6;
+    if (!Model.ShippingRequired)
+    {
+        paymentMethodStepNumber -= 2;
+        paymentInfoStepNumber -= 2;
+        confirmOrderStepNumber -= 2;
+    }
+    if (Model.DisableBillingAddressCheckoutStep)
+    {
+        shippingAddressStepNumber--;
+        shippingMethodStepNumber--;
+        paymentMethodStepNumber--;
+        paymentInfoStepNumber--;
+        confirmOrderStepNumber--;
+    }
+}
+
+<script src="~/js/public.accordion.js" asp-location="Footer"></script>
+<script src="~/js/public.onepagecheckout.js" asp-location="Footer"></script>
+<script src="~/Themes/DYSHOES/Content/js/DYSHOES-onepagecheckout.js" asp-location="Footer"></script>
+
+<div class="page checkout-page DYSHOES-checkout-page">
+    <div class="page-body checkout-data">
+        <div class="DYSHOES-checkout-layout">
+            <div class="DYSHOES-checkout-main">
+                <a class="DYSHOES-checkout-back" href="@Url.RouteUrl(NopRouteNames.General.CART)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg> Sepetim
+                </a>
+
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OpcContentBefore, additionalData = Model })
+
+                <ol class="opc DYSHOES-opc" id="checkout-steps">
+                    <li id="opc-billing" class="tab-section allow">
+                        <div class="step-title">
+                            <span class="number">@billingAddressStepNumber</span>
+                            <h2 class="title">Teslimat Adresi</h2>
+                        </div>
+                        <div id="checkout-step-billing" class="step a-item" style="display: none;">
+                            <div class="DYSHOES-step-summary DYSHOES-address-summary-card" id="billing-step-summary" style="display:none;">
+                                <div class="DYSHOES-address-summary-head">
+                                    <h3 class="DYSHOES-address-summary-title">
+                                        Teslimat Adresi
+                                        <span class="DYSHOES-address-summary-check" aria-hidden="true">âœ“</span>
+                                    </h3>
+                                    <button type="button" class="DYSHOES-address-summary-edit" onclick="DYSHOESCheckout.editBillingStep(); return false;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4l10.5-10.5a1.8 1.8 0 0 0 0-2.5l-2-2a1.8 1.8 0 0 0-2.5 0L4 16v4z" stroke="currentColor" stroke-width="1.6"/></svg>
+                                        Düzenle
+                                    </button>
+                                </div>
+                                <div class="DYSHOES-address-summary-body" id="billing-summary-body"></div>
+                                <label class="DYSHOES-billing-diff">
+                                    <input type="checkbox" id="DYSHOES-different-billing" />
+                                    Fatura adresim farklı olsun
+                                </label>
+                            </div>
+                            <div class="DYSHOES-checkout-card DYSHOES-step-panel" id="billing-step-panel">
+                                <form id="co-billing-form" action="" method="post">
+                                    <div id="checkout-billing-load">
+                                        @await Html.PartialAsync("OpcBillingAddress", Model.BillingAddress)
+                                    </div>
+                                </form>
+                                <script asp-location="Footer">
+                                    Billing.init('#co-billing-form', '@(storeLocation)checkout/GetAddressById/',
+                                        '@(storeLocation)checkout/OpcSaveBilling/',
+                                        @(Model.DisableBillingAddressCheckoutStep.ToString().ToLowerInvariant()),
+                                        @(isGuest.ToString().ToLowerInvariant()));
+                                    if ($("#billing-address-select").length > 0) {
+                                        Billing.newAddress(!$('#billing-address-select').val());
+                                    }
+                                </script>
+                                <div class="buttons DYSHOES-checkout-actions" id="billing-buttons-container">
+                                    <button id="save-billing-address-button" type="button" class="button-1 DYSHOES-checkout-btn DYSHOES-checkout-btn--secondary" style="display: none" onclick="Billing.saveEditAddress('@(storeLocation)checkout/SaveEditBillingAddress/'); return false;">@T("Common.Save")</button>
+                                    <button type="button" name="save" class="button-1 DYSHOES-checkout-btn DYSHOES-checkout-btn--primary new-address-next-step-button" onclick="Billing.save()">Oluştur</button>
+                                    <span class="please-wait" id="billing-please-wait" style="display: none;">@T("Common.LoadingNextStep")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    @if (Model.ShippingRequired)
+                    {
+                        <li id="opc-shipping" class="tab-section">
+                            <div class="step-title">
+                                <span class="number">@shippingAddressStepNumber</span>
+                                <h2 class="title">@T("Checkout.ShippingAddress")</h2>
+                            </div>
+                            <div id="checkout-step-shipping" class="step a-item" style="display: none;">
+                                <div class="DYSHOES-checkout-card">
+                                    <form action="" id="co-shipping-form" method="post">
+                                        <div id="checkout-shipping-load"></div>
+                                    </form>
+                                    <script asp-location="Footer">
+                                        Shipping.init('#co-shipping-form', '@(storeLocation)checkout/OpcSaveShipping/');
+                                        if ($("#shipping-address-select").length > 0) {
+                                            Shipping.newAddress($('#shipping-address-select').val(), @Model.BillingAddress.BillingNewAddress.Id);
+                                        }
+                                    </script>
+                                    <div class="buttons DYSHOES-checkout-actions" id="shipping-buttons-container">
+                                        @if (!Model.DisableBillingAddressCheckoutStep)
+                                        {
+                                            <p class="back-link DYSHOES-checkout-back-step">
+                                                <a href="#" onclick="Checkout.back(); return false;"><small>&laquo; </small>@T("Common.Back")</a>
+                                            </p>
+                                        }
+                                        <span id="edit-shipping-address-buttons">
+                                            <button id="save-shipping-address-button" type="button" class="button-1 DYSHOES-checkout-btn DYSHOES-checkout-btn--secondary" style="display: none" onclick="Shipping.saveEditAddress('@(storeLocation)checkout/SaveEditShippingAddress/'); return false;">@T("Common.Save")</button>
+                                        </span>
+                                        <button type="button" class="button-1 DYSHOES-checkout-btn DYSHOES-checkout-btn--primary new-address-next-step-button" onclick="Shipping.save()">Devam Et</button>
+                                        <span id="shipping-please-wait" class="please-wait" style="display: none;">@T("Common.LoadingNextStep")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li id="opc-shipping_method" class="tab-section">
+                            <div class="step-title">
+                                <span class="number">@shippingMethodStepNumber</span>
+                                <h2 class="title">Kargo Seçenekleri</h2>
+                            </div>
+                            <div id="checkout-step-shipping-method" class="step a-item" style="display: none;">
+                                <div class="DYSHOES-step-summary DYSHOES-shipping-summary-card" id="shipping-method-step-summary" style="display:none;">
+                                    <div class="DYSHOES-address-summary-head">
+                                        <h3 class="DYSHOES-checkout-block-title">Kargo Seçenekleri</h3>
+                                        <button type="button" class="DYSHOES-address-summary-edit" onclick="DYSHOESCheckout.editShippingMethodStep(); return false;">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4l10.5-10.5a1.8 1.8 0 0 0 0-2.5l-2-2a1.8 1.8 0 0 0-2.5 0L4 16v4z" stroke="currentColor" stroke-width="1.6"/></svg>
+                                            Düzenle
+                                        </button>
+                                    </div>
+                                    <div class="DYSHOES-shipping-summary-box" id="shipping-method-summary-body"></div>
+                                </div>
+                                <div class="DYSHOES-checkout-card DYSHOES-step-panel" id="shipping-method-step-panel">
+                                    <h3 class="DYSHOES-checkout-block-title">Kargo Seçenekleri</h3>
+                                    <form id="co-shipping-method-form" action="" method="post">
+                                        <div id="checkout-shipping-method-load"></div>
+                                        <script asp-location="Footer">
+                                            var localized_data = {
+                                                NotAvailableMethodsError: "@T("ShippingMethod.NotAvailableMethodsError")",
+                                                SpecifyMethodError: "@T("ShippingMethod.SpecifyMethodError")"
+                                            };
+                                            ShippingMethod.init('#co-shipping-method-form', '@(storeLocation)checkout/OpcSaveShippingMethod/', localized_data);
+                                        </script>
+                                        <div class="buttons DYSHOES-checkout-actions DYSHOES-checkout-actions--hidden" id="shipping-method-buttons-container">
+                                            <button type="button" class="button-1 DYSHOES-checkout-btn DYSHOES-checkout-btn--primary shipping-method-next-step-button" onclick="ShippingMethod.save()">Devam Et</button>
+                                            <span id="shipping-method-please-wait" class="please-wait" style="display: none;">@T("Common.LoadingNextStep")</span>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                    <li id="opc-payment_method" class="tab-section">
+                        <div class="step-title">
+                            <span class="number">@paymentMethodStepNumber</span>
+                            <h2 class="title">Ödeme Yöntemleri</h2>
+                        </div>
+                        <div id="checkout-step-payment-method" class="step a-item" style="display: none;">
+                            <div class="DYSHOES-checkout-card DYSHOES-step-panel" id="payment-method-step-panel">
+                                <h3 class="DYSHOES-checkout-block-title">Ödeme Yöntemleri</h3>
+                                <form action="" id="co-payment-method-form" method="post">
+                                    <div id="checkout-payment-method-load"></div>
+                                </form>
+                                <script asp-location="Footer">
+                                    var localized_data = {
+                                        NotAvailableMethodsError: "@T("PaymentMethod.NotAvailableMethodsError")",
+                                        SpecifyMethodError: "@T("PaymentMethod.SpecifyMethodError")"
+                                    };
+                                    PaymentMethod.init('#co-payment-method-form', '@(storeLocation)checkout/OpcSavePaymentMethod/', localized_data);
+                                </script>
+                                <div class="buttons DYSHOES-checkout-actions" id="payment-method-buttons-container">
+                                    <button type="button" name="save" class="button-1 DYSHOES-checkout-btn DYSHOES-checkout-btn--primary payment-method-next-step-button" onclick="PaymentMethod.save()">Ödemeye Geç</button>
+                                    <span class="please-wait" id="payment-method-please-wait" style="display: none;">@T("Common.LoadingNextStep")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li id="opc-payment_info" class="tab-section">
+                        <div class="step-title">
+                            <span class="number">@paymentInfoStepNumber</span>
+                            <h2 class="title">@T("Checkout.PaymentInfo")</h2>
+                        </div>
+                        <div id="checkout-step-payment-info" class="step a-item" style="display: none;">
+                            <div class="DYSHOES-checkout-card">
+                                <form action="" id="co-payment-info-form" method="post">
+                                    <div id="checkout-payment-info-load"></div>
+                                </form>
+                                <script asp-location="Footer">
+                                    PaymentInfo.init('#co-payment-info-form', '@(storeLocation)checkout/OpcSavePaymentInfo/');
+                                </script>
+                                <div class="buttons DYSHOES-checkout-actions" id="payment-info-buttons-container">
+                                    <p class="back-link DYSHOES-checkout-back-step">
+                                        <a href="#" onclick="Checkout.back(); return false;"><small>&laquo; </small>@T("Common.Back")</a>
+                                    </p>
+                                    <button type="button" class="button-1 DYSHOES-checkout-btn DYSHOES-checkout-btn--primary payment-info-next-step-button" onclick="PaymentInfo.save()">Devam Et</button>
+                                    <span class="please-wait" id="payment-info-please-wait" style="display: none;">@T("Common.LoadingNextStep")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li id="opc-confirm_order" class="tab-section">
+                        <div class="step-title">
+                            <span class="number">@confirmOrderStepNumber</span>
+                            <h2 class="title">@T("Checkout.ConfirmOrder")</h2>
+                        </div>
+                        <div id="checkout-step-confirm-order" class="step a-item" style="display: none;">
+                            <div class="DYSHOES-checkout-card">
+                                <div id="checkout-confirm-order-load"></div>
+                                <script asp-location="Footer">
+                                    ConfirmOrder.init('@(storeLocation)checkout/OpcConfirmOrder/', '@Url.RouteUrl(NopRouteNames.Standard.CHECKOUT_COMPLETED)', @Model.DisplayCaptcha.ToString().ToLowerInvariant(), @Model.IsReCaptchaV3.ToString().ToLowerInvariant(), '@Model.ReCaptchaPublicKey', '#checkout-step-confirm-order');
+                                </script>
+                                <div class="buttons DYSHOES-checkout-actions" id="confirm-order-buttons-container">
+                                    <p class="back-link DYSHOES-checkout-back-step">
+                                        <a href="#" onclick="Checkout.back(); return false;"><small>&laquo; </small>@T("Common.Back")</a>
+                                    </p>
+                                    <button type="button" class="button-1 DYSHOES-checkout-btn DYSHOES-checkout-btn--primary confirm-order-next-step-button" onclick="ConfirmOrder.save()">@T("Checkout.ConfirmButton")</button>
+                                    <span class="please-wait" id="confirm-order-please-wait" style="display: none;">@T("Checkout.SubmittingOrder")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ol>
+
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OpcContentAfter, additionalData = Model })
+            </div>
+
+            <aside class="DYSHOES-checkout-aside" aria-label="Sipariş özeti">
+                @await Component.InvokeAsync(typeof(OrderSummaryViewComponent))
+            </aside>
+        </div>
+    </div>
+
+    <script asp-location="Footer">
+        Accordion.init('checkout-steps', '.step-title', true);
+        Accordion.openSection('#opc-billing');
+        Checkout.init('@(storeLocation)cart/');
+        if (Billing.disableBillingAddressCheckoutStep) {
+            Accordion.hideSection('#opc-billing');
+            Billing.save();
+        }
+    </script>
+</div>
+

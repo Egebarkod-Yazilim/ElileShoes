@@ -1,0 +1,21 @@
+﻿@model ProductPriceModel
+
+@if (!Model.CustomerEntersPrice && !Model.CallForPrice)
+{
+    <div class="prices DYSHOES-pdp-prices">
+        @if (!string.IsNullOrWhiteSpace(Model.OldPrice))
+        {
+            <span class="old-product-price">@Model.OldPrice</span>
+        }
+        <span class="product-price" id="price-value-@(Model.ProductId)">
+            @Html.Raw(string.IsNullOrWhiteSpace(Model.PriceWithDiscount) ? Model.Price : Model.PriceWithDiscount)
+        </span>
+    </div>
+}
+else if (Model.CallForPrice)
+{
+    <div class="prices DYSHOES-pdp-prices">
+        <span class="product-price call-for-price">@T("Products.CallForPrice")</span>
+    </div>
+}
+

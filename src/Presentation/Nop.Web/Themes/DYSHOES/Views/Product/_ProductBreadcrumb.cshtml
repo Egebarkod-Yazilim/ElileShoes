@@ -1,0 +1,31 @@
+﻿@model ProductDetailsModel.ProductBreadcrumbModel
+
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Common
+
+@inject CommonSettings commonSettings
+
+@{
+    var breadcrumbDelimiter = commonSettings.BreadcrumbDelimiter;
+    NopHtml.AddJsonLdParts(Model.JsonLd);
+}
+
+@if (Model.Enabled)
+{
+    <nav class="DYSHOES-pdp-breadcrumb breadcrumb" aria-label="Breadcrumb">
+        <ol>
+            <li>
+                <a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">@T("Products.Breadcrumb.Top")</a>
+                <span class="delimiter">@breadcrumbDelimiter</span>
+            </li>
+            @foreach (var category in Model.CategoryBreadcrumb)
+            {
+                <li>
+                    <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = category.SeName }))">@category.Name</a>
+                    <span class="delimiter">@breadcrumbDelimiter</span>
+                </li>
+            }
+        </ol>
+    </nav>
+}
+

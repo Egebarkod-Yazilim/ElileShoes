@@ -1,0 +1,49 @@
+﻿@model DYSHOESProductCarouselModel
+@if (Model.Products.Count > 0)
+{
+    <section class="DYSHOES-picked DYSHOES-new-models" data-DYSHOES-product-carousel aria-labelledby="@Model.TitleId">
+        <header class="DYSHOES-picked-bar DYSHOES-section-head">
+            <div class="DYSHOES-picked-label">
+                <span class="DYSHOES-picked-rule" aria-hidden="true"></span>
+                <p class="DYSHOES-eyebrow">@Model.Eyebrow</p>
+                <span class="DYSHOES-picked-rule" aria-hidden="true"></span>
+            </div>
+            <h2 id="@Model.TitleId" class="DYSHOES-section-title">@Model.Title</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.ViewAllUrl))
+            {
+                <p class="DYSHOES-carousel-viewall">
+                    <a href="@Model.ViewAllUrl">@Model.ViewAllText</a>
+                </p>
+            }
+        </header>
+
+        <div class="DYSHOES-picked-carousel">
+            <div class="DYSHOES-picked-fade DYSHOES-picked-fade--left" aria-hidden="true"></div>
+            <div class="DYSHOES-picked-fade DYSHOES-picked-fade--right" aria-hidden="true"></div>
+
+            <button type="button" class="DYSHOES-picked-nav DYSHOES-picked-nav--prev" aria-label="Önceki ürünler">
+                <span aria-hidden="true"></span>
+            </button>
+            <button type="button" class="DYSHOES-picked-nav DYSHOES-picked-nav--next" aria-label="Sonraki ürünler">
+                <span aria-hidden="true"></span>
+            </button>
+
+            <div class="swiper DYSHOES-picked-swiper">
+                <div class="swiper-wrapper">
+                    @foreach (var item in Model.Products)
+                    {
+                        <div class="swiper-slide">
+                            @await Html.PartialAsync("_ProductBox", item)
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="DYSHOES-picked-progress" aria-hidden="true">
+                <span class="DYSHOES-picked-progress-bar"></span>
+            </div>
+        </div>
+    </section>
+}
+
+

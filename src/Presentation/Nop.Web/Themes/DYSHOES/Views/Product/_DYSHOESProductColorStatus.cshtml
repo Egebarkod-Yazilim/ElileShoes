@@ -1,0 +1,40 @@
+﻿@model ProductDetailsModel
+
+@functions {
+    string ExtractColorName(string productName)
+    {
+        if (string.IsNullOrWhiteSpace(productName))
+            return string.Empty;
+
+        var colors = new[]
+        {
+            "Siyah", "Gri", "Bej", "Kahve", "Beyaz", "Kırmızı", "Mavi", "Yeşil", "Bordo", "Lacivert",
+            "Ten", "Pembe", "Turuncu", "Krem", "Vizon", "Haki", "Antrasit", "Taba", "Nude", "Espresso",
+            "Camel", "Gold", "Silver", "Bronze", "Ecru", "Ivory", "Navy", "Brown", "Black", "White"
+        };
+
+        foreach (var color in colors)
+        {
+            if (productName.Contains(color, StringComparison.OrdinalIgnoreCase))
+                return color.ToUpperInvariant();
+        }
+
+        return string.Empty;
+    }
+}
+
+@{
+    var colorName = ExtractColorName(Model.Name);
+    var stockLabel = Model.InStock ? "Stokta" : "Tükendi";
+}
+
+<div class="DYSHOES-pdp-color-status">
+    <span class="DYSHOES-pdp-color-status-label">Renk</span>
+    <span class="DYSHOES-pdp-color-status-value">
+        @if (!string.IsNullOrWhiteSpace(colorName))
+        {
+            <span class="DYSHOES-pdp-color-status-name">@colorName</span>
+        }
+        <em class="DYSHOES-pdp-color-status-stock@(Model.InStock ? "" : " is-out")">@stockLabel</em>
+    </span>
+</div>

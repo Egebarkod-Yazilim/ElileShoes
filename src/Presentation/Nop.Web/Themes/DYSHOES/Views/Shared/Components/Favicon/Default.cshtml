@@ -1,0 +1,22 @@
+﻿@model FaviconAndAppIconsModel
+@using Nop.Core
+@inject IWebHelper webHelper
+@{
+    var storeRoot = webHelper.GetStoreLocation().TrimEnd('/');
+    var shareImage = storeRoot + "/Themes/DYSHOES/Content/images/elileshoes-logo.png?v=ELILE2";
+}
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/icons_0/apple-touch-icon.png?v=ELILE2" />
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icons_0/favicon-32x32.png?v=ELILE2" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icons_0/android-chrome-192x192.png?v=ELILE2" />
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/icons_0/favicon-16x16.png?v=ELILE2" />
+<link rel="manifest" href="/icons/icons_0/site.webmanifest?v=ELILE2" />
+<link rel="mask-icon" href="/icons/icons_0/safari-pinned-tab.svg?v=ELILE2" color="#c4a574" />
+<link rel="shortcut icon" href="/icons/icons_0/favicon.ico?v=ELILE2" />
+<meta name="msapplication-TileColor" content="#1c1814" />
+<meta name="msapplication-TileImage" content="/icons/icons_0/mstile-144x144.png?v=ELILE2" />
+<meta name="msapplication-config" content="/icons/icons_0/browserconfig.xml?v=ELILE2" />
+<meta name="theme-color" content="#1c1814" />
+<meta property="og:site_name" content="Elile Shoes" />
+<meta property="og:image" content="@shareImage" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="@shareImage" />

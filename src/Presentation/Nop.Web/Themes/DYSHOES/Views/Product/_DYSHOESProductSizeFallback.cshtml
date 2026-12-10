@@ -1,0 +1,27 @@
+﻿@model ProductDetailsModel
+
+@{
+    var sizes = new[] { "36", "37", "38", "39", "40", "41" };
+}
+
+<div class="DYSHOES-pdp-size-block DYSHOES-pdp-size-block--visual" data-DYSHOES-size-required="true">
+    <div class="DYSHOES-pdp-size-head">
+        <span class="DYSHOES-pdp-size-label">Numara*</span>
+    </div>
+    <ul class="DYSHOES-pdp-size-list" role="listbox" aria-label="Numara seÃ§in">
+        @foreach (var size in sizes)
+        {
+            <li class="DYSHOES-pdp-size-item">
+                <button type="button"
+                        class="DYSHOES-pdp-size-btn"
+                        data-size="@size"
+                        aria-pressed="false">
+                    <span class="DYSHOES-pdp-size-num">@size</span>
+                    <span class="DYSHOES-pdp-size-stock">Son Ürün</span>
+                </button>
+            </li>
+        }
+    </ul>
+    <p class="DYSHOES-pdp-size-hint" hidden>Lütfen numara seçiniz.</p>
+</div>
+

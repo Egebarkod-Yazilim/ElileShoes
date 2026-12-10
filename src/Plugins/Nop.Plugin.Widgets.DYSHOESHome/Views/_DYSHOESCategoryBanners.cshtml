@@ -1,0 +1,38 @@
+﻿@model IList<Nop.Plugin.Widgets.DYSHOESHome.Models.PublicCardModel>
+
+@if (Model == null || !Model.Any())
+{
+    return;
+}
+
+<section class="DYSHOES-cat-banners" aria-label="Kategoriler">
+    <div class="DYSHOES-cat-banners-grid">
+        @{ var index = 0; }
+        @foreach (var item in Model)
+        {
+            index++;
+            var href = string.IsNullOrWhiteSpace(item.LinkUrl) ? "#" : item.LinkUrl;
+            var number = index.ToString("00");
+            var description = !string.IsNullOrWhiteSpace(item.Text)
+                ? item.Text
+                : (!string.IsNullOrWhiteSpace(item.Subtitle) ? item.Subtitle : string.Empty);
+            <a class="DYSHOES-cat-banner" href="@href" aria-label="@(item.Title) koleksiyonunu keşfet">
+                <span class="DYSHOES-cat-banner-media">
+                    @if (!string.IsNullOrWhiteSpace(item.PictureUrl))
+                    {
+                        <img class="DYSHOES-cat-banner-image" src="@item.PictureUrl" alt="@(item.Title) koleksiyonu" width="640" height="640" loading="lazy" decoding="async" />
+                    }
+                </span>
+                <span class="DYSHOES-cat-banner-content">
+                    <span class="DYSHOES-cat-banner-eyebrow">@number <span>ELILE SHOES</span></span>
+                    <span class="DYSHOES-cat-banner-title">@item.Title</span>
+                    @if (!string.IsNullOrWhiteSpace(description))
+                    {
+                        <span class="DYSHOES-cat-banner-description">@description</span>
+                    }
+                    <span class="DYSHOES-cat-banner-cta">Koleksiyonu keşfet <span class="DYSHOES-cat-banner-arrow" aria-hidden="true">→</span></span>
+                </span>
+            </a>
+        }
+    </div>
+</section>

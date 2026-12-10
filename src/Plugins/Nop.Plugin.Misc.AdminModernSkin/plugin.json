@@ -1,0 +1,11 @@
+{
+  "Group": "Misc",
+  "FriendlyName": "Admin Modern Skin",
+  "SystemName": "Misc.AdminModernSkin",
+  "Version": "4.90.02",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Egebarkod",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Misc.AdminModernSkin.dll",
+  "Description": "Upgrade-safe modern CSS skin for the nopCommerce admin area. Keeps AdminLTE/Bootstrap/jQuery intact."
+}

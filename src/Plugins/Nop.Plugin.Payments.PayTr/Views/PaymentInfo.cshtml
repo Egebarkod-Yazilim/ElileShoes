@@ -1,0 +1,32 @@
+@model Nop.Plugin.Payments.PayTr.Models.PaymentInfoModel
+@{
+    Layout = "_ColumnsOne";
+}
+
+<div class="page payment-info-page">
+    <div class="page-title">
+        <h1>PayTR</h1>
+    </div>
+    <div class="page-body">
+        @if (Model.HasError)
+        {
+            <div class="message-error">
+                @Model.ErrorMessage
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(Model.Token))
+        {
+            <script src="https://www.paytr.com/js/iframeResizer.min.js"></script>
+            <iframe src="https://www.paytr.com/odeme/guvenli/@Model.Token"
+                    id="paytriframe"
+                    frameborder="0"
+                    scrolling="no"
+                    style="width: 100%;"></iframe>
+            <script>iFrameResize({}, '#paytriframe');</script>
+        }
+        else
+        {
+            <p>@T("Plugins.Payments.PayTr.PaymentInfo.Message")</p>
+        }
+    </div>
+</div>

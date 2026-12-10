@@ -1,0 +1,44 @@
+@{
+    Layout = "";
+}
+@model Nop.Plugin.Payments.BankTransfer.Models.PaymentInfoModel
+<table width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+        <td>
+            @Html.Raw(Model.DescriptionText)
+        </td>
+    </tr>
+</table>
+@if (!string.IsNullOrEmpty(Model.BankName) || !string.IsNullOrEmpty(Model.AccountHolder) || !string.IsNullOrEmpty(Model.Iban) || !string.IsNullOrEmpty(Model.BranchCode))
+{
+    <table width="100%" cellpadding="5" cellspacing="0" class="table table-bordered" style="margin-top: 15px;">
+        @if (!string.IsNullOrEmpty(Model.BankName))
+        {
+            <tr>
+                <td><strong>@Model.BankNameLabel</strong></td>
+                <td>@Model.BankName</td>
+            </tr>
+        }
+        @if (!string.IsNullOrEmpty(Model.AccountHolder))
+        {
+            <tr>
+                <td><strong>@Model.AccountHolderLabel</strong></td>
+                <td>@Model.AccountHolder</td>
+            </tr>
+        }
+        @if (!string.IsNullOrEmpty(Model.Iban))
+        {
+            <tr>
+                <td><strong>@Model.IbanLabel</strong></td>
+                <td>@Model.Iban</td>
+            </tr>
+        }
+        @if (!string.IsNullOrEmpty(Model.BranchCode))
+        {
+            <tr>
+                <td><strong>@Model.BranchCodeLabel</strong></td>
+                <td>@Model.BranchCode</td>
+            </tr>
+        }
+    </table>
+}

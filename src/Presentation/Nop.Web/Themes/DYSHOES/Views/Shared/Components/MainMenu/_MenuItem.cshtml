@@ -1,0 +1,40 @@
+@model MenuItemModel
+
+@{
+    var expanded = Model.ChildrenItems.Any() ? $"aria-expanded=false aria-haspopup=menu" : "";
+    var href = !string.IsNullOrEmpty(Model.Url) ? $"href={Model.Url}" : "";
+    var title = LocalizeMenuTitle(Model.Title);
+}
+
+<a @href @expanded role="button" class="menu__link" tabindex="0">@title</a>
+
+@functions {
+    private static string LocalizeMenuTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return title;
+
+        return title.Trim() switch
+        {
+            "Home page" or "HOME PAGE" or "Homepage" or "Home" => "Ana Sayfa",
+            "New products" or "NEW PRODUCTS" or "New Products" => "Yeni Ürünler",
+            "Search" or "SEARCH" => "Ara",
+            "My account" or "MY ACCOUNT" or "My Account" => "Hesabım",
+            "Blog" or "BLOG" => "Blog",
+            "Contact us" or "CONTACT US" or "Contact Us" => "İletişim",
+            "Categories" or "CATEGORIES" => "Kategoriler",
+            "Manufacturers" or "MANUFACTURERS" => "Markalar",
+            "Vendors" or "VENDORS" => "Satıcılar",
+            "Recently viewed products" => "Son Görüntülenenler",
+            "Compare products" => "Karşılaştır",
+            "Customer service" => "Müşteri Hizmetleri",
+            "Sitemap" => "Site Haritası",
+            "Shipping & returns" => "Kargo & İade",
+            "Privacy notice" => "Gizlilik",
+            "Conditions of Use" => "Kullanım Koşulları",
+            "About us" => "Hakkımızda",
+            "News" => "Haberler",
+            _ => title
+        };
+    }
+}

@@ -1,0 +1,12 @@
+﻿{
+  "Group": "Payment methods",
+  "FriendlyName": "KapÄ±da Kart Ã–deme",
+  "SystemName": "Payments.CashOnDeliveryCard",
+  "Version": "4.90.1",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "DYSHOES",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Payments.CashOnDeliveryCard.dll",
+  "Description": "KapÄ±da kredi/banka kartÄ± ile Ã¶deme yÃ¶ntemini etkinleÅŸtirir"
+}
+

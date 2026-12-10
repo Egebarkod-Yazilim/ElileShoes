@@ -1,0 +1,17 @@
+@model TrendyolProductImportJob
+
+@if (Model.IsActive)
+{
+    <a href="@Url.Action("ImportStatus", "TrendyolImport", new { area = "Admin" })" class="btn bg-orange">
+        <i class="fas fa-spinner fa-spin"></i>
+        Trendyol aktarımı sürüyor (@Model.Processed / @Model.Total)
+    </a>
+}
+else
+{
+    <button type="submit" formmethod="post" formaction="@Url.Action("ImportProducts", "TrendyolImport", new { area = "Admin" })"
+            class="btn bg-orange" onclick="return confirm('Trendyol ürünleri çekilip kataloğa aktarılacak. Devam edilsin mi?');">
+        <i class="fas fa-cloud-arrow-down"></i>
+        Ürünleri Trendyol'dan çek
+    </button>
+}

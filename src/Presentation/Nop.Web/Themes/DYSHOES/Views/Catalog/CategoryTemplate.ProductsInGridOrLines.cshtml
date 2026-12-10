@@ -1,0 +1,131 @@
+﻿@model CategoryModel
+
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Common
+@using Nop.Core.Domain.Seo
+@using Nop.Services.Catalog
+@using Nop.Services.Seo
+
+@inject Nop.Core.IWebHelper webHelper
+@inject SeoSettings seoSettings
+@inject CommonSettings commonSettings
+@inject ICategoryService categoryService
+@inject IUrlRecordService urlRecordService
+
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Name);
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    NopHtml.AppendPageCssClassParts("html-category-page");
+    NopHtml.AppendPageCssClassParts("html-DYSHOES-collection");
+    NopHtml.AppendPageCssClassParts("html-DYSHOES-plp");
+
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var categoryUrl = (await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(categoryUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    var breadcrumbDelimiter = commonSettings.BreadcrumbDelimiter;
+    NopHtml.AddJsonLdParts(Model.JsonLd);
+
+    var collectionTitle = Model.Name;
+    var allCategoryId = Model.Id;
+    var allCategorySeName = Model.SeName;
+    var tabCategories = new List<(int Id, string Name, string SeName)>();
+    var isOnParentWithChildren = Model.SubCategories.Count > 0;
+
+    if (isOnParentWithChildren)
+    {
+        foreach (var sub in Model.SubCategories)
+            tabCategories.Add((sub.Id, sub.Name, sub.SeName));
+    }
+    else if (Model.CategoryBreadcrumb.Count >= 2)
+    {
+        var parent = Model.CategoryBreadcrumb[^2];
+        collectionTitle = parent.Name;
+        allCategoryId = parent.Id;
+        allCategorySeName = parent.SeName;
+        var siblings = await categoryService.GetAllCategoriesByParentCategoryIdAsync(parent.Id);
+        foreach (var sibling in siblings)
+        {
+            var seName = await urlRecordService.GetSeNameAsync(sibling);
+            tabCategories.Add((sibling.Id, sibling.Name, seName));
+        }
+    }
+    else
+    {
+        var topLevel = await categoryService.GetAllCategoriesByParentCategoryIdAsync(0);
+        foreach (var cat in topLevel)
+        {
+            var seName = await urlRecordService.GetSeNameAsync(cat);
+            tabCategories.Add((cat.Id, cat.Name, seName));
+        }
+    }
+
+    var activeTabId = Model.Id;
+    var productCount = Model.CatalogProductsModel?.TotalItems ?? Model.CatalogProductsModel?.Products?.Count ?? 0;
+}
+
+@section Breadcrumb
+{
+    <div class="DYSHOES-plp-breadcrumb breadcrumb">
+        <ul>
+            <li>
+                <a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">@T("Categories.Breadcrumb.Top")</a>
+                <span class="delimiter">@breadcrumbDelimiter</span>
+            </li>
+            <li>
+                <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = allCategorySeName }))">@collectionTitle</a>
+                @if (Model.Id != allCategoryId)
+                {
+                    <span class="delimiter">@breadcrumbDelimiter</span>
+                }
+            </li>
+            @if (Model.Id != allCategoryId)
+            {
+                <li>
+                    <strong class="current-item">@Model.Name</strong>
+                </li>
+            }
+        </ul>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CategoryDetailsAfterBreadcrumb, additionalData = Model })
+}
+
+<div class="page category-page DYSHOES-plp DYSHOES-plp--DYSHOES">
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CategoryDetailsTop, additionalData = Model })
+
+        <header class="DYSHOES-plp-header DYSHOES-plp-header--DYSHOES">
+            <h1 class="DYSHOES-plp-title">@collectionTitle</h1>
+            <p class="DYSHOES-plp-count DYSHOES-plp-count--hero">@productCount Ürün</p>
+        </header>
+
+        @if (tabCategories.Any())
+        {
+            <nav class="DYSHOES-plp-tabs DYSHOES-plp-tabs--DYSHOES" aria-label="Alt kategoriler">
+                <a class="DYSHOES-plp-tab @(activeTabId == allCategoryId ? "is-active" : null)"
+                   href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = allCategorySeName }))">Tümü</a>
+                @foreach (var tab in tabCategories)
+                {
+                    <a class="DYSHOES-plp-tab @(activeTabId == tab.Id ? "is-active" : null)"
+                       href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = tab.SeName }))">@tab.Name</a>
+                }
+            </nav>
+        }
+
+        @await Html.PartialAsync("_DYSHOESCatalogFilters", Model.CatalogProductsModel)
+
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CategoryDetailsBeforeProductList, additionalData = Model })
+        @{
+            var catalogProductsViewData = new ViewDataDictionary(ViewData);
+            catalogProductsViewData["fetchUrl"] = Html.Raw(Url.RouteUrl(NopRouteNames.Ajax.GET_CATEGORY_PRODUCTS, new { categoryId = Model.Id }));
+        }
+        @await Html.PartialAsync("_CatalogProducts", Model.CatalogProductsModel, catalogProductsViewData)
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CategoryDetailsBottom, additionalData = Model })
+    </div>
+</div>
+

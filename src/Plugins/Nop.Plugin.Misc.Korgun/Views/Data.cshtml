@@ -1,0 +1,101 @@
+@model DataExplorerModel
+@{
+    Layout = "_ConfigurePlugin";
+    NopHtml.SetActiveMenuItemSystemName("Misc.Korgun");
+    var endpointGroups = Model.AvailableEndpoints.GroupBy(endpoint => endpoint.Group).ToList();
+}
+
+<div class="cards-group">
+    <div class="card card-default">
+        <div class="card-header">Korgün API servis gezgini</div>
+        <div class="card-body">
+            <p>Swagger sözleşmesindeki @Model.AvailableEndpoints.Count servisi buradan çağırabilirsiniz. Sorgu parametrelerini her satıra <code>Ad=Değer</code> biçiminde yazın. JSON gövdesi isteyen POST işlemlerinde örnek şablonu düzenleyin.</p>
+            <div class="alert alert-info">GET istekleri verileri okur. POST istekleri Korgün’de kayıt oluşturabilir, güncelleyebilir veya silebilir. POST göndermeden önce onay kutusunu işaretleyin.</div>
+            <form asp-controller="Korgun" asp-action="Data" method="post">
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="Operation">Servis</label></div>
+                    <div class="col-md-9">
+                        <select asp-for="Operation" class="form-control" onchange="updateKorgunOperation()">
+                            @foreach (var group in endpointGroups)
+                            {
+                                <optgroup label="@group.Key">
+                                    @foreach (var endpoint in group)
+                                    {
+                                        <option value="@endpoint.Operation"
+                                                data-method="@endpoint.Method"
+                                                data-params="@string.Join(", ", endpoint.Parameters.Where(name => name != "body"))"
+                                                data-required="@string.Join(", ", endpoint.RequiredParameters.Where(name => name != "body"))"
+                                                data-has-body="@endpoint.HasBody.ToString().ToLowerInvariant()"
+                                                data-confirm="@(endpoint.Method == "POST" || endpoint.Path == "/api/Trendyol/PullProductions" ? "true" : "false")"
+                                                data-schema="@endpoint.BodySchema"
+                                                data-template="@endpoint.BodyTemplateJson">
+                                            @endpoint.Method @endpoint.Path
+                                        </option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">Parametreler</div>
+                    <div class="col-md-9"><pre id="korgun-parameter-help" class="form-control" style="height:auto; min-height:48px; white-space:pre-wrap;">@Model.ParameterHelp</pre></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="QueryParameters">Sorgu parametreleri</label></div>
+                    <div class="col-md-9"><textarea asp-for="QueryParameters" class="form-control" rows="6" placeholder="PageNumber=1&#10;PageSize=50&#10;IsPaged=true"></textarea></div>
+                </div>
+                <div class="form-group row" id="korgun-body-row" style="display:none;">
+                    <div class="col-md-3"><label asp-for="RequestBodyJson">JSON istek gövdesi</label></div>
+                    <div class="col-md-9">
+                        <div id="korgun-body-schema" class="text-muted mb-2"></div>
+                        <textarea asp-for="RequestBodyJson" class="form-control" rows="16" spellcheck="false"></textarea>
+                    </div>
+                </div>
+                <div class="form-group row" id="korgun-confirm-row" style="display:none;">
+                    <div class="col-md-3"></div>
+                    <div class="col-md-9">
+                        <input asp-for="ConfirmMutation" />
+                        <label asp-for="ConfirmMutation">Bu isteğin Korgün’de veri değiştirebileceğini veya işlem başlatabileceğini onaylıyorum.</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary"><span id="korgun-submit-label">GET isteğini gönder</span></button>
+                <a asp-controller="Korgun" asp-action="Configure" class="btn btn-secondary">Ayarlar</a>
+            </form>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <div class="alert alert-danger">@Model.Error</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ResponseJson))
+    {
+        <div class="card card-default">
+            <div class="card-header">API yanıtı</div>
+            <div class="card-body"><pre style="max-height:70vh; overflow:auto; white-space:pre-wrap;">@Model.ResponseJson</pre></div>
+        </div>
+    }
+</div>
+
+<script>
+    function updateKorgunOperation() {
+        const select = document.getElementById('Operation');
+        const option = select.options[select.selectedIndex];
+        const method = option.dataset.method || 'GET';
+        const hasBody = option.dataset.hasBody === 'true';
+        document.getElementById('korgun-parameter-help').textContent =
+            (option.dataset.params || 'Sorgu parametresi yok.') +
+            (option.dataset.required ? '\nZorunlu: ' + option.dataset.required : '');
+        document.getElementById('korgun-body-row').style.display = hasBody ? '' : 'none';
+        document.getElementById('korgun-confirm-row').style.display = option.dataset.confirm === 'true' ? '' : 'none';
+        document.getElementById('korgun-body-schema').textContent = option.dataset.schema ? 'Swagger modeli: ' + option.dataset.schema : '';
+        document.getElementById('korgun-submit-label').textContent = method + ' isteğini gönder';
+
+        const body = document.getElementById('RequestBodyJson');
+        if (hasBody && body.value.trim() === '' && option.dataset.template)
+            body.value = option.dataset.template;
+    }
+
+    updateKorgunOperation();
+</script>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="Topuklu Ayakkab1">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a2220"/>
+      <stop offset="100%" stop-color="#7a5a45"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#bg)"/>
+  <circle cx="720" cy="220" r="180" fill="#c4a574" opacity="0.12"/>
+  <circle cx="120" cy="980" r="220" fill="#f4efe6" opacity="0.06"/>
+</svg>

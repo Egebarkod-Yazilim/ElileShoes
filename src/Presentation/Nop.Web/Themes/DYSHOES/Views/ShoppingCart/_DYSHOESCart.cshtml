@@ -1,0 +1,394 @@
+﻿@model ShoppingCartModel
+
+@using System.Net
+@using System.Text.RegularExpressions
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Orders
+@using Nop.Services.Catalog
+
+@inject OrderSettings orderSettings
+@inject IPriceFormatter priceFormatter
+
+@{
+    var itemCount = Model.Items.Sum(item => item.Quantity);
+    var giftWrapAttribute = Model.CheckoutAttributes.FirstOrDefault();
+    var giftWrapPrice = giftWrapAttribute?.Values.FirstOrDefault(v => !string.IsNullOrEmpty(v.PriceAdjustment))?.PriceAdjustment;
+    var giftWrapTitle = giftWrapAttribute == null
+        ? "Hediye Paketi"
+        : string.IsNullOrEmpty(giftWrapPrice)
+            ? giftWrapAttribute.Name
+            : $"{giftWrapAttribute.Name} ({giftWrapPrice})";
+}
+
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryContentBefore, additionalData = Model })
+
+@if (Model.Items.Count == 0)
+{
+    <div class="DYSHOES-cart-shell">
+        <div class="DYSHOES-cart-head">
+            <h1 class="DYSHOES-cart-title">Sepet (0)</h1>
+        </div>
+        <p class="DYSHOES-cart-empty">@T("ShoppingCart.CartIsEmpty")</p>
+        <a class="DYSHOES-cart-continue" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">Alışverişe Devam Et</a>
+    </div>
+}
+else
+{
+    if (Model.Warnings.Count > 0)
+    {
+        <div class="message-error DYSHOES-cart-warnings">
+            <ul>
+                @foreach (var warning in Model.Warnings)
+                {
+                    <li>@warning</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form asp-route="@NopRouteNames.General.CART" method="post" enctype="multipart/form-data" id="shopping-cart-form" class="DYSHOES-cart-form">
+        <div class="DYSHOES-cart-layout">
+            <div class="DYSHOES-cart-main">
+                <div class="DYSHOES-cart-head">
+                    <h1 class="DYSHOES-cart-title">Sepet (@itemCount)</h1>
+                    @if (Model.IsEditable)
+                    {
+                        <button type="button" class="DYSHOES-cart-clear" id="DYSHOES-clear-cart">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M4 7h16M9 7V5h6v2m-8 0l1 14h8l1-14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Sepeti Temizle
+                        </button>
+                    }
+                </div>
+
+                <div class="DYSHOES-cart-items">
+                    @foreach (var item in Model.Items)
+                    {
+                        var pills = new List<string>();
+                        if (!string.IsNullOrWhiteSpace(item.AttributeInfo))
+                        {
+                            var decoded = WebUtility.HtmlDecode(item.AttributeInfo);
+                            foreach (var part in Regex.Split(decoded, "<br\\s*/?>", RegexOptions.IgnoreCase))
+                            {
+                                var text = Regex.Replace(part, "<.*?>", string.Empty).Trim();
+                                if (string.IsNullOrEmpty(text))
+                                    continue;
+                                var separatorIndex = text.IndexOf(':');
+                                pills.Add(separatorIndex >= 0 && separatorIndex < text.Length - 1
+                                    ? text[(separatorIndex + 1)..].Trim()
+                                    : text);
+                            }
+                        }
+                        var originalAmount = item.DiscountValue > 0
+                            ? item.SubTotalValue + item.DiscountValue
+                            : item.SubTotalValue;
+                        var saleAmount = item.DiscountValue > 0
+                            ? item.SubTotalValue
+                            : Math.Round(item.SubTotalValue * 0.8m, 2);
+                        var originalPrice = await priceFormatter.FormatPriceAsync(originalAmount);
+                        var salePrice = await priceFormatter.FormatPriceAsync(saleAmount);
+
+                        <article class="DYSHOES-cart-item" data-productid="@item.ProductId">
+                            @if (Model.ShowProductImages)
+                            {
+                                <a class="DYSHOES-cart-item-image" href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName }))">
+                                    <img alt="@item.Picture.AlternateText" src="@item.Picture.ImageUrl" title="@item.Picture.Title" />
+                                </a>
+                            }
+
+                            <div class="DYSHOES-cart-item-body">
+                                <div class="DYSHOES-cart-item-top">
+                                    <a class="DYSHOES-cart-item-name" href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName }))">@item.ProductName</a>
+                                    @if (Model.IsEditable && !item.DisableRemoval)
+                                    {
+                                        <button type="button"
+                                                class="DYSHOES-cart-item-remove"
+                                                data-remove-item="@item.Id"
+                                                title="@T("ShoppingCart.Remove")"
+                                                aria-label="@T("ShoppingCart.Remove")">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                                <path d="M4 7h16M9 7V5h6v2m-8 0l1 14h8l1-14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </button>
+                                    }
+                                </div>
+                                <p class="DYSHOES-cart-item-delivery">Tahmini Teslim Süresi: 1 Gün</p>
+                                @if (Model.ShowSku && !string.IsNullOrEmpty(item.Sku))
+                                {
+                                    <p class="DYSHOES-cart-item-sku">Stok Kodu: @item.Sku</p>
+                                }
+
+                                @if (pills.Count > 0)
+                                {
+                                    <ul class="DYSHOES-cart-item-pills">
+                                        @foreach (var pill in pills)
+                                        {
+                                            <li>@pill</li>
+                                        }
+                                    </ul>
+                                }
+
+                                @if (!string.IsNullOrEmpty(item.RecurringInfo))
+                                {
+                                    <div class="recurring-info">@Html.Raw(item.RecurringInfo)</div>
+                                }
+                                @if (!string.IsNullOrEmpty(item.RentalInfo))
+                                {
+                                    <div class="rental-info">@Html.Raw(item.RentalInfo)</div>
+                                }
+
+                                <div class="DYSHOES-cart-item-meta">
+                                    <div class="DYSHOES-cart-qty">
+                                        @if (Model.IsEditable)
+                                        {
+                                            if (item.AllowedQuantities.Count > 0)
+                                            {
+                                                <select name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" class="qty-dropdown" onchange="$('#updatecart').trigger('click');">
+                                                    @foreach (var qty in item.AllowedQuantities)
+                                                    {
+                                                        <option selected="@qty.Selected" value="@qty.Value">@qty.Value</option>
+                                                    }
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="DYSHOES-cart-qty-btn DYSHOES-cart-qty-btn--minus" data-qty="-1" aria-label="Azalt">-</button>
+                                                <input name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" type="text" value="@item.Quantity" class="qty-input" inputmode="numeric" aria-label="@T("ShoppingCart.Quantity")" onchange="$('#updatecart').trigger('click');" />
+                                                <button type="button" class="DYSHOES-cart-qty-btn DYSHOES-cart-qty-btn--plus" data-qty="1" aria-label="Arttır">+</button>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="product-quantity">@item.Quantity</span>
+                                        }
+                                    </div>
+
+                                    <div class="DYSHOES-cart-item-prices">
+                                        @if (originalAmount > saleAmount)
+                                        {
+                                            <span class="DYSHOES-cart-price-old">@originalPrice</span>
+                                        }
+                                        <span class="DYSHOES-cart-price-sale">@salePrice</span>
+                                    </div>
+                                </div>
+
+                                <span class="DYSHOES-cart-item-promo">Sepette %20 İndirim</span>
+
+                                @if (item.Warnings.Count > 0)
+                                {
+                                    <div class="message-error">
+                                        <ul>F
+                                            @foreach (var warning in item.Warnings)
+                                            {
+                                                <li>@Html.Raw(warning)</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }
+                            </div>
+
+                            @if (Model.IsEditable && !item.DisableRemoval)
+                            {
+                                <input type="checkbox" name="removefromcart" id="removefromcart@(item.Id)" value="@item.Id" class="DYSHOES-cart-remove-check" aria-label="@T("ShoppingCart.Remove")" />
+                            }
+                        </article>
+                    }
+                </div>
+
+                @if (Model.IsEditable)
+                {
+                    <div class="DYSHOES-cart-main-foot">
+                        <button type="submit" name="updatecart" id="updatecart" class="button-2 update-cart-button" style="display: none;">@T("ShoppingCart.UpdateCart")</button>
+                        <button type="submit" name="continueshopping" class="DYSHOES-cart-continue">Alışverişe Devam Et</button>
+                    </div>
+                }
+            </div>
+
+            <aside class="DYSHOES-cart-aside">
+                <div class="DYSHOES-cart-summary">
+                    @await Component.InvokeAsync(typeof(OrderTotalsViewComponent), new { isEditable = Model.IsEditable })
+
+                    @if (!string.IsNullOrEmpty(Model.MinOrderSubtotalWarning))
+                    {
+                        <div class="min-amount-warning">@Model.MinOrderSubtotalWarning</div>
+                    }
+
+                    @if (Model.IsEditable || Model.IsReadyToCheckout)
+                    {
+                        if (Model.TermsOfServiceOnShoppingCartPage)
+                        {
+                            <div id="terms-of-service-warning-box" title="@T("Checkout.TermsOfService")" style="display: none;">
+                                <p>@T("Checkout.TermsOfService.PleaseAccept")</p>
+                            </div>
+                            <div class="terms-of-service DYSHOES-cart-terms">
+                                <input id="termsofservice" type="checkbox" name="termsofservice" />
+                                <label for="termsofservice">@T("Checkout.TermsOfService.IAccept")</label>
+                                @if (Model.TermsOfServicePopup)
+                                {
+                                    <a class="read" id="read-terms" role="button" tabindex="0">@T("Checkout.TermsOfService.Read")</a>
+                                    <script asp-location="Footer">
+                                        $(function() {
+                                            $('#read-terms').on('click keyup', function(e) {
+                                                e.preventDefault();
+                                                if (e.type == 'click' || (e.type == 'keydown' && e.key === 'Enter')) {
+                                                    $(this).trigger("blur");
+                                                    displayPopupContentFromUrl(
+                                                        '@Url.RouteUrl(NopRouteNames.Ajax.TOPIC_POPUP, new { SystemName = "conditionsofuse" })',
+                                                        '@T("Checkout.TermsOfService")');
+                                                }
+                                            });
+                                        });
+                                    </script>
+                                }
+                                else
+                                {
+                                    <a class="read" id="read-terms" href="@await NopUrl.RouteTopicUrlAsync("conditionsofuse")" role="button" tabindex="0">@T("Checkout.TermsOfService.Read")</a>
+                                }
+                            </div>
+                        }
+
+                        <div class="checkout-buttons">
+                            @if (string.IsNullOrEmpty(Model.MinOrderSubtotalWarning) && !Model.HideCheckoutButton)
+                            {
+                                <script asp-location="Footer">
+                                    $(function() {
+                                        $('#checkout').on('click', function () {
+                                            var termOfServiceOk = true;
+                                            if ($('#termsofservice').length > 0) {
+                                                if (!$('#termsofservice').is(':checked')) {
+                                                    $("#terms-of-service-warning-box").dialog();
+                                                    termOfServiceOk = false;
+                                                }
+                                            }
+                                            return termOfServiceOk;
+                                        });
+                                    });
+                                </script>
+                                if (orderSettings.CheckoutDisabled)
+                                {
+                                    <div class="checkout-disabled">@T("Checkout.Disabled")</div>
+                                }
+                                else
+                                {
+                                    <button type="submit" id="checkout" name="checkout" value="checkout" class="button-1 checkout-button DYSHOES-cart-checkout">
+                                        Siparişi Tamamla
+                                    </button>
+                                }
+                            }
+                        </div>
+
+                        <div class="addon-buttons">
+                            @foreach (var pm in Model.ButtonPaymentMethodViewComponents)
+                            {
+                                @await Component.InvokeAsync(pm)
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (Model.IsEditable)
+                {
+                    <div class="DYSHOES-cart-extras">
+                        <details class="DYSHOES-cart-extra">
+                            <summary>
+                                <span class="DYSHOES-cart-extra-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                        <path d="M4 9h16v11H4V9zm0 0l2.5-4h4L12 9m0 0l1.5-4h4L20 9" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                                        <path d="M12 9v11" stroke="currentColor" stroke-width="1.6"/>
+                                    </svg>
+                                </span>
+                                <span>Hediye Çeki Kullan</span>
+                                <span class="DYSHOES-cart-extra-chevron" aria-hidden="true">+</span>
+                            </summary>
+                            <div class="DYSHOES-cart-extra-panel">
+                                @if (Model.GiftCardBox.Display)
+                                {
+                                    @await Html.PartialAsync("~/Views/ShoppingCart/_GiftCardBox.cshtml", Model.GiftCardBox)
+                                }
+                                else
+                                {
+                                    <div class="coupon-code">
+                                        <input name="giftcardcouponcode" id="giftcardcouponcode" type="text" class="gift-card-coupon-code" placeholder="Hediye çeki kodu" aria-label="Hediye çeki kodu" />
+                                        <button type="submit" name="applygiftcardcouponcode" id="applygiftcardcouponcode" class="button-2 apply-gift-card-coupon-code-button">Uygula</button>
+                                    </div>
+                                }
+                            </div>
+                        </details>
+
+                        @if (Model.DiscountBox.Display)
+                        {
+                            <details class="DYSHOES-cart-extra">
+                                <summary>
+                                    <span class="DYSHOES-cart-extra-icon" aria-hidden="true">%</span>
+                                    <span>İndirim Kodu Kullan</span>
+                                    <span class="DYSHOES-cart-extra-chevron" aria-hidden="true">+</span>
+                                </summary>
+                                <div class="DYSHOES-cart-extra-panel">
+                                    @await Html.PartialAsync("~/Views/Shared/_DiscountBox.cshtml", Model.DiscountBox)
+                                </div>
+                            </details>
+                        }
+
+                        <details class="DYSHOES-cart-extra">
+                            <summary>
+                                <span class="DYSHOES-cart-extra-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                        <path d="M4 11h16v9H4v-9z" stroke="currentColor" stroke-width="1.6"/>
+                                        <path d="M4 11c0-3 2.5-5 8-5s8 2 8 5" stroke="currentColor" stroke-width="1.6"/>
+                                        <path d="M12 6V4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                    </svg>
+                                </span>
+                                <span>@(Model.CheckoutAttributes.Count > 0 ? giftWrapTitle : "Hediye Paketi")</span>
+                                <span class="DYSHOES-cart-extra-chevron" aria-hidden="true">+</span>
+                            </summary>
+                            <div class="DYSHOES-cart-extra-panel">
+                                @if (Model.CheckoutAttributes.Count > 0)
+                                {
+                                    @await Html.PartialAsync("~/Views/Shared/_CheckoutAttributes.cshtml", Model)
+                                }
+                                else
+                                {
+                                    <p class="DYSHOES-cart-extra-empty">Hediye paketi seçenekleri yakında eklenecek.</p>
+                                }
+                            </div>
+                        </details>
+                    </div>
+                }
+            </aside>
+        </div>
+    </form>
+
+    <script asp-location="Footer">
+        $(function () {
+            $('.DYSHOES-cart-qty').on('click', '[data-qty]', function () {
+                var $btn = $(this);
+                var $input = $btn.siblings('.qty-input');
+                var delta = parseInt($btn.data('qty'), 10);
+                var current = parseInt($input.val(), 10);
+                if (isNaN(current)) current = 1;
+                var next = current + delta;
+                if (next < 1) next = 1;
+                if (next !== current) {
+                    $input.val(next).trigger('change');
+                }
+            });
+
+            $('#DYSHOES-clear-cart').on('click', function () {
+                $('.DYSHOES-cart-remove-check').prop('checked', true);
+                $('#updatecart').trigger('click');
+            });
+
+            $('.DYSHOES-cart-items').on('click', '[data-remove-item]', function () {
+                var id = $(this).data('remove-item');
+                var $check = $('#removefromcart' + id);
+                if (!$check.length) return;
+                $check.prop('checked', true);
+                $('#updatecart').trigger('click');
+            });
+        });
+    </script>
+}
+
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryContentAfter, additionalData = Model })
+

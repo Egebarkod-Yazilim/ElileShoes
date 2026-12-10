@@ -1,0 +1,22 @@
+@{ Layout = "_Root"; }
+<div class="size-results-layout">
+    <aside class="size-results-sidebar">
+        <details class="size-results-filters" open>
+            <summary>Filtreler <span aria-hidden="true">+</span></summary>
+            <div class="size-results-filter-content">
+                @await RenderSectionAsync("CatalogFilters", false)
+                @await Component.InvokeAsync(typeof(CategoryNavigationViewComponent), new { currentCategoryId = 0, currentProductId = 0 })
+            </div>
+        </details>
+    </aside>
+    <section class="size-results-main">@RenderBody()</section>
+</div>
+<script asp-location="Footer">
+    $(function () {
+        const media = window.matchMedia('(max-width: 900px)');
+        const filters = document.querySelector('.size-results-filters');
+        function updateFilters() { filters.open = !media.matches; }
+        updateFilters();
+        media.addEventListener('change', updateFilters);
+    });
+</script>

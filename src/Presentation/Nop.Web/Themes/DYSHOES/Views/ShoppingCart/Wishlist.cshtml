@@ -1,0 +1,470 @@
+﻿@model WishlistModel
+
+@using System.Text.Encodings.Web
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Media
+@using Nop.Core.Domain.Tax
+
+@inject IWebHelper webHelper
+@inject IWorkContext workContext
+@inject MediaSettings mediaSettings
+
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AddTitleParts(T("PageTitle.Wishlist").Text);
+    NopHtml.AppendPageCssClassParts("html-wishlist-page");
+    NopHtml.AppendPageCssClassParts("html-DYSHOES-wishlist");
+
+    var urlDeleteWishlist = Url.RouteUrl(
+        NopRouteNames.Ajax.DELETE_CUSTOM_WISHLIST,
+        new { wishlistId = Model.ListId });
+
+    var itemCount = Model.Items.Sum(i => i.Quantity);
+}
+
+<div class="page wishlist-page DYSHOES-wishlist-page">
+    <div class="DYSHOES-wishlist-shell">
+
+        <div class="DYSHOES-wishlist-head">
+            <div>
+                <p class="DYSHOES-wishlist-eyebrow">Favorileriniz</p>
+
+                <h1 class="DYSHOES-wishlist-title">
+                    @if (Model.IsEditable)
+                    {
+                        <text>Favoriler</text>
+                    }
+                    else
+                    {
+                        @string.Format(
+                            T("Wishlist.WishlistOf").Text,
+                            Model.CustomerFullname)
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.CustomWishlistName))
+                    {
+                        <span class="DYSHOES-wishlist-subtitle">
+                            @Model.CustomWishlistName
+                        </span>
+                    }
+                </h1>
+
+                <p class="DYSHOES-wishlist-count">@(itemCount) ürün</p>
+            </div>
+
+            <a class="DYSHOES-wishlist-continue"
+               href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">
+                Alışverişe Devam Et
+            </a>
+        </div>
+
+        <div class="page-body">
+
+            @await Component.InvokeAsync(
+                typeof(WidgetViewComponent),
+                new
+                {
+                    widgetZone = PublicWidgetZones.WishlistTop,
+                    additionalData = Model
+                })
+
+            @if (Model.IsEditable && Model.AllowMultipleWishlist)
+            {
+                <div class="DYSHOES-wishlist-lists">
+
+                    <button type="button"
+                            class="DYSHOES-wishlist-list-btn DYSHOES-wishlist-list-btn--primary"
+                            onclick="showAddWishlistModal(0)">
+                        @T("Wishlist.AddCustomWishlist")
+                    </button>
+
+                    @if (Model.CustomWishlistItems.Any())
+                    {
+                        <button type="button"
+                                class="DYSHOES-wishlist-list-btn"
+                                onclick="setLocation('@(Url.RouteUrl(NopRouteNames.General.WISHLIST))')">
+                            @T("Wishlist.Default")
+                        </button>
+                    }
+
+                    @foreach (var customWishlist in Model.CustomWishlistItems)
+                    {
+                        <button type="button"
+                                class="DYSHOES-wishlist-list-btn"
+                                onclick="setLocation('@(Url.RouteUrl(NopRouteNames.General.WISHLIST, new { list = customWishlist.Id }))')">
+                            @customWishlist.Name
+                        </button>
+                    }
+                </div>
+
+                @await Html.PartialAsync("_AddWishlistModal", 0)
+            }
+
+            @if (Model.Items.Count > 0)
+            {
+                <div class="wishlist-content DYSHOES-wishlist-content">
+
+                    @if (Model.Warnings.Count > 0)
+                    {
+                        <div class="message-error">
+                            <ul>
+                                @foreach (var warning in Model.Warnings)
+                                {
+                                    <li>@warning</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <form asp-route="@NopRouteNames.General.WISHLIST"
+                          method="post"
+                          id="wishlist-form"
+                          asp-route-list="@Model.ListId"
+                          class="DYSHOES-wishlist-form">
+
+                        <div class="DYSHOES-wishlist-grid">
+
+                            @foreach (var item in Model.Items)
+                            {
+                                <article class="DYSHOES-wishlist-card"
+                                         data-itemid="@item.Id">
+
+                                    <div class="DYSHOES-wishlist-card-media">
+
+                                        @if (Model.ShowProductImages)
+                                        {
+                                            <a class="DYSHOES-wishlist-card-image"
+                                               href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName }))">
+
+                                                <img alt="@item.Picture.AlternateText"
+                                                     src="@item.Picture.ImageUrl"
+                                                     title="@item.Picture.Title"
+                                                     loading="lazy" />
+                                            </a>
+                                        }
+
+                                        @if (Model.IsEditable)
+                                        {
+                                            <input type="checkbox"
+                                                   name="removefromcart"
+                                                   id="removefromcart@(item.Id)"
+                                                   value="@(item.Id)"
+                                                   class="DYSHOES-wishlist-remove-check"
+                                                   aria-label="@T("ShoppingCart.Remove")" />
+
+                                            <button type="button"
+                                                    class="DYSHOES-wishlist-card-remove"
+                                                    data-remove-wishlist="@item.Id"
+                                                    title="Favorilerden çıkar"
+                                                    aria-label="Favorilerden çıkar">
+
+                                                <svg viewBox="0 0 24 24"
+                                                     aria-hidden="true"
+                                                     focusable="false">
+                                                    <path d="M12 20.5S4.5 15.4 3 10.2C2 7.5 3.6 5 6.4 5c1.6 0 3 .9 3.9 2.2C11.2 5.9 12.6 5 14.2 5c2.8 0 4.4 2.5 3.4 5.2C16.1 15.4 12 20.5 12 20.5z" />
+                                                </svg>
+                                            </button>
+                                        }
+
+                                        @if (Model.DisplayAddToCart)
+                                        {
+                                            <label class="DYSHOES-wishlist-card-select"
+                                                   for="addtocart-@item.Id">
+
+                                                <input type="checkbox"
+                                                       id="addtocart-@item.Id"
+                                                       name="addtocart"
+                                                       value="@(item.Id)" />
+
+                                                <span>Seç</span>
+                                            </label>
+                                        }
+                                    </div>
+
+                                    <div class="DYSHOES-wishlist-card-body">
+
+                                        @if (Model.ShowSku &&
+                                             !string.IsNullOrEmpty(item.Sku))
+                                        {
+                                            <p class="DYSHOES-wishlist-card-sku">
+                                                @item.Sku
+                                            </p>
+                                        }
+
+                                        <h2 class="DYSHOES-wishlist-card-name">
+                                            <a href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName }))">
+                                                @item.ProductName
+                                            </a>
+                                        </h2>
+
+                                        @if (!string.IsNullOrEmpty(item.AttributeInfo))
+                                        {
+                                            <div class="DYSHOES-wishlist-card-attrs">
+                                                @Html.Raw(item.AttributeInfo)
+                                            </div>
+                                        }
+
+                                        <div class="DYSHOES-wishlist-card-meta">
+
+                                            <div class="DYSHOES-wishlist-card-prices">
+
+                                                <span class="DYSHOES-wishlist-card-price">
+                                                    @item.UnitPrice
+                                                </span>
+
+                                                @if (!string.IsNullOrEmpty(item.Discount))
+                                                {
+                                                    <span class="DYSHOES-wishlist-card-save">
+                                                        @T("ShoppingCart.ItemYouSave", item.Discount)
+                                                    </span>
+                                                }
+                                            </div>
+
+                                            @if (Model.IsEditable)
+                                            {
+                                                <div class="DYSHOES-wishlist-card-qty">
+
+                                                    @if (item.AllowedQuantities.Count > 0)
+                                                    {
+                                                        <select name="itemquantity@(item.Id)"
+                                                                class="qty-dropdown"
+                                                                aria-label="@T("ShoppingCart.Quantity")">
+
+                                                            @foreach (var qty in item.AllowedQuantities)
+                                                            {
+                                                                <option selected="@qty.Selected"
+                                                                        value="@qty.Value">
+                                                                    @qty.Value
+                                                                </option>
+                                                            }
+                                                        </select>
+                                                    }
+                                                    else
+                                                    {
+                                                        <input name="itemquantity@(item.Id)"
+                                                               type="number"
+                                                               min="1"
+                                                               value="@(item.Quantity)"
+                                                               class="qty-input"
+                                                               aria-label="@T("ShoppingCart.Quantity")" />
+                                                    }
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="product-quantity">
+                                                    @item.Quantity
+                                                </span>
+                                            }
+                                        </div>
+
+                                        @if (Model.IsEditable && item.AllowItemEditing)
+                                        {
+                                            var editCartItemUrl =
+                                                await NopUrl.RouteGenericUrlAsync<Product>(
+                                                    new { SeName = item.ProductSeName },
+                                                    webHelper.GetCurrentRequestProtocol());
+
+                                            editCartItemUrl =
+                                                webHelper.ModifyQueryString(
+                                                    editCartItemUrl,
+                                                    "updatecartitemid",
+                                                    item.Id.ToString());
+
+                                            editCartItemUrl =
+                                                webHelper.ModifyQueryString(
+                                                    editCartItemUrl,
+                                                    "customwishlistid",
+                                                    Model.ListId?.ToString() ?? "null");
+
+                                            <a class="DYSHOES-wishlist-card-edit"
+                                               href="@editCartItemUrl">
+                                                @T("Common.Edit")
+                                            </a>
+                                        }
+
+                                        @if (item.Warnings.Count > 0)
+                                        {
+                                            <div class="message-error">
+                                                <ul>
+                                                    @foreach (var warning in item.Warnings)
+                                                    {
+                                                        <li>@Html.Raw(warning)</li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        }
+
+                                    </div>
+                                </article>
+                            }
+
+                        </div>
+
+                        @if (Model.Items.Count > 0 &&
+                             Model.DisplayTaxShippingInfo)
+                        {
+                            var inclTax =
+                                await workContext.GetTaxDisplayTypeAsync()
+                                == TaxDisplayType.IncludingTax;
+
+                            <div class="tax-shipping-info DYSHOES-wishlist-tax">
+                                @T(
+                                    inclTax
+                                        ? "Wishlist.TaxShipping.InclTax"
+                                        : "Wishlist.TaxShipping.ExclTax",
+                                    await NopUrl.RouteTopicUrlAsync("shippinginfo"))
+                            </div>
+                        }
+
+                        <div class="DYSHOES-wishlist-actions">
+
+                            @if (Model.IsEditable)
+                            {
+                                <button type="submit"
+                                        name="updatecart"
+                                        id="updatecart"
+                                        class="button-2 update-wishlist-button DYSHOES-wishlist-btn DYSHOES-wishlist-btn--ghost">
+                                    Güncelle
+                                </button>
+                            }
+
+                            @if (Model.DisplayAddToCart)
+                            {
+                                <button type="submit"
+                                        name="addtocartbutton"
+                                        class="button-2 wishlist-add-to-cart-button DYSHOES-wishlist-btn DYSHOES-wishlist-btn--primary">
+                                    Seçilenleri Sepete Ekle
+                                </button>
+                            }
+
+                            @if (Model.IsEditable && Model.EmailWishlistEnabled)
+                            {
+                                <button type="button"
+                                        class="button-2 email-a-friend-wishlist-button DYSHOES-wishlist-btn DYSHOES-wishlist-btn--ghost"
+                                        onclick="setLocation('@Url.RouteUrl(NopRouteNames.Standard.EMAIL_WISHLIST, new { wishlistId = Model.ListId })')">
+                                    Arkadaşa Gönder
+                                </button>
+                            }
+
+                            @if (Model.IsEditable &&
+                                 Model.AllowMultipleWishlist &&
+                                 Model.ListId > 0)
+                            {
+                                <button type="button"
+                                        name="deletewishlistbutton"
+                                        class="button-2 delete-wishlist-button DYSHOES-wishlist-btn DYSHOES-wishlist-btn--ghost"
+                                        onclick="deleteCustomWishlist()">
+                                    @T("Wishlist.DeleteWishlist")
+                                </button>
+                            }
+
+                        </div>
+
+                        <input type="hidden"
+                               name="listId"
+                               value="@Model.ListId" />
+
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="DYSHOES-wishlist-empty">
+
+                    <div class="DYSHOES-wishlist-empty-icon"
+                         aria-hidden="true">
+                        ♡
+                    </div>
+
+                    <h2>Favori listeniz boş</h2>
+
+                    <p>
+                        Beğendiğiniz ürünlerin üzerindeki kalbe tıklayarak
+                        buraya ekleyebilirsiniz.
+                    </p>
+
+                    <a class="DYSHOES-wishlist-btn DYSHOES-wishlist-btn--primary"
+                       href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">
+                        Alışverişe Başla
+                    </a>
+                </div>
+            }
+
+            @if (Model.IsEditable && Model.Items.Count > 0)
+            {
+                var wishlistUrl =
+                    Url.RouteUrl(
+                        NopRouteNames.General.WISHLIST,
+                        new
+                        {
+                            customerGuid = Model.CustomerGuid,
+                            list = Model.ListId
+                        },
+                        webHelper.GetCurrentRequestProtocol());
+
+                <div class="share-info DYSHOES-wishlist-share">
+                    <span>@T("Wishlist.YourWishlistURL"):</span>
+                    <a href="@wishlistUrl"
+                       class="share-link">
+                        @wishlistUrl
+                    </a>
+                </div>
+            }
+
+            @await Component.InvokeAsync(
+                typeof(WidgetViewComponent),
+                new
+                {
+                    widgetZone = PublicWidgetZones.WishlistBottom,
+                    additionalData = Model
+                })
+
+        </div>
+    </div>
+</div>
+
+<script asp-location="Footer">
+    function deleteCustomWishlist() {
+        if (confirm('@JavaScriptEncoder.Default.Encode(T("Common.AreYouSure").Text)')) {
+            const postData = {};
+            addAntiForgeryToken(postData);
+
+            $.ajax({
+                cache: false,
+                type: 'POST',
+                data: postData,
+                url: '@urlDeleteWishlist',
+
+                success: function () {
+                    location.href = '@Url.RouteUrl(NopRouteNames.General.WISHLIST)';
+                },
+
+                error: function () {
+                    alert('Wishlist deletion failed.');
+                }
+            });
+        }
+    }
+
+    $(function () {
+        $('.DYSHOES-wishlist-grid').on(
+            'click',
+            '[data-remove-wishlist]',
+            function () {
+                var id = $(this).data('remove-wishlist');
+                var $check = $('#removefromcart' + id);
+
+                if (!$check.length) {
+                    return;
+                }
+
+                $check.prop('checked', true);
+                $('#updatecart').trigger('click');
+            }
+        );
+    });
+</script>
+

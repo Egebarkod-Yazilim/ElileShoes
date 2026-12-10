@@ -1,0 +1,127 @@
+@model ConfigurationModel
+@{
+    Layout = "_ConfigurePlugin";
+    NopHtml.SetActiveMenuItemSystemName("TrendyolImportSettings");
+}
+
+<div class="cards-group">
+    <div class="card card-default">
+        <div class="card-header">Trendyol API bilgileri</div>
+        <div class="card-body">
+            <p>
+                Bilgileri Trendyol Satıcı Paneli &rarr; <strong>Hesap Bilgilerim &rarr; Entegrasyon Bilgileri</strong> sayfasından alabilirsiniz.
+                Satıcı ID (Cari ID), API Key ve API Secret alanları yeterlidir; paneldeki Token bu bilgilerden otomatik üretilir.
+                API Secret şifreli saklanır ve ekranda tekrar gösterilmez.
+            </p>
+            <form asp-controller="TrendyolImport" asp-action="Configure" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="SellerId">Satıcı ID (Cari ID)</label></div>
+                    <div class="col-md-9">
+                        <input asp-for="SellerId" class="form-control" />
+                        <span asp-validation-for="SellerId" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="ApiKey">API Key</label></div>
+                    <div class="col-md-9">
+                        <input asp-for="ApiKey" class="form-control" autocomplete="off" />
+                        <span asp-validation-for="ApiKey" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="ApiSecret">API Secret</label></div>
+                    <div class="col-md-9">
+                        <input asp-for="ApiSecret" class="form-control" autocomplete="new-password"
+                               placeholder="@(Model.ApiSecretConfigured ? "Kayıtlı değer değişmeyecekse boş bırakın" : "API Secret değerini girin")" />
+                        <span asp-validation-for="ApiSecret" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="BaseUrl">API temel adresi</label></div>
+                    <div class="col-md-9">
+                        <input asp-for="BaseUrl" class="form-control" />
+                        <small class="form-text text-muted">Canlı: https://apigw.trendyol.com &middot; Test (stage): https://stageapigw.trendyol.com</small>
+                        <span asp-validation-for="BaseUrl" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="IntegratorName">Entegratör adı</label></div>
+                    <div class="col-md-9">
+                        <input asp-for="IntegratorName" class="form-control" />
+                        <small class="form-text text-muted">User-Agent başlığında "SatıcıID - Entegratör adı" olarak gönderilir. Kendi entegrasyonunuz için SelfIntegration bırakın.</small>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="RequestTimeoutSeconds">İstek zaman aşımı (saniye)</label></div>
+                    <div class="col-md-9">
+                        <input asp-for="RequestTimeoutSeconds" class="form-control" />
+                        <span asp-validation-for="RequestTimeoutSeconds" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr />
+                <h4>Hangi ürünler çekilsin?</h4>
+                <p class="text-muted">Trendyol'da onaylanmış ürünler çekilir (Ürün V2 servisi).</p>
+                <div class="form-check mb-2"><input asp-for="IncludeArchived" class="form-check-input" /><label asp-for="IncludeArchived" class="form-check-label">Arşivlenmiş barkodları da aktar</label></div>
+                <div class="form-check mb-2"><input asp-for="UnpublishMissingProducts" class="form-check-input" /><label asp-for="UnpublishMissingProducts" class="form-check-label">Daha önce aktarılmış ama artık Trendyol'da bulunmayan ürünleri yayından kaldır</label></div>
+                <div class="form-check mb-2"><input asp-for="MatchExistingBySku" class="form-check-input" /><label asp-for="MatchExistingBySku" class="form-check-label">SKU'su Trendyol model koduyla aynı olan mevcut ürünleri eşleştir ve güncelle</label></div>
+                <small class="form-text text-muted mb-3">Kapalıyken, aynı SKU ile elle veya başka bir entegrasyonla oluşturulmuş ürünlerin üzerine yazılmaz; bu kayıtlar aktarım raporunda listelenir.</small>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="VariantAttributeNames">Varyant özellikleri</label></div>
+                    <div class="col-md-9">
+                        <input asp-for="VariantAttributeNames" class="form-control" />
+                        <small class="form-text text-muted">Virgülle ayrılmış Trendyol özellik adları. Aynı model koduna sahip barkodlar arasında değeri değişen özellikler nopCommerce'te seçilebilir varyant olur (ör. Renk, Beden).</small>
+                    </div>
+                </div>
+
+                <hr />
+                <h4>Aktarılacak alanlar</h4>
+                <p class="text-muted">Yeni ürünlerde tüm alanlar doldurulur. Seçimi kaldırdığınız alanlar, daha önce aktarılmış ürünlerde sonraki çekimlerde güncellenmez.</p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card card-default mb-3">
+                            <div class="card-header">Ürün bilgileri</div>
+                            <div class="card-body">
+                                <div class="form-check mb-2"><input asp-for="SyncName" class="form-check-input" /><label asp-for="SyncName" class="form-check-label">Ürün adını güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncDescriptions" class="form-check-input" /><label asp-for="SyncDescriptions" class="form-check-label">Açıklamayı güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncPrice" class="form-check-input" /><label asp-for="SyncPrice" class="form-check-label">Satış ve eski (liste) fiyatını güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncStock" class="form-check-input" /><label asp-for="SyncStock" class="form-check-label">Stok miktarını güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncVatRate" class="form-check-input" /><label asp-for="SyncVatRate" class="form-check-label">KDV oranını vergi kategorisine aktar ("KDV %10" gibi)</label></div>
+                                <div class="form-check"><input asp-for="PublishNewProducts" class="form-check-input" /><label asp-for="PublishNewProducts" class="form-check-label">Trendyol'da satışta olan yeni ürünleri yayında oluştur</label></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card card-default mb-3">
+                            <div class="card-header">Katalog, varyant ve görseller</div>
+                            <div class="card-body">
+                                <div class="form-check mb-2"><input asp-for="SyncVariants" class="form-check-input" /><label asp-for="SyncVariants" class="form-check-label">Varyantları (renk/beden kombinasyonları, barkod, varyant stoğu) güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncCategory" class="form-check-input" /><label asp-for="SyncCategory" class="form-check-label">Kategoriyi güncelle</label></div>
+                                <div class="form-check mb-2 ml-4"><input asp-for="CreateMissingCategories" class="form-check-input" /><label asp-for="CreateMissingCategories" class="form-check-label">Aynı isimde kategori yoksa oluştur</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncManufacturer" class="form-check-input" /><label asp-for="SyncManufacturer" class="form-check-label">Markayı (üretici) güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncPictures" class="form-check-input" /><label asp-for="SyncPictures" class="form-check-label">Ürün görsellerini indir ve güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncSpecificationAttributes" class="form-check-input" /><label asp-for="SyncSpecificationAttributes" class="form-check-label">Ürün özelliklerini (Materyal, Cinsiyet vb.) filtrelenebilir özellik olarak aktar</label></div>
+                                <div class="form-group row ml-3">
+                                    <div class="col-md-4"><label asp-for="ExcludedSpecificationAttributeNames">Hariç tutulacak özellikler</label></div>
+                                    <div class="col-md-8"><input asp-for="ExcludedSpecificationAttributeNames" class="form-control" placeholder="Web Color" /></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary"><i class="far fa-save"></i> Ayarları kaydet</button>
+            </form>
+            <div class="mt-3 d-flex">
+                <form asp-controller="TrendyolImport" asp-action="TestConnection" method="post" class="mr-2">
+                    <button type="submit" class="btn btn-secondary"><i class="fas fa-plug"></i> Bağlantıyı test et</button>
+                </form>
+                <form asp-controller="TrendyolImport" asp-action="ImportProducts" method="post">
+                    <button type="submit" class="btn bg-orange"><i class="fas fa-cloud-arrow-down"></i> Ürünleri Trendyol'dan çek</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

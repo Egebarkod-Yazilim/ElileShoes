@@ -1,0 +1,8 @@
+@model IList<Nop.Plugin.Widgets.DYSHOESHome.Models.DrawerTabModel>
+
+<div class="DYSHOES-drawer-tabs" role="navigation" aria-label="Koleksiyonlar">
+    @foreach (var tab in Model)
+    {
+        <a class="DYSHOES-drawer-tab@(tab.IsSale ? " DYSHOES-drawer-tab--sale" : string.Empty)" href="@tab.LinkUrl">@tab.Title</a>
+    }
+</div>

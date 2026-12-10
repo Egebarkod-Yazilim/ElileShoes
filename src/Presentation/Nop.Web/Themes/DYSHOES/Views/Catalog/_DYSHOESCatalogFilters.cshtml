@@ -1,0 +1,300 @@
+﻿@model CatalogProductsModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using Nop.Core.Domain.Catalog
+
+@{
+    var sortOptions = (Model.AvailableSortOptions ?? Enumerable.Empty<SelectListItem>())
+        .Where(option =>
+        {
+            if (!int.TryParse(option.Value, out var value))
+                return true;
+            return value is not ((int)ProductSortingEnum.NameAsc or (int)ProductSortingEnum.NameDesc);
+        })
+        .Select(option =>
+        {
+            option.Text = option.Text switch
+            {
+                var text when text.Contains("Position", StringComparison.OrdinalIgnoreCase) || text.Contains("pozisyon", StringComparison.OrdinalIgnoreCase) => "Pozisyon",
+                var text when text.Contains("Low to High", StringComparison.OrdinalIgnoreCase) || text.Contains("Ucuzdan", StringComparison.OrdinalIgnoreCase) => "Fiyat: Ucuzdan pahalıya",
+                var text when text.Contains("High to Low", StringComparison.OrdinalIgnoreCase) || text.Contains("Pahalıdan", StringComparison.OrdinalIgnoreCase) => "Fiyat: Pahalıdan ucuza",
+                var text when text.Contains("Created", StringComparison.OrdinalIgnoreCase) || text.Contains("Oluşturma", StringComparison.OrdinalIgnoreCase) || text.Contains("Eklenme", StringComparison.OrdinalIgnoreCase) => "Eklenme tarihi",
+                _ => option.Text
+            };
+            return option;
+        })
+        .ToList();
+
+    var hasSort = Model.AllowProductSorting && sortOptions.Count > 0;
+    var hasSpecs = Model.SpecificationFilter?.Enabled == true && Model.SpecificationFilter.Attributes?.Count > 0;
+    var hasPrice = Model.PriceRangeFilter?.Enabled == true;
+    var hasMfr = Model.ManufacturerFilter?.Enabled == true && Model.ManufacturerFilter.Manufacturers?.Count > 0;
+    var hasAdvancedFilters = hasSpecs || hasPrice || hasMfr || hasSort;
+}
+
+<div class="DYSHOES-plp-actions" data-DYSHOES-plp-filters>
+    <button type="button"
+            class="DYSHOES-plp-action DYSHOES-plp-action--filter"
+            data-DYSHOES-filter-toggle
+            aria-expanded="false"
+            aria-controls="DYSHOES-plp-filter-drawer">
+        <span class="DYSHOES-plp-action-icon" aria-hidden="true">+</span>
+        <span class="DYSHOES-plp-action-label">FILTRELEME</span>
+    </button>
+</div>
+
+@* Keep a hidden orderby select so CatalogProducts URL building continues to work. *@
+@if (hasSort)
+{
+    <div class="DYSHOES-plp-sort-hidden" hidden>
+        @Html.DropDownList("products-orderby", sortOptions, new { @class = "DYSHOES-plp-action-select", aria_label = T("Catalog.OrderBy.Label") })
+    </div>
+}
+
+<div class="DYSHOES-filter-drawer" id="DYSHOES-plp-filter-drawer" hidden data-DYSHOES-filter-drawer>
+    <div class="DYSHOES-filter-drawer-backdrop" data-DYSHOES-filter-close tabindex="-1" aria-hidden="true"></div>
+    <aside class="DYSHOES-filter-drawer-panel" role="dialog" aria-modal="true" aria-label="Filtreleme">
+        <div class="DYSHOES-filter-drawer-head">
+            <span class="DYSHOES-filter-drawer-title">Filtrele</span>
+            <button type="button" class="DYSHOES-filter-drawer-close" data-DYSHOES-filter-close aria-label="Kapat">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="DYSHOES-filter-drawer-body">
+            @if (hasSort)
+            {
+                <details class="DYSHOES-filter-section" open>
+                    <summary class="DYSHOES-filter-section-summary">
+                        <span>SIRALA</span>
+                        <span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
+                    </summary>
+                    <div class="DYSHOES-filter-section-content">
+                        <ul class="DYSHOES-filter-option-list DYSHOES-filter-sort-list">
+                            @foreach (var option in sortOptions)
+                            {
+                                <li>
+                                    <label class="DYSHOES-filter-option">
+                                        <input type="radio"
+                                               class="DYSHOES-filter-option-input"
+                                               name="DYSHOES-filter-sort"
+                                               data-DYSHOES-sort-option="true"
+                                               value="@option.Value"
+                                               @(option.Selected ? "checked" : null) />
+                                        <span class="DYSHOES-filter-option-mark" aria-hidden="true"></span>
+                                        <span class="DYSHOES-filter-option-text">@option.Text</span>
+                                    </label>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </details>
+            }
+
+            <div class="DYSHOES-filter-section DYSHOES-filter-section--static">
+                <span class="DYSHOES-filter-section-label">Stoktakiler</span>
+                <label class="DYSHOES-filter-switch">
+                    <input type="checkbox" data-DYSHOES-instock />
+                    <span class="DYSHOES-filter-switch-ui" aria-hidden="true"></span>
+                </label>
+            </div>
+
+            @if (hasSpecs)
+            {
+                @foreach (var attr in Model.SpecificationFilter.Attributes)
+                {
+                    var sectionId = $"DYSHOES-filter-attr-{attr.Id}";
+                    var isOpen = attr.Values.Any(v => v.Selected);
+                    <details class="DYSHOES-filter-section" @(isOpen ? "open" : null)>
+                        <summary class="DYSHOES-filter-section-summary">
+                            <span>@attr.Name.ToUpperInvariant()</span>
+                            <span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
+                        </summary>
+                        <div class="DYSHOES-filter-section-content" id="@sectionId">
+                            <ul class="DYSHOES-filter-option-list">
+                                @foreach (var value in attr.Values)
+                                {
+                                    <li>
+                                        <label class="DYSHOES-filter-option">
+                                            <input type="checkbox"
+                                                   class="DYSHOES-filter-option-input"
+                                                   data-spec-check="true"
+                                                   value="@value.Id"
+                                                   @(value.Selected ? "checked" : null) />
+                                            <span class="DYSHOES-filter-option-mark" aria-hidden="true"></span>
+                                            <span class="DYSHOES-filter-option-text">@value.Name</span>
+                                        </label>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </details>
+                }
+            }
+
+            @if (hasMfr)
+            {
+                var mfrOpen = Model.ManufacturerFilter.Manufacturers.Any(m => m.Selected);
+                <details class="DYSHOES-filter-section" @(mfrOpen ? "open" : null)>
+                    <summary class="DYSHOES-filter-section-summary">
+                        <span>MARKA</span>
+                        <span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
+                    </summary>
+                    <div class="DYSHOES-filter-section-content">
+                        <ul class="DYSHOES-filter-option-list">
+                            @foreach (var m in Model.ManufacturerFilter.Manufacturers)
+                            {
+                                <li>
+                                    <label class="DYSHOES-filter-option">
+                                        <input type="checkbox"
+                                               class="DYSHOES-filter-option-input"
+                                               data-mfr-check="true"
+                                               value="@m.Value"
+                                               @(m.Selected ? "checked" : null) />
+                                        <span class="DYSHOES-filter-option-mark" aria-hidden="true"></span>
+                                        <span class="DYSHOES-filter-option-text">@m.Text</span>
+                                    </label>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </details>
+            }
+
+            @if (hasPrice)
+            {
+                <details class="DYSHOES-filter-section">
+                    <summary class="DYSHOES-filter-section-summary">
+                        <span>FIYAT</span>
+                        <span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
+                    </summary>
+                    <div class="DYSHOES-filter-section-content">
+                        @await Html.PartialAsync("_FilterPriceBox", Model.PriceRangeFilter)
+                    </div>
+                </details>
+            }
+
+            @if (!hasAdvancedFilters)
+            {
+                <p class="DYSHOES-filter-empty-hint">Bu sayfada ek özellik filtresi yok. Stok durumuna göre süzebilirsiniz.</p>
+            }
+        </div>
+
+        <div class="DYSHOES-filter-drawer-foot">
+            <button type="button" class="DYSHOES-filter-clear" data-DYSHOES-filter-clear>Temizle</button>
+            <button type="button" class="DYSHOES-filter-save" data-DYSHOES-filter-save>KAYDET</button>
+        </div>
+    </aside>
+</div>
+
+<script asp-location="Footer">
+    $(function () {
+        var $orderByEl = $('#products-orderby');
+        var $filterToggle = $('[data-DYSHOES-filter-toggle]');
+        var $drawer = $('[data-DYSHOES-filter-drawer]');
+        var $body = $('body');
+
+        function syncSortToHidden() {
+            var selected = $('[data-DYSHOES-sort-option]:checked').val();
+            if ($orderByEl.length && selected != null) {
+                $orderByEl.val(selected);
+            }
+        }
+
+        function openDrawer() {
+            if (!$drawer.length) return;
+            if ($drawer.parent()[0] !== document.body) {
+                $drawer.appendTo(document.body);
+            }
+            $drawer.prop('hidden', false);
+            $body.addClass('DYSHOES-filter-drawer-open');
+            $filterToggle.attr('aria-expanded', 'true');
+            requestAnimationFrame(function () {
+                $drawer.addClass('is-open');
+            });
+        }
+
+        function closeDrawer() {
+            if (!$drawer.length) return;
+            $drawer.removeClass('is-open');
+            $filterToggle.attr('aria-expanded', 'false');
+            $body.removeClass('DYSHOES-filter-drawer-open');
+            setTimeout(function () {
+                if (!$drawer.hasClass('is-open')) {
+                    $drawer.prop('hidden', true);
+                }
+            }, 280);
+        }
+
+        function applyFilters() {
+            syncSortToHidden();
+            CatalogProducts.getProducts();
+            closeDrawer();
+        }
+
+        $filterToggle.on('click', function () {
+            if ($drawer.prop('hidden') || !$drawer.hasClass('is-open')) {
+                openDrawer();
+            } else {
+                closeDrawer();
+            }
+        });
+
+        $('[data-DYSHOES-filter-close]').on('click', function () {
+            closeDrawer();
+            return false;
+        });
+
+        $('[data-DYSHOES-filter-save]').on('click', function () {
+            applyFilters();
+            return false;
+        });
+
+        $('[data-DYSHOES-filter-clear]').on('click', function () {
+            if ($orderByEl.length) {
+                $orderByEl.prop('selectedIndex', 0);
+            }
+            var firstSort = $('[data-DYSHOES-sort-option]').first();
+            if (firstSort.length) {
+                firstSort.prop('checked', true);
+            }
+            $('[data-spec-check]').prop('checked', false);
+            $('[data-mfr-check]').prop('checked', false);
+            $('[data-DYSHOES-instock]').prop('checked', false);
+            CatalogProducts.getProducts();
+            return false;
+        });
+
+        $(document).on('keydown', function (e) {
+            if (e.key === 'Escape' && $drawer.hasClass('is-open')) {
+                closeDrawer();
+            }
+        });
+
+        $(CatalogProducts).on('before', function (e) {
+            syncSortToHidden();
+            if ($orderByEl.length) {
+                e.payload.urlBuilder.addParameter('orderby', $orderByEl.val());
+            }
+
+            var selectedSpecs = $.map($('[data-spec-check]:checked'), function (el) {
+                return $(el).val() || null;
+            });
+            if (selectedSpecs && selectedSpecs.length > 0) {
+                e.payload.urlBuilder.addParameter('specs', selectedSpecs.join(','));
+            }
+
+            var selectedMfr = $.map($('[data-mfr-check]:checked'), function (el) {
+                return $(el).val() || null;
+            });
+            if (selectedMfr && selectedMfr.length > 0) {
+                e.payload.urlBuilder.addParameter('ms', selectedMfr.join(','));
+            }
+
+            if ($('[data-DYSHOES-instock]').is(':checked')) {
+                e.payload.urlBuilder.addParameter('isc', 'true');
+            }
+        });
+    });
+</script>

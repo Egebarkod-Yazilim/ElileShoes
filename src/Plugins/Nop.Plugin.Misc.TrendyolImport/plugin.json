@@ -1,0 +1,11 @@
+{
+  "Group": "Misc",
+  "FriendlyName": "Trendyol Ürün Aktarımı",
+  "SystemName": "Misc.TrendyolImport",
+  "Version": "4.90.01",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Egebarkod",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Misc.TrendyolImport.dll",
+  "Description": "Trendyol satıcı hesabındaki ürünleri (varyant, fiyat, stok, görsel, kategori, marka) nopCommerce kataloğuna aktarır."
+}

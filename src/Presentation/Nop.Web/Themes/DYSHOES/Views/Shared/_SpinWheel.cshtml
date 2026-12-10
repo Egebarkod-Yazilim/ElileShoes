@@ -1,0 +1,64 @@
+@using Nop.Web.Services
+@inject IDYSHOESSpinWheelService spinWheelService
+@{
+    var showPopup = await spinWheelService.PreparePopupAsync();
+    if (!showPopup)
+        return;
+
+    var sliceCount = DYSHOESSpinWheelService.SliceKeys.Length;
+    var sliceAngle = 360d / sliceCount;
+    var gradient = string.Join(", ", DYSHOESSpinWheelService.SliceKeys.Select((key, index) =>
+    {
+        var color = index % 2 == 0 ? "#f4ece4" : "#c4846a";
+        return $"{color} {index * sliceAngle:0}deg {(index + 1) * sliceAngle:0}deg";
+    }));
+    var cartUrl = Url.RouteUrl(NopRouteNames.General.CART);
+}
+<button type="button" class="dys-spin-launcher" id="dys-spin-launcher" aria-label="İndirim çarkını aç">
+    <span class="dys-spin-launcher__wheel" aria-hidden="true"></span>
+    <span class="dys-spin-launcher__text">Çark</span>
+</button>
+<div class="dys-spin" id="dys-spin" data-url="@Url.RouteUrl("DYSHOESSpinWheel")" data-slices="@sliceCount">
+    <div class="dys-spin__card" role="dialog" aria-modal="true" aria-labelledby="dys-spin-title">
+        <button type="button" class="dys-spin__close" aria-label="Kapat">&times;</button>
+        <div class="dys-spin__wheel-wrap" role="button" tabindex="0" aria-label="Çarkı çevir">
+            <div class="dys-spin__rotor" style="background: conic-gradient(@gradient)">
+                @for (var i = 0; i < sliceCount; i++)
+                {
+                    var prize = DYSHOESSpinWheelService.Prizes.First(item => item.Key == DYSHOESSpinWheelService.SliceKeys[i]);
+                    var angle = ((i + 0.5) * sliceAngle).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                    var amountText = prize.UsePercentage ? $"%{prize.Value:0}" : $"{prize.Value:0} TL";
+                    <span class="dys-spin__arm" style="transform: rotate(@(angle)deg)">
+                        <span class="dys-spin__label">@amountText<br />indirim</span>
+                    </span>
+                }
+            </div>
+            <div class="dys-spin__hub" aria-hidden="true">
+                <span class="dys-spin__pointer"></span>
+            </div>
+        </div>
+        <p class="dys-spin__hint">Çevirmek için çarka dokun</p>
+        <h2 class="dys-spin__title" id="dys-spin-title">ÇARKI ÇEVİR İNDİRİM KAZAN!</h2>
+        <p class="dys-spin__lead">Alışverişini sana özel indirimlerle tamamla!</p>
+        <form class="dys-spin__form" method="post" action="@Url.RouteUrl("DYSHOESSpinWheel")">
+            @Html.AntiForgeryToken()
+            <input class="dys-spin__field" type="text" name="fullName" placeholder="Ad Soyad" autocomplete="name" maxlength="80" required />
+            <input class="dys-spin__field" type="tel" name="phone" inputmode="numeric" placeholder="5xx xxx xx xx" autocomplete="tel" required />
+            <label class="dys-spin__check">
+                <input type="checkbox" name="marketingConsent" value="true" />
+                <span>Kampanya, indirim ve sepet hatırlatmaları için WhatsApp ve SMS ile tarafıma ticari elektronik ileti gönderilmesine izin veriyorum.</span>
+            </label>
+            <label class="dys-spin__check">
+                <input type="checkbox" name="kvkkAccepted" value="true" required />
+                <span>KVKK Aydınlatma Metni'ni okudum ve anladım.</span>
+            </label>
+            <p class="dys-spin__error" role="alert"></p>
+            <button class="dys-spin__submit" type="submit">Çevir Kazan</button>
+        </form>
+        <div class="dys-spin__result">
+            <p></p>
+            <a class="dys-spin__cart" href="@cartUrl">Sepete git</a>
+        </div>
+    </div>
+</div>
+<script src="@Url.Content("~/Themes/DYSHOES/Content/js/spin-wheel.js")" asp-append-version="true"></script>

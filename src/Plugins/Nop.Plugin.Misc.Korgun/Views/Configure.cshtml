@@ -1,0 +1,85 @@
+@model ConfigurationModel
+@{
+    Layout = "_ConfigurePlugin";
+    NopHtml.SetActiveMenuItemSystemName("Misc.Korgun");
+}
+
+<div class="cards-group">
+    <div class="card card-default">
+        <div class="card-header">Korgün YUKIMO API</div>
+        <div class="card-body">
+            <p>Swagger sözleşmesindeki @Model.EndpointCount servis uç noktası Bearer token kimlik doğrulamasıyla kullanıma hazırdır. Kimlik bilgileri burada saklanır; parola ekranda tekrar gösterilmez.</p>
+            <div class="alert alert-warning">Korgün Swagger girişinde parolayı sorgu parametresi olarak tanımlıyor. API adresi HTTP ise giriş bilgileri ağ üzerinde şifrelenmeden taşınır. Canlı kullanımdan önce API’yi HTTPS üzerinden sunun.</div>
+            <form asp-controller="Korgun" asp-action="Configure" method="post">
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="BaseUrl">API temel adresi</label></div>
+                    <div class="col-md-9"><input asp-for="BaseUrl" class="form-control" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="Email">API e-posta</label></div>
+                    <div class="col-md-9"><input asp-for="Email" class="form-control" autocomplete="username" /></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="Password">API parolası</label></div>
+                    <div class="col-md-9">
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="@(Model.PasswordConfigured ? "Kayıtlı parola değişmeyecekse boş bırakın" : "Parolayı girin")" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3"><label asp-for="RequestTimeoutSeconds">İstek zaman aşımı (saniye)</label></div>
+                    <div class="col-md-9"><input asp-for="RequestTimeoutSeconds" class="form-control" /></div>
+                </div>
+
+                <hr />
+                <h4>Korgün’den aktarılacak alanlar</h4>
+                <p class="text-muted">Seçili alanlar her otomatik veya manuel aktarımda Korgün verisiyle güncellenir. Seçimi kaldırdığınız alanlar mevcut ürünlerdeki değerini korur. Yeni ürün oluşturmak için ürün adı ve stok kodu zorunlu olarak alınır.</p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card card-default mb-3">
+                            <div class="card-header">Ürün bilgileri</div>
+                            <div class="card-body">
+                                <div class="form-check mb-2"><input asp-for="SyncName" class="form-check-input" /><label asp-for="SyncName" class="form-check-label">Ürün adını güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncDescriptions" class="form-check-input" /><label asp-for="SyncDescriptions" class="form-check-label">Kısa ve tam açıklamayı güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncPrice" class="form-check-input" /><label asp-for="SyncPrice" class="form-check-label">Satış ve eski fiyatı güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncVatRate" class="form-check-input" /><label asp-for="SyncVatRate" class="form-check-label">Korgün KDV oranını ürün vergi kategorisine aktar</label></div>
+                                <small class="form-text text-muted mb-2">Sabit oranlı nopCommerce vergi sağlayıcısında oran otomatik eşleştirilir. Ülke/il/posta koduna göre hesaplama açıksa Korgün KDV kategorileri için vergi oranı satırlarını ayrıca tanımlayın.</small>
+                                <div class="form-check mb-2"><input asp-for="SyncStock" class="form-check-input" /><label asp-for="SyncStock" class="form-check-label">Ürün stok miktarını güncelle</label></div>
+                                <div class="form-check"><input asp-for="SyncPublicationStatus" class="form-check-input" /><label asp-for="SyncPublicationStatus" class="form-check-label">Yayın durumunu güncelle</label></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card card-default mb-3">
+                            <div class="card-header">Katalog ve varyantlar</div>
+                            <div class="card-body">
+                                <div class="form-check mb-2"><input asp-for="SyncVariants" class="form-check-input" /><label asp-for="SyncVariants" class="form-check-label">Beden, renk, barkod ve varyant stoklarını güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncCategory" class="form-check-input" /><label asp-for="SyncCategory" class="form-check-label">Kategoriyi güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncManufacturer" class="form-check-input" /><label asp-for="SyncManufacturer" class="form-check-label">Markayı güncelle</label></div>
+                                <div class="form-check"><input asp-for="SyncPictures" class="form-check-input" /><label asp-for="SyncPictures" class="form-check-label">Ürün görsellerini aktar</label></div>
+                                <div class="form-check mt-2"><input asp-for="UseCdnPictures" class="form-check-input" /><label asp-for="UseCdnPictures" class="form-check-label">Ürün görsellerini Ege Barkod CDN üzerinden göster</label></div>
+                                <div class="form-group row mt-2"><div class="col-md-3"><label asp-for="CdnBaseUrl">CDN adresi</label></div><div class="col-md-9"><input asp-for="CdnBaseUrl" class="form-control" /></div></div>
+                                <div class="form-group row"><div class="col-md-3"><label asp-for="CdnCompanyName">CDN firma/klasör adı</label></div><div class="col-md-9"><input asp-for="CdnCompanyName" class="form-control" /></div></div>
+                                <div class="form-group row"><div class="col-md-3"><label asp-for="CdnImageSourceUrl">Korgün resim kaynak klasörü</label></div><div class="col-md-9"><input asp-for="CdnImageSourceUrl" class="form-control" placeholder="https://korgun-sunucusu/resimler" /></div></div>
+                                <small class="form-text text-muted mt-3">Kaynak klasör, CDN sunucusunun internetten erişebildiği görsel klasörü olmalı. Referans projedeki Web Servis Linkinizin son servis dosyası bölümü çıkarılıp sonuna / Resim Klasörünüz eklenerek oluşur. CDN sunucusu klasöre erişemiyorsa görseller yerel yedekten gösterilir. Ürün kartları CDN URL’sini kullanır; nopCommerce’deki görsel kopyası yedek olarak saklanır.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <input asp-for="EndpointCount" type="hidden" />
+                <button type="submit" class="btn btn-primary"><i class="far fa-save"></i> Ayarları kaydet</button>
+            </form>
+            <form asp-controller="Korgun" asp-action="TestConnection" method="post" class="mt-3">
+                <button type="submit" class="btn btn-secondary">Bağlantıyı ve girişi denetle</button>
+            </form>
+        </div>
+    </div>
+    <div class="card card-default">
+        <div class="card-header">Kapsam</div>
+        <div class="card-body">
+            <p>SDK, swagger operasyon anahtarları (ör. <code>GET /api/StockCards/GetAll</code>) ile tüm @Model.EndpointCount işlemi çağırabilir. Sorgu parametreleri Swagger şemasına göre denetlenir; JSON gövdesi isteyen işlemler için gövde gerekir.</p>
+            <p>Bu eklenti API erişimini ve kimlik doğrulamayı sağlar. Siparişten satış kaydı oluşturma, stok ve fiyat eşitleme gibi otomatik iş akışları mağaza alan eşlemesi ve iş kuralları gerektirir.</p>
+            <a asp-controller="Korgun" asp-action="Data" class="btn btn-primary">API verilerini görüntüle</a>
+        </div>
+    </div>
+</div>

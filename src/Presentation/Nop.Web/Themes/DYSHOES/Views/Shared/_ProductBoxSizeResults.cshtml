@@ -1,0 +1,42 @@
+@model ProductOverviewModel
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Orders
+@{
+    var productUrl = await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName });
+    var pictures = Model.PictureModels?.Where(p => !string.IsNullOrEmpty(p.ImageUrl)).Take(2).ToList() ?? new List<PictureModel>();
+    var primary = pictures.FirstOrDefault();
+    var secondary = pictures.Skip(1).FirstOrDefault();
+    var cartUrl = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart, quantity = 1, forceredirection = Model.ProductPrice.ForceRedirectionAfterAddingToCart });
+}
+<article class="product-item size-product-card" data-productid="@Model.Id">
+    <div class="size-product-media">
+        @await Html.PartialAsync("_DYSHOESWishlistHeart", Model)
+        <a href="@productUrl" aria-label="@Model.Name">
+            @if (primary != null)
+            {
+                <img class="size-product-image" src="@primary.ImageUrl" alt="@primary.AlternateText" loading="lazy" />
+            }
+            @if (secondary != null && secondary.ImageUrl != primary?.ImageUrl)
+            {
+                <img class="size-product-image size-product-image-hover" src="@secondary.ImageUrl" alt="" loading="lazy" />
+            }
+        </a>
+        <a class="size-product-discover" href="@productUrl">Ürünü incele <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="size-product-info">
+        <h2><a href="@productUrl">@Model.Name</a></h2>
+        <div class="size-product-price">
+            @if (!string.IsNullOrWhiteSpace(Model.ProductPrice.OldPrice))
+            {
+                <del>@Model.ProductPrice.OldPrice</del>
+            }
+            <span>@Model.ProductPrice.Price</span>
+        </div>
+        @if (!Model.ProductPrice.DisableBuyButton)
+        {
+            <button class="size-product-cart" type="button" onclick="AjaxCart.addproducttocart_catalog('@cartUrl'); return false;">
+                @(Model.ProductPrice.AvailableForPreOrder ? T("ShoppingCart.PreOrder") : T("ShoppingCart.AddToCart"))
+            </button>
+        }
+    </div>
+</article>

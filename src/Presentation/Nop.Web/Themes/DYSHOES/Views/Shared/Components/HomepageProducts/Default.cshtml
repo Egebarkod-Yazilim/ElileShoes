@@ -1,0 +1,177 @@
+﻿@model IList<ProductOverviewModel>
+
+@using Nop.Core.Domain.Catalog
+
+@using Nop.Services.Catalog
+
+@using Nop.Services.Security
+
+@using Nop.Services.Stores
+
+@using Nop.Web.Factories
+
+@inject IAclService aclService
+
+@inject IProductModelFactory productModelFactory
+
+@inject IProductService productService
+
+@inject IStoreMappingService storeMappingService
+
+@{
+    NopHtml.AppendCssFileParts("~/lib_npm/swiper/swiper-bundle.min.css");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/swiper/swiper-bundle.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/Themes/DYSHOES/Content/js/picked-carousel.js");
+
+    const int carouselSize = 12;
+
+    var items = Model.ToList();
+
+    var existingIds = items.Select(i => i.Id).ToHashSet();
+
+
+
+    if (items.Count < carouselSize)
+
+    {
+
+        var extra = await productService.SearchProductsAsync(
+
+            pageSize: 24,
+
+            visibleIndividuallyOnly: true,
+
+            orderBy: ProductSortingEnum.Position);
+
+
+
+        var extraProducts = extra
+
+            .Where(p => !existingIds.Contains(p.Id))
+
+            .Take(carouselSize)
+
+            .ToList();
+
+
+
+        var available = new List<Product>();
+
+        foreach (var product in extraProducts)
+
+        {
+
+            if (available.Count + items.Count >= carouselSize)
+
+                break;
+
+            if (!await aclService.AuthorizeAsync(product) || !await storeMappingService.AuthorizeAsync(product))
+
+                continue;
+
+            if (!productService.ProductIsAvailable(product))
+
+                continue;
+
+            available.Add(product);
+
+        }
+
+
+
+        if (available.Count > 0)
+
+        {
+
+            var extraModels = (await productModelFactory.PrepareProductOverviewModelsAsync(available, true, true)).ToList();
+
+            items.AddRange(extraModels);
+
+        }
+
+    }
+
+
+
+    items = items.Take(carouselSize).ToList();
+}
+@if (items.Count > 0)
+
+{
+
+    <section class="DYSHOES-picked" data-DYSHOES-product-carousel aria-labelledby="DYSHOES-picked-title">
+
+        <header class="DYSHOES-picked-bar DYSHOES-section-head">
+
+            <div class="DYSHOES-picked-label">
+
+                <span class="DYSHOES-picked-rule" aria-hidden="true"></span>
+
+                <p class="DYSHOES-eyebrow">EditÃ¶rÃ¼n seÃ§imi</p>
+
+                <span class="DYSHOES-picked-rule" aria-hidden="true"></span>
+
+            </div>
+
+            <h2 id="DYSHOES-picked-title" class="DYSHOES-section-title">Bu Ã¼rÃ¼nleri senin iÃ§in seÃ§tik</h2>
+
+        </header>
+
+
+
+        <div class="DYSHOES-picked-carousel">
+
+            <div class="DYSHOES-picked-fade DYSHOES-picked-fade--left" aria-hidden="true"></div>
+
+            <div class="DYSHOES-picked-fade DYSHOES-picked-fade--right" aria-hidden="true"></div>
+
+
+
+            <button type="button" class="DYSHOES-picked-nav DYSHOES-picked-nav--prev" aria-label="Ã–nceki Ã¼rÃ¼nler">
+
+                <span aria-hidden="true"></span>
+
+            </button>
+
+            <button type="button" class="DYSHOES-picked-nav DYSHOES-picked-nav--next" aria-label="Sonraki Ã¼rÃ¼nler">
+
+                <span aria-hidden="true"></span>
+
+            </button>
+
+
+
+            <div class="swiper DYSHOES-picked-swiper">
+
+                <div class="swiper-wrapper">
+
+                    @foreach (var item in items)
+
+                    {
+
+                        <div class="swiper-slide">
+
+                            @await Html.PartialAsync("_ProductBox", item)
+
+                        </div>
+
+                    }
+
+                </div>
+
+            </div>
+
+
+
+            <div class="DYSHOES-picked-progress" aria-hidden="true">
+
+                <span class="DYSHOES-picked-progress-bar"></span>
+
+            </div>
+
+        </div>
+
+    </section>
+}
+
+

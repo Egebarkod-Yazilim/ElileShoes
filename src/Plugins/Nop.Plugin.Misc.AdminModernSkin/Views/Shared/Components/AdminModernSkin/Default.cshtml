@@ -1,0 +1,56 @@
+@model SkinCssModel
+@{
+    var accent = Model.AccentColor;
+    var sidebar = Model.SidebarColor;
+    var sidebarText = Model.SidebarTextColor;
+    var header = Model.HeaderColor;
+    var surface = Model.SurfaceColor;
+    var kpiInfo = Model.KpiInfoColor;
+    var kpiSuccess = Model.KpiSuccessColor;
+    var kpiWarning = Model.KpiWarningColor;
+    var kpiDanger = Model.KpiDangerColor;
+
+    const string assetVersion = "20260307c";
+    var cssUrl = Url.Content($"~/Plugins/Misc.AdminModernSkin/Content/css/admin-modern.css?v={assetVersion}");
+    var jsUrl = Url.Content($"~/Plugins/Misc.AdminModernSkin/Content/js/admin-modern.js?v={assetVersion}");
+}
+<script>
+  (function () {
+    document.body.classList.add('admin-modern-skin');
+    var cssHref = '@cssUrl';
+    var existingCss = document.querySelector('link[data-ams-skin="1"]');
+    if (existingCss) {
+      existingCss.href = cssHref;
+    } else {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = cssHref;
+      link.setAttribute('data-ams-skin', '1');
+      document.head.appendChild(link);
+    }
+    var jsSrc = '@jsUrl';
+    if (!document.querySelector('script[data-ams-skin="1"]')) {
+      var script = document.createElement('script');
+      script.src = jsSrc;
+      script.defer = true;
+      script.setAttribute('data-ams-skin', '1');
+      document.head.appendChild(script);
+    }
+  })();
+</script>
+<style id="admin-modern-skin-vars">
+  body.admin-modern-skin {
+    --ams-accent: @accent;
+    --ams-accent-hover: color-mix(in srgb, @accent 86%, #000);
+    --ams-accent-soft: color-mix(in srgb, @accent 14%, #fff);
+    --ams-sidebar: @sidebar;
+    --ams-sidebar-elevated: color-mix(in srgb, @sidebar 88%, #fff);
+    --ams-sidebar-text: @sidebarText;
+    --ams-header: @header;
+    --ams-surface-2: @surface;
+    --ams-kpi-info: @kpiInfo;
+    --ams-kpi-success: @kpiSuccess;
+    --ams-kpi-warning: @kpiWarning;
+    --ams-kpi-danger: @kpiDanger;
+  }
+</style>

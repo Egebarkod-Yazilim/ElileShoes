@@ -1,0 +1,44 @@
+﻿@model MenuItemModel
+
+<div class="footer-menu__item @Model.CssClass" role="menuitem">
+    @if (!string.IsNullOrEmpty(Model.Url))
+    {
+        <a href="@Model.Url" class="footer-menu__link">@LocalizeFooterItem(Model.Title)</a>
+    }
+    else
+    {
+        @LocalizeFooterItem(Model.Title)
+    }
+</div>
+
+@functions {
+    private static string LocalizeFooterItem(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return title;
+
+        return title.Trim() switch
+        {
+            "Home page" or "HOME PAGE" or "Homepage" or "Home" => "Ana Sayfa",
+            "New products" or "NEW PRODUCTS" or "New Products" => "Yeni Ürünler",
+            "Search" or "SEARCH" => "Ara",
+            "My account" or "MY ACCOUNT" or "My Account" => "Hesabım",
+            "Orders" or "ORDERS" => "Siparişlerim",
+            "Addresses" or "ADDRESSES" => "Adreslerim",
+            "Shopping cart" or "SHOPPING CART" => "Alışveriş Sepeti",
+            "Wishlist" or "WISHLIST" => "Favorilerim",
+            "Apply for vendor account" => "Satıcı Başvurusu",
+            "Recently viewed products" => "Son Görüntülenen Ürünler",
+            "Compare products list" or "Compare products" => "Ürün Karşılaştırma",
+            "Contact us" or "CONTACT US" or "Contact Us" => "İletişim",
+            "Sitemap" or "SITEMAP" => "Site Haritası",
+            "Shipping & returns" or "Shipping and returns" => "Kargo ve İade",
+            "Privacy notice" => "Gizlilik Politikası",
+            "Conditions of Use" => "Kullanım Koşulları",
+            "About us" => "Hakkımızda",
+            "News" => "Haberler",
+            "Blog" => "Blog",
+            _ => title
+        };
+    }
+}

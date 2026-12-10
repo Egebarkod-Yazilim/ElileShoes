@@ -1,0 +1,39 @@
+﻿@model ContentCardModel
+
+<div class="form-group row">
+    <div class="col-md-3"><nop-label asp-for="PictureId" /></div>
+    <div class="col-md-9">
+        <nop-editor asp-for="PictureId" />
+        <span asp-validation-for="PictureId"></span>
+        <small class="form-text text-muted">@T("Plugins.Widgets.DYSHOESHome.Card.PictureHint")</small>
+    </div>
+</div>
+<div class="form-group row">
+    <div class="col-md-3"><nop-label asp-for="ImagePath" /></div>
+    <div class="col-md-9">
+        <nop-editor asp-for="ImagePath" />
+        <small class="form-text text-muted">@T("Plugins.Widgets.DYSHOESHome.Card.ImagePathHint")</small>
+    </div>
+</div>
+@if (Convert.ToBoolean(ViewData["ShowVideoUpload"] ?? false))
+{
+    <div class="form-group row">
+        <div class="col-md-3"><nop-label asp-for="VideoDownloadId" /></div>
+        <div class="col-md-9">
+            <nop-editor asp-for="VideoDownloadId" />
+            <span asp-validation-for="VideoDownloadId" class="text-danger"></span>
+        </div>
+    </div>
+}
+@if (Convert.ToBoolean(ViewData["ShowMobilePicture"] ?? false))
+{
+    <div class="form-group row">
+        <div class="col-md-3"><label asp-for="MobilePictureId">Mobil görsel</label></div>
+        <div class="col-md-9">
+            <nop-editor asp-for="MobilePictureId" />
+            <span asp-validation-for="MobilePictureId"></span>
+            <small class="form-text text-muted">Önerilen boyut: 768 × 1050 piksel.</small>
+        </div>
+    </div>
+}
+

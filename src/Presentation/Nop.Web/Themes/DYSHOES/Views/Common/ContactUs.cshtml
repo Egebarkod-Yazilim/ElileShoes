@@ -1,0 +1,127 @@
+﻿@model ContactUsModel
+@using System.Text.RegularExpressions
+@using Nop.Core
+@using Nop.Core.Domain
+@using Nop.Core.Domain.Messages
+@using Nop.Services.Messages
+
+@inject IStoreContext storeContext
+@inject StoreInformationSettings storeInformationSettings
+@inject IEmailAccountService emailAccountService
+@inject EmailAccountSettings emailAccountSettings
+
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AddTitleParts(T("PageTitle.ContactUs").Text);
+    NopHtml.AppendPageCssClassParts("html-contact-page");
+    NopHtml.AppendPageCssClassParts("html-DYSHOES-contact");
+
+    var store = await storeContext.GetCurrentStoreAsync();
+    var phone = store.CompanyPhoneNumber?.Trim() ?? string.Empty;
+    var phoneDigits = Regex.Replace(phone, @"\D", string.Empty);
+    if (phoneDigits.StartsWith("0") && phoneDigits.Length == 11)
+        phoneDigits = "90" + phoneDigits[1..];
+    var whatsappUrl = string.IsNullOrEmpty(phoneDigits) ? null : $"https://wa.me/{phoneDigits}";
+    var instagramUrl = storeInformationSettings.InstagramLink?.Trim();
+    var emailAccount = await emailAccountService.GetEmailAccountByIdAsync(emailAccountSettings.DefaultEmailAccountId)
+        ?? (await emailAccountService.GetAllEmailAccountsAsync()).FirstOrDefault();
+    var contactEmail = emailAccount?.Email?.Trim();
+}
+
+<div class="page contact-page DYSHOES-contact-page">
+    <div class="page-title">
+        <h1>@T("PageTitle.ContactUs")</h1>
+    </div>
+    <div class="page-body">
+        <div class="topic-block DYSHOES-contact-intro">
+            <div class="topic-block-body">
+                <p>Sipariş, beden, iade veya mağaza sorularınız için bize yazın. En kısa sürede dönüş yapacağız.</p>
+            </div>
+        </div>
+
+        <div class="DYSHOES-contact-channels">
+            @if (!string.IsNullOrEmpty(whatsappUrl))
+            {
+                <a class="DYSHOES-contact-channel DYSHOES-contact-channel--whatsapp" href="@whatsappUrl" target="_blank" rel="noopener">
+                    <span class="DYSHOES-contact-channel-label">WhatsApp</span>
+                    <span class="DYSHOES-contact-channel-value">@phone</span>
+                </a>
+            }
+            @if (!string.IsNullOrEmpty(instagramUrl))
+            {
+                <a class="DYSHOES-contact-channel DYSHOES-contact-channel--instagram" href="@instagramUrl" target="_blank" rel="noopener">
+                    <span class="DYSHOES-contact-channel-label">Instagram</span>
+                    <span class="DYSHOES-contact-channel-value">@instagramUrl.Replace("https://", "").Replace("http://", "").TrimEnd('/')</span>
+                </a>
+            }
+            @if (!string.IsNullOrEmpty(contactEmail))
+            {
+                <a class="DYSHOES-contact-channel DYSHOES-contact-channel--mail" href="mailto:@contactEmail">
+                    <span class="DYSHOES-contact-channel-label">E-posta</span>
+                    <span class="DYSHOES-contact-channel-value">@contactEmail</span>
+                </a>
+            }
+            @if (!string.IsNullOrEmpty(phone))
+            {
+                <a class="DYSHOES-contact-channel DYSHOES-contact-channel--phone" href="tel:@phoneDigits">
+                    <span class="DYSHOES-contact-channel-label">Telefon</span>
+                    <span class="DYSHOES-contact-channel-value">@phone</span>
+                </a>
+            }
+        </div>
+
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContactUsTop, additionalData = Model })
+        @if (Model.SuccessfullySent)
+        {
+            <div class="result">
+                @Model.Result
+            </div>
+        }
+        else
+        {
+            <form asp-route="@NopRouteNames.General.CONTACT_US" method="post" class="DYSHOES-contact-form">
+                <div asp-validation-summary="ModelOnly" class="message-error"></div>
+                <section class="fieldset">
+                    <div class="form-fields">
+                        <div class="inputs">
+                            <label asp-for="FullName" asp-postfix=":"></label>
+                            <input asp-for="FullName" placeholder="@T("ContactUs.FullName.Hint")" class="fullname" />
+                            <nop-required />
+                            <span asp-validation-for="FullName"></span>
+                        </div>
+                        <div class="inputs">
+                            <label asp-for="Email" asp-postfix=":"></label>
+                            <input asp-for="Email" placeholder="@T("ContactUs.Email.Hint")" class="email" />
+                            <nop-required />
+                            <span asp-validation-for="Email"></span>
+                        </div>
+                        @if (Model.SubjectEnabled)
+                        {
+                            <div class="inputs">
+                                <label asp-for="Subject" asp-postfix=":"></label>
+                                <input asp-for="Subject" placeholder="@T("ContactUs.Subject.Hint")" class="subject" />
+                                <nop-required />
+                                <span asp-validation-for="Subject"></span>
+                            </div>
+                        }
+                        <div class="inputs">
+                            <label asp-for="Enquiry" asp-postfix=":"></label>
+                            <textarea asp-for="Enquiry" placeholder="@T("ContactUs.Enquiry.Hint")" class="enquiry" rows="5"></textarea>
+                            <nop-required />
+                            <span asp-validation-for="Enquiry"></span>
+                        </div>
+                        @if (Model.DisplayCaptcha)
+                        {
+                            <nop-captcha />
+                        }
+                    </div>
+                </section>
+                <section class="buttons">
+                    <button type="submit" name="send-email" class="button-1 contact-us-button">@T("ContactUs.Button")</button>
+                </section>
+            </form>
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContactUsBottom, additionalData = Model })
+    </div>
+</div>

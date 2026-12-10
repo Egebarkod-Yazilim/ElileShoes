@@ -1,0 +1,102 @@
+﻿@model ProductDetailsModel
+
+@using Nop.Core.Domain.Catalog
+@using Nop.Core
+@using Nop.Services.Catalog
+@using Nop.Services.Security
+@using Nop.Services.Stores
+@using Nop.Web.Factories
+
+@inject IProductService productService
+@inject IProductModelFactory productModelFactory
+@inject IAclService aclService
+@inject IStoreMappingService storeMappingService
+@inject ICategoryService categoryService
+@inject IStoreContext storeContext
+
+@{
+    var variants = new List<ProductOverviewModel>();
+
+    if (Model.AssociatedProducts.Any())
+    {
+        foreach (var associated in Model.AssociatedProducts)
+        {
+            variants.Add(new ProductOverviewModel
+            {
+                Id = associated.Id,
+                Name = associated.Name,
+                SeName = associated.SeName,
+                PictureModels = associated.PictureModels?.Count > 0
+                    ? associated.PictureModels
+                    : new List<PictureModel> { associated.DefaultPictureModel }
+            });
+        }
+    }
+    else
+    {
+        var products = new List<Product>();
+
+        var relatedIds = (await productService.GetRelatedProductsByProductId1Async(Model.Id))
+            .Select(x => x.ProductId2)
+            .ToArray();
+
+        if (relatedIds.Length > 0)
+        {
+            var explicitlyRelatedProducts = await productService.GetProductsByIdsAsync(relatedIds);
+            var currentProductName = (await productService.GetProductByIdAsync(Model.Id))?.Name;
+            var currentBaseName = GetColorlessProductName(currentProductName);
+
+            products.AddRange(await explicitlyRelatedProducts
+                .WhereAwait(async p => await aclService.AuthorizeAsync(p) && await storeMappingService.AuthorizeAsync(p))
+                .Where(p => p.Id != Model.Id && p.VisibleIndividually &&
+                            string.Equals(GetColorlessProductName(p.Name), currentBaseName, StringComparison.OrdinalIgnoreCase))
+                .ToListAsync());
+        }
+
+        var currentProduct = await productService.GetProductByIdAsync(Model.Id);
+        if (currentProduct != null && !products.Any(p => p.Id == currentProduct.Id))
+            products.Insert(0, currentProduct);
+
+        if (products.Any())
+        {
+            variants = (await productModelFactory.PrepareProductOverviewModelsAsync(products, false, true, 100))
+                .Take(9)
+                .ToList();
+        }
+    }
+}
+
+@functions {
+    private static string GetColorlessProductName(string productName)
+    {
+        if (string.IsNullOrWhiteSpace(productName))
+            return string.Empty;
+
+        var name = System.Text.RegularExpressions.Regex.Replace(productName.Trim(), @"\s*[-–—/]\s*[^-–—/]+$", string.Empty);
+        return System.Text.RegularExpressions.Regex.Replace(name, @"\s+", " ").Trim();
+    }
+}
+
+@if (variants.Count > 0)
+{
+    <div class="DYSHOES-pdp-color-options">
+        <h3 class="DYSHOES-pdp-color-options-title">Renk Seçenekleri</h3>
+        <div class="DYSHOES-pdp-color-grid">
+            @foreach (var variant in variants)
+            {
+                var picture = variant.PictureModels.FirstOrDefault();
+                var imageUrl = picture?.ThumbImageUrl ?? picture?.ImageUrl;
+
+                <a class="DYSHOES-pdp-color-item@(variant.Id == Model.Id ? " is-active" : "")"
+                   href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = variant.SeName }))"
+                   aria-label="@variant.Name"
+                   title="@variant.Name">
+                    <img src="@imageUrl"
+                         alt="@variant.Name"
+                         loading="lazy" />
+                </a>
+            }
+        </div>
+    </div>
+}
+

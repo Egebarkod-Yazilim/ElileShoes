@@ -1,0 +1,12 @@
+﻿{
+  "Group": "Payment methods",
+  "FriendlyName": "Havale / EFT",
+  "SystemName": "Payments.BankTransfer",
+  "Version": "4.90.1",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "DYSHOES",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Payments.BankTransfer.dll",
+  "Description": "Havale / EFT Ã¶deme yÃ¶ntemini etkinleÅŸtirir"
+}
+

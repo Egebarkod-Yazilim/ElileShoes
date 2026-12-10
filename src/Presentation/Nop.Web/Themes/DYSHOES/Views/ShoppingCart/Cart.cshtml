@@ -1,0 +1,14 @@
+﻿@model ShoppingCartModel
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts(T("PageTitle.ShoppingCart").Text);
+    NopHtml.AppendPageCssClassParts("html-shopping-cart-page");
+    NopHtml.AppendPageCssClassParts("html-DYSHOES-cart");
+}
+
+<div class="page shopping-cart-page DYSHOES-cart-page">
+    <div class="page-body">
+        @await Html.PartialAsync("_DYSHOESCart", Model)
+    </div>
+</div>
+

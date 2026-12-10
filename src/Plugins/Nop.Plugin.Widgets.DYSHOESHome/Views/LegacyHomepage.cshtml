@@ -1,0 +1,52 @@
+﻿@using Nop.Web.Framework.Infrastructure
+@using Nop.Plugin.Widgets.DYSHOESHome.Components
+@using Nop.Web.Framework.UI
+
+@{
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/Themes/DYSHOES/Content/js/picked-carousel.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/swiper/swiper-bundle.min.js");
+}
+
+<section class="DYSHOES-hero" data-DYSHOES-hero>
+    <div class="DYSHOES-hero-media">
+        <video autoplay muted loop playsinline preload="metadata"
+               poster="@Url.Content("~/Themes/DYSHOES/Content/images/hero-DYSHOES.png")"
+               aria-hidden="true">
+            <source src="@Url.Content("~/Themes/DYSHOES/Content/video/hero-DYSHOES.mp4")" type="video/mp4" />
+        </video>
+    </div>
+    <div class="DYSHOES-hero-copy">
+        <p class="DYSHOES-eyebrow">Yeni sezon</p>
+        <h1>Adımın karakteri</h1>
+        <p>El işçiliği deri ve modern siluetler. DYSHOES koleksiyonunu keşfedin.</p>
+        <a class="DYSHOES-cta DYSHOES-cta-gold" href="/sneakers">Koleksiyonu keşfet</a>
+    </div>
+</section>
+
+@await Component.InvokeAsync(typeof(Nop.Web.Components.HomepageProductsViewComponent))
+
+<section class="DYSHOES-home-section DYSHOES-home-collections">
+    @await Component.InvokeAsync(typeof(Nop.Web.Components.WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeCategories })
+</section>
+
+<section class="DYSHOES-home-section DYSHOES-home-new-models">
+    @await Component.InvokeAsync(typeof(DYSHOESCategoryCarouselViewComponent))
+</section>
+
+<section class="DYSHOES-home-section DYSHOES-home-promos">
+    @await Component.InvokeAsync(typeof(Nop.Web.Components.WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeProducts })
+</section>
+
+<section class="DYSHOES-home-section DYSHOES-home-bestsellers">
+    @await Component.InvokeAsync(typeof(Nop.Web.Components.HomepageBestSellersViewComponent))
+</section>
+
+<section class="DYSHOES-home-section DYSHOES-home-features">
+    @await Component.InvokeAsync(typeof(Nop.Web.Components.WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeBestSellers })
+</section>
+
+<section class="DYSHOES-home-section DYSHOES-home-story">
+    @await Component.InvokeAsync(typeof(Nop.Web.Components.WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBottom })
+</section>
+
+

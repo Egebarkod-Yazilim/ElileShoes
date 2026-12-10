@@ -1,0 +1,614 @@
+@model ConfigurationModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+@functions {
+    private ViewDataDictionary CreateCardPictureViewData(ViewDataDictionary parent, string fieldPrefix, bool showVideoUpload = false, bool showMobilePicture = false)
+    {
+        var viewData = new ViewDataDictionary(parent);
+        viewData.TemplateInfo.HtmlFieldPrefix = fieldPrefix;
+        viewData["ShowVideoUpload"] = showVideoUpload;
+        viewData["ShowMobilePicture"] = showMobilePicture;
+        return viewData;
+    }
+}
+
+<div class="alert alert-info">
+    @T("Plugins.Widgets.DYSHOESHome.Admin.Hint")
+</div>
+
+<form asp-controller="WidgetDYSHOESHome" asp-action="Configure" method="post">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="cards-group">
+
+                <div class="card card-default">
+                    <div class="card-header">Mobil menü üst bağlantıları</div>
+                    <div class="card-body">
+                        <p class="text-muted">Menü çekmecesinin üstündeki yatay koleksiyon bağlantılarını ve hedef adreslerini düzenleyin. Boş bıraktığınız alanlar gösterilmez.</p>
+                        @for (var i = 0; i < Model.DrawerTabs.Count; i++)
+                        {
+                            <div class="card card-default mt-3">
+                                <div class="card-header">Bağlantı #@(i + 1)</div>
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <label class="col-md-3" asp-for="DrawerTabs[i].Title">Görünen yazı</label>
+                                        <div class="col-md-9"><nop-editor asp-for="DrawerTabs[i].Title" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-md-3" asp-for="DrawerTabs[i].LinkUrl">Bağlantı adresi</label>
+                                        <div class="col-md-9"><nop-editor asp-for="DrawerTabs[i].LinkUrl" /></div>
+                                    </div>
+                                    <input type="hidden" asp-for="DrawerTabs[i].IsPublished" value="true" />
+                                    <input type="hidden" asp-for="DrawerTabs[i].DisplayOrder" value="@(i + 1)" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.DYSHOESLayout")</div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="UseDYSHOESHomepageLayout" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="UseDYSHOESHomepageLayout" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.HeroBanners")</div>
+                    <div class="card-body">
+                        <p class="text-muted">
+                            Anasayfa üst kayan slider. Her slota görsel veya video yükleyebilir, ayrıca her bannerı tek tek yayına alıp kapatabilirsiniz.
+                        </p>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowHeroBanners" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowHeroBanners" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">Otomatik geçiş</div>
+                            <div class="col-md-9"><nop-editor asp-for="HeroSliderAutoplay" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">Geçiş süresi (ms)</div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="HeroSliderDelayMs" />
+                                <small class="form-text text-muted">Önerilen: 4000-7000</small>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">Döngü</div>
+                            <div class="col-md-9"><nop-editor asp-for="HeroSliderLoop" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">Nokta göstergeleri</div>
+                            <div class="col-md-9"><nop-editor asp-for="HeroSliderPagination" /></div>
+                        </div>
+                        @for (var i = 0; i < Model.HeroBanners.Count; i++)
+                        {
+                            <div class="card card-default mt-3">
+                                <div class="card-header">#@(i + 1)</div>
+                                <div class="card-body">
+                                    @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_ConfigureCardPicture.cshtml", Model.HeroBanners[i], CreateCardPictureViewData(ViewData, $"HeroBanners[{i}]", true, true))
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="HeroBanners[i].Title" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="HeroBanners[i].Title" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="HeroBanners[i].Subtitle" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="HeroBanners[i].Subtitle" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="HeroBanners[i].LinkUrl" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="HeroBanners[i].LinkUrl" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="HeroBanners[i].IsPublished" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="HeroBanners[i].IsPublished" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="HeroBanners[i].DisplayOrder" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="HeroBanners[i].DisplayOrder" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.ProductSections")</div>
+                    <div class="card-body">
+                        @for (var i = 0; i < Model.ProductSections.Count; i++)
+                        {
+                            <div class="card card-default mt-3">
+                                <div class="card-header">Bölüm #@(i + 1)</div>
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].Show" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].Show" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].Eyebrow" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].Eyebrow" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].Title" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].Title" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].ProductSource" /></div>
+                                        <div class="col-md-9">
+                                            <select asp-for="ProductSections[i].ProductSource" class="form-control">
+                                                @foreach (var source in DYSHOESHomeContentHelper.ProductSourceOptions)
+                                                {
+                                                    <option value="@source">@source</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].CategoryId" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].CategoryId" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].CategorySlug" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].CategorySlug" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].CategoryName" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].CategoryName" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].ProductCount" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].ProductCount" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].SlidesPerView" /></div>
+                                        <div class="col-md-9">
+                                            <nop-editor asp-for="ProductSections[i].SlidesPerView" />
+                                            <small class="form-text text-muted">Masaüstünde aynı anda görünen ürün sayısı (ör. 5 veya 6).</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].ViewAllUrl" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].ViewAllUrl" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].ViewAllText" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].ViewAllText" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].DisplayOrder" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].DisplayOrder" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="ProductSections[i].PlaceBeforeNewsletter" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="ProductSections[i].PlaceBeforeNewsletter" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">Ayakkabı numaraları</div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3"><label asp-for="ShowCategoryTiles">Numara alanını göster</label></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowCategoryTiles" /></div>
+                        </div>
+                        <label asp-for="ShoeSizes">Gösterilecek ayakkabı numaraları</label>
+                        <input asp-for="ShoeSizes" class="form-control" value="@string.Join(", ", Model.ShoeSizes)" />
+                        <small class="form-text text-muted">Numaraları virgülle ayırarak yazın. Örnek: 36, 37, 38, 39, 40. Numaraya tıklanınca stoktaki ürünler listelenir.</small>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.WideBanners")</div>
+                    <div class="card-body">
+                        @for (var i = 0; i < Model.WideBanners.Count; i++)
+                        {
+                            <div class="card card-default mt-3">
+                                <div class="card-header">#@(i + 1)</div>
+                                <div class="card-body">
+                                    @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_ConfigureCardPicture.cshtml", Model.WideBanners[i], CreateCardPictureViewData(ViewData, $"WideBanners[{i}]"))
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="WideBanners[i].Title" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="WideBanners[i].Title" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="WideBanners[i].Subtitle" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="WideBanners[i].Subtitle" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="WideBanners[i].ButtonText" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="WideBanners[i].ButtonText" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="WideBanners[i].LinkUrl" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="WideBanners[i].LinkUrl" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="WideBanners[i].InsertAfterIndex" /></div>
+                                        <div class="col-md-9">
+                                            <nop-editor asp-for="WideBanners[i].InsertAfterIndex" />
+                                            <small class="form-text text-muted">0 = ilk ürün bölümünden sonra, 1 = ikinciden sonra, -1 veya 99 = sonda (CTA).</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="WideBanners[i].DisplayOrder" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="WideBanners[i].DisplayOrder" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.CategoryBanners")</div>
+                    <div class="card-body">
+                        <p class="text-muted">
+                            Anasayfadaki kategori görsel grid'i (Topuklu, Spor, Loafer vb.). Her kutu için görsel yükleyin.
+                        </p>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowCategoryBanners" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowCategoryBanners" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="CategoryBannersInsertAfterIndex" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="CategoryBannersInsertAfterIndex" />
+                                <small class="form-text text-muted">Ürün carousel bölümü sonrası konum (0-based).</small>
+                            </div>
+                        </div>
+                        @for (var i = 0; i < Model.CategoryBanners.Count; i++)
+                        {
+                            <div class="card card-default mt-3">
+                                <div class="card-header">#@(i + 1)</div>
+                                <div class="card-body">
+                                    @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_ConfigureCardPicture.cshtml", Model.CategoryBanners[i], CreateCardPictureViewData(ViewData, $"CategoryBanners[{i}]"))
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="CategoryBanners[i].Title" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="CategoryBanners[i].Title" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="CategoryBanners[i].Text" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="CategoryBanners[i].Text" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="CategoryBanners[i].LinkUrl" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="CategoryBanners[i].LinkUrl" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="CategoryBanners[i].DisplayOrder" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="CategoryBanners[i].DisplayOrder" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.Newsletter")</div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowNewsletter" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowNewsletter" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="NewsletterTitle" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="NewsletterTitle" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="NewsletterText" /></div>
+                            <div class="col-md-9"><nop-textarea asp-for="NewsletterText" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.Announcement")</div>
+                    <div class="card-body">
+                        <p class="text-muted">
+                            Bu metin header altında kayan yazı olarak görünür. Birden fazla mesaj için <strong>|</strong> ile ayırın.
+                        </p>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowAnnouncement" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowAnnouncement" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AnnouncementText" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="AnnouncementText" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AnnouncementLinkUrl" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="AnnouncementLinkUrl" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AnnouncementBackgroundColor" /></div>
+                            <div class="col-md-9">
+                                <div class="d-flex align-items-center" style="gap:10px;">
+                                    <input type="color" id="announce-bg-picker" value="@(string.IsNullOrWhiteSpace(Model.AnnouncementBackgroundColor) ? "#14110f" : Model.AnnouncementBackgroundColor)" style="width:48px;height:34px;padding:0;border:1px solid #ced4da;" />
+                                    <input asp-for="AnnouncementBackgroundColor" class="form-control" id="announce-bg-text" style="max-width:140px;" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AnnouncementTextColor" /></div>
+                            <div class="col-md-9">
+                                <div class="d-flex align-items-center" style="gap:10px;">
+                                    <input type="color" id="announce-fg-picker" value="@(string.IsNullOrWhiteSpace(Model.AnnouncementTextColor) ? "#f3efe8" : Model.AnnouncementTextColor)" style="width:48px;height:34px;padding:0;border:1px solid #ced4da;" />
+                                    <input asp-for="AnnouncementTextColor" class="form-control" id="announce-fg-text" style="max-width:140px;" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AnnouncementSpeedSeconds" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="AnnouncementSpeedSeconds" />
+                                <small class="form-text text-muted">Saniye cinsinden tur süresi. Küçük sayı = daha hızlı (önerilen: 20-40, aralık: 8-120).</small>
+                            </div>
+                        </div>
+                        <script>
+                            (function () {
+                                function bind(pickerId, textId) {
+                                    var picker = document.getElementById(pickerId);
+                                    var text = document.getElementById(textId);
+                                    if (!picker || !text) return;
+                                    picker.addEventListener('input', function () { text.value = picker.value; });
+                                    text.addEventListener('change', function () {
+                                        if (/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(text.value))
+                                            picker.value = text.value;
+                                    });
+                                }
+                                bind('announce-bg-picker', 'announce-bg-text');
+                                bind('announce-fg-picker', 'announce-fg-text');
+                            })();
+                        </script>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.Collections")</div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowCollections" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowCollections" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="CollectionsTitle" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="CollectionsTitle" /></div>
+                        </div>
+                        @for (var i = 0; i < Model.Collections.Count; i++)
+                        {
+                            <div class="card card-default mt-3">
+                                <div class="card-header">#@(i + 1)</div>
+                                <div class="card-body">
+                                    @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_ConfigureCardPicture.cshtml", Model.Collections[i], CreateCardPictureViewData(ViewData, $"Collections[{i}]"))
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="Collections[i].Title" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="Collections[i].Title" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="Collections[i].Subtitle" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="Collections[i].Subtitle" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="Collections[i].LinkUrl" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="Collections[i].LinkUrl" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="Collections[i].DisplayOrder" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="Collections[i].DisplayOrder" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.NewModels")</div>
+                    <div class="card-body">
+                        <p class="text-muted">
+                            Koleksiyonlar bölümünün altında otomatik kayan ürün carousel'i. Ürünleri admin panelinden seçtiğiniz kategoriye eklemeniz yeterli.
+                        </p>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowNewModelsCarousel" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowNewModelsCarousel" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="NewModelsEyebrow" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="NewModelsEyebrow" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="NewModelsTitle" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="NewModelsTitle" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="NewModelsViewAllText" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="NewModelsViewAllText" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="NewModelsCategoryId" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="NewModelsCategoryId" />
+                                <small class="form-text text-muted">Boş bırakılırsa kategori adı veya slug ile bulunur.</small>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="NewModelsCategoryName" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="NewModelsCategoryName" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="NewModelsCategorySlug" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="NewModelsCategorySlug" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.PromoBanners")</div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowPromoBanners" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowPromoBanners" /></div>
+                        </div>
+                        @for (var i = 0; i < Model.PromoBanners.Count; i++)
+                        {
+                            <div class="card card-default mt-3">
+                                <div class="card-header">#@(i + 1)</div>
+                                <div class="card-body">
+                                    @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_ConfigureCardPicture.cshtml", Model.PromoBanners[i], CreateCardPictureViewData(ViewData, $"PromoBanners[{i}]"))
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="PromoBanners[i].Title" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="PromoBanners[i].Title" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="PromoBanners[i].Subtitle" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="PromoBanners[i].Subtitle" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="PromoBanners[i].ButtonText" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="PromoBanners[i].ButtonText" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="PromoBanners[i].LinkUrl" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="PromoBanners[i].LinkUrl" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="PromoBanners[i].DisplayOrder" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="PromoBanners[i].DisplayOrder" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.Features")</div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowFeatures" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowFeatures" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="FeaturesTitle" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="FeaturesTitle" /></div>
+                        </div>
+                        @for (var i = 0; i < Model.Features.Count; i++)
+                        {
+                            <div class="card card-default mt-3">
+                                <div class="card-header">#@(i + 1)</div>
+                                <div class="card-body">
+                                    @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_ConfigureCardPicture.cshtml", Model.Features[i], CreateCardPictureViewData(ViewData, $"Features[{i}]"))
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="Features[i].Title" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="Features[i].Title" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="Features[i].Text" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="Features[i].Text" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><nop-label asp-for="Features[i].DisplayOrder" /></div>
+                                        <div class="col-md-9"><nop-editor asp-for="Features[i].DisplayOrder" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.ProductsHeading")</div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowProductsHeading" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowProductsHeading" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ProductsTitle" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ProductsTitle" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ProductsSubtitle" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ProductsSubtitle" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.AboutContact")</div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowAboutTeaser" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowAboutTeaser" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AboutTitle" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="AboutTitle" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AboutText" /></div>
+                            <div class="col-md-9"><nop-textarea asp-for="AboutText" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AboutPictureId" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="AboutPictureId" />
+                                <small class="form-text text-muted">@T("Plugins.Widgets.DYSHOESHome.Card.PictureHint")</small>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AboutButtonText" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="AboutButtonText" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AboutButtonUrl" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="AboutButtonUrl" /></div>
+                        </div>
+                        <hr />
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ShowContactTeaser" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ShowContactTeaser" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ContactTitle" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ContactTitle" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ContactText" /></div>
+                            <div class="col-md-9"><nop-textarea asp-for="ContactText" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ContactButtonText" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ContactButtonText" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="ContactButtonUrl" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="ContactButtonUrl" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="offset-md-3 col-md-9">
+                                <button type="submit" name="save" class="btn btn-primary">@T("Admin.Common.Save")</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</form>
+
+

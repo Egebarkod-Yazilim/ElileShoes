@@ -1,0 +1,28 @@
+﻿@model ProductReviewOverviewModel
+
+@{
+    var ratingPercent = 0;
+    var noReviews = Model.TotalReviews == 0;
+    if (!noReviews)
+    {
+        ratingPercent = ((Model.RatingSum * 100) / Model.TotalReviews) / 5;
+    }
+    var ratingValue = noReviews ? 0 : (double)Model.RatingSum / Model.TotalReviews;
+}
+
+@* Yorum yokken boş 0,0 çubuğu gösterme; etiket alanı başlık altında ayrı partial. *@
+@if (Model.AllowCustomerReviews && Model.TotalReviews > 0)
+{
+    <div class="product-reviews-overview DYSHOES-pdp-rating">
+        <div class="product-review-box">
+            <div class="rating">
+                <div style="width: @(ratingPercent)%"></div>
+            </div>
+        </div>
+        <div class="product-review-links">
+            <span class="DYSHOES-pdp-rating-value">@ratingValue.ToString("0.0")</span>
+            <a href="#productreviews">(@Model.TotalReviews)</a>
+        </div>
+    </div>
+}
+

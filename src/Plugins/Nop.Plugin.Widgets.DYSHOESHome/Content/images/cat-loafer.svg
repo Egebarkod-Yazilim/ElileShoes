@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="Loafer">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b241d"/>
+      <stop offset="100%" stop-color="#6d543f"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#bg)"/>
+  <circle cx="650" cy="300" r="170" fill="#d8b98b" opacity="0.14"/>
+  <circle cx="220" cy="920" r="210" fill="#ffffff" opacity="0.05"/>
+</svg>

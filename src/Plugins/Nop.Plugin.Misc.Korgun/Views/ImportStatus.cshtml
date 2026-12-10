@@ -1,0 +1,42 @@
+@model ProductImportStatusModel
+@{
+    Layout = "_ConfigurePlugin";
+    NopHtml.SetActiveMenuItemSystemName("Products");
+    ViewBag.PageTitle = "Korgün ürün aktarımı";
+}
+@if (Model.State is "Running" or "Queued")
+{
+    <meta http-equiv="refresh" content="5" />
+}
+<div class="cards-group">
+    <div class="card card-default">
+        <div class="card-header">Korgün ürün aktarımı</div>
+        <div class="card-body">
+            <p>@Model.Message</p>
+            @if (Model.Total > 0)
+            {
+                <div class="progress mb-3"><div class="progress-bar" role="progressbar" style="width: @(Math.Min(100, Model.Processed * 100 / Math.Max(1, Model.Total)))%">@Model.Processed / @Model.Total</div></div>
+            }
+            <ul>
+                <li>Yeni ürün: @Model.Created</li>
+                <li>Güncellenen: @Model.Updated</li>
+                <li>Atlanan: @Model.Skipped</li>
+                <li>Hatalı: @Model.Failed</li>
+            </ul>
+            <div class="alert alert-info">Ürün tam açıklaması Korgün note alanından alınır. specialArea1 değeri AKTIF olan ürünler yayımlanır; diğerleri taslak kalır. Barkodlardaki beden/renk seçenekleri varyant ve varyant stoğu olur. Korgün fiyat listesindeki indirimli fiyat varsa ürün fiyatı olarak, normal satış fiyatı daha yüksekse eski fiyat olarak kullanılır; diğer kaynak fiyatlar Yönetici notu JSON'unda saklanır. Stok, barkod satırlarındaki quantity değerlerinin toplamıdır; quantity null ise o barkodun stoğu 0 kabul edilir. Ürünü yayımlamadan önce fiyat/para birimi ve vergi eşlemesini kontrol edin.</div>
+            @if (Model.Errors.Count > 0)
+            {
+                <h4>Atlanan kayıtlar ve uyarılar</h4>
+                <ul>@foreach (var error in Model.Errors) { <li>@error</li> }</ul>
+            }
+            @if (Model.State == "Completed")
+            {
+                <a asp-controller="Product" asp-action="List" class="btn btn-primary">Ürün kataloğuna dön</a>
+            }
+            else if (Model.State == "Failed")
+            {
+                <a asp-controller="Product" asp-action="List" class="btn btn-primary">Ürün kataloğuna dön</a>
+            }
+        </div>
+    </div>
+</div>

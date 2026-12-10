@@ -1,0 +1,91 @@
+@model TrendyolProductImportJob
+@{
+    Layout = "_AdminLayout";
+    NopHtml.SetActiveMenuItemSystemName("Products");
+    ViewBag.PageTitle = "Trendyol ürün aktarımı";
+}
+@if (Model.IsActive)
+{
+    <meta http-equiv="refresh" content="5" />
+}
+<div class="content-header clearfix">
+    <h1 class="float-left">Trendyol ürün aktarımı</h1>
+    <div class="float-right">
+        <a asp-controller="Product" asp-action="List" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Ürün listesine dön
+        </a>
+    </div>
+</div>
+<section class="content">
+    <div class="container-fluid">
+        <div class="cards-group">
+            <div class="card card-default">
+                <div class="card-body">
+                    @{
+                        var alertClass = Model.State switch
+                        {
+                            JobStates.Completed => "alert-success",
+                            JobStates.Failed => "alert-danger",
+                            JobStates.Idle => "alert-secondary",
+                            _ => "alert-info"
+                        };
+                    }
+                    <div class="alert @alertClass">
+                        @if (Model.IsActive)
+                        {
+                            <i class="fas fa-spinner fa-spin"></i>
+                        }
+                        @Model.Message
+                    </div>
+                    @if (Model.Total > 0)
+                    {
+                        var percent = Math.Min(100, Model.Processed * 100 / Math.Max(1, Model.Total));
+                        <div class="progress mb-3" style="height: 24px;">
+                            <div class="progress-bar" role="progressbar" style="width: @percent%">@Model.Processed / @Model.Total ürün</div>
+                        </div>
+                    }
+                    <ul>
+                        <li>Yeni oluşturulan ürün: <strong>@Model.Created</strong></li>
+                        <li>Güncellenen ürün: <strong>@Model.Updated</strong></li>
+                        <li>Atlanan: <strong>@Model.Skipped</strong></li>
+                        <li>Hatalı: <strong>@Model.Failed</strong></li>
+                        <li>Trendyol'da artık bulunmadığı için yayından kaldırılan: <strong>@Model.Unpublished</strong></li>
+                    </ul>
+                    @if (Model.StartedOnUtc.HasValue)
+                    {
+                        <p class="text-muted">
+                            Başlangıç: @Model.StartedOnUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")
+                            @if (Model.FinishedOnUtc.HasValue)
+                            {
+                                <text> &middot; Bitiş: @Model.FinishedOnUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</text>
+                            }
+                        </p>
+                    }
+                    <div class="alert alert-light border">
+                        Trendyol'da aynı model koduna (productMainId) sahip barkodlar tek bir nopCommerce ürününde birleştirilir; renk/beden gibi farklılıklar
+                        varyant (özellik kombinasyonu) olarak, barkod bazında stok ve fiyatla oluşturulur. Ürün fiyatı en düşük satış fiyatıdır; liste fiyatı daha
+                        yüksekse eski fiyat olarak gösterilir.
+                    </div>
+                    @if (Model.Errors.Count > 0)
+                    {
+                        <h4>Uyarılar ve atlanan kayıtlar</h4>
+                        <ul>
+                            @foreach (var error in Model.Errors)
+                            {
+                                <li>@error</li>
+                            }
+                        </ul>
+                    }
+                    @if (!Model.IsActive)
+                    {
+                        <form asp-controller="TrendyolImport" asp-action="ImportProducts" method="post">
+                            <button type="submit" class="btn bg-orange">
+                                <i class="fas fa-cloud-arrow-down"></i> Yeniden çek
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

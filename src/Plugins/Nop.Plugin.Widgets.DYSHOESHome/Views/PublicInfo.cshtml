@@ -1,0 +1,233 @@
+@model PublicInfoModel
+@using Nop.Web.Framework.UI
+@{
+    Layout = "";
+    var announcementItems = (Model.AnnouncementText ?? string.Empty)
+        .Split(new[] { "|", "·", Environment.NewLine, ";" }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Where(s => !string.IsNullOrWhiteSpace(s))
+        .ToList();
+
+    NopHtml.AppendCssFileParts("~/Plugins/Widgets.DYSHOESHome/Content/css/styles.css");
+}
+
+@if (Model.ShowAnnouncement && announcementItems.Any())
+{
+    <div class="DYSHOES-announcement"
+         role="region"
+         aria-label="Duyuru"
+         style="--DYSHOES-announce-bg: @Model.AnnouncementBackgroundColor; --DYSHOES-announce-fg: @Model.AnnouncementTextColor; --DYSHOES-announce-speed: @(Model.AnnouncementSpeedSeconds)s;">
+        <div class="DYSHOES-announcement-track">
+            @for (var repeat = 0; repeat < 2; repeat++)
+            {
+                foreach (var item in announcementItems)
+                {
+                    if (!string.IsNullOrWhiteSpace(Model.AnnouncementLinkUrl))
+                    {
+                        <a class="DYSHOES-announcement-item" href="@Model.AnnouncementLinkUrl">@item</a>
+                    }
+                    else
+                    {
+                        <span class="DYSHOES-announcement-item">@item</span>
+                    }
+                    <span class="DYSHOES-announcement-sep" aria-hidden="true">◆</span>
+                }
+            }
+        </div>
+    </div>
+}
+
+@if (Model.ShowCollections && Model.Collections.Any())
+{
+    <section class="DYSHOES-collections" aria-label="@Model.CollectionsTitle">
+        <header class="DYSHOES-section-head">
+            <p class="DYSHOES-eyebrow">ELILE SHOES</p>
+            @if (!string.IsNullOrWhiteSpace(Model.CollectionsTitle))
+            {
+                <h2 class="DYSHOES-section-title">@Model.CollectionsTitle</h2>
+            }
+        </header>
+        <div class="DYSHOES-collections-grid">
+            @foreach (var item in Model.Collections)
+            {
+                var pictureUrl = item.PictureUrl;
+                if (string.IsNullOrEmpty(pictureUrl))
+                {
+                    pictureUrl = item.Title switch
+                    {
+                        "Kadın" => "/Themes/DYSHOES/Content/images/collection-women.png",
+                        "Erkek" => "/Themes/DYSHOES/Content/images/collection-men.png",
+                        "Çocuk" => "/Themes/DYSHOES/Content/images/collection-kids.png",
+                        "Outlet" => "/Themes/DYSHOES/Content/images/collection-outlet.png",
+                        _ => string.Empty
+                    };
+                }
+                <a class="DYSHOES-collection-card" href="@(string.IsNullOrWhiteSpace(item.LinkUrl) ? "#" : item.LinkUrl)">
+                    @if (!string.IsNullOrEmpty(pictureUrl))
+                    {
+                        <div class="DYSHOES-collection-media">
+                            <img src="@pictureUrl" alt="@item.Title" width="640" height="800" loading="lazy" decoding="async" />
+                        </div>
+                    }
+                    <div class="DYSHOES-collection-copy">
+                        <h3>@item.Title</h3>
+                        @if (!string.IsNullOrWhiteSpace(item.Subtitle))
+                        {
+                            <p>@item.Subtitle</p>
+                        }
+                    </div>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.ShowPromoBanners && Model.PromoBanners.Any())
+{
+    <section class="DYSHOES-promos">
+        @foreach (var item in Model.PromoBanners)
+        {
+            var pictureUrl = item.PictureUrl;
+            if (string.IsNullOrEmpty(pictureUrl))
+            {
+                pictureUrl = item.Title switch
+                {
+                    "Yeni sezon" => "/Themes/DYSHOES/Content/images/promo-season.png",
+                    "Spor çizgi" => "/Themes/DYSHOES/Content/images/promo-sport.png",
+                    _ => string.Empty
+                };
+            }
+            <article class="DYSHOES-promo-card">
+                @if (!string.IsNullOrEmpty(pictureUrl))
+                {
+                    <div class="DYSHOES-promo-media">
+                        <img src="@pictureUrl" alt="@item.Title" width="800" height="600" loading="lazy" decoding="async" />
+                    </div>
+                }
+                <div class="DYSHOES-promo-copy">
+                    <p class="DYSHOES-eyebrow">ELILE SHOES</p>
+                    <h3>@item.Title</h3>
+                    @if (!string.IsNullOrWhiteSpace(item.Subtitle))
+                    {
+                        <p>@item.Subtitle</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(item.LinkUrl))
+                    {
+                        <a class="DYSHOES-cta DYSHOES-cta-gold" href="@item.LinkUrl">@(string.IsNullOrWhiteSpace(item.ButtonText) ? "Keşfet" : item.ButtonText)</a>
+                    }
+                </div>
+            </article>
+        }
+    </section>
+}
+
+@if (Model.ShowFeatures && Model.Features.Any())
+{
+    <section class="DYSHOES-features">
+        @if (!string.IsNullOrWhiteSpace(Model.FeaturesTitle))
+        {
+            <header class="DYSHOES-section-head">
+                <p class="DYSHOES-eyebrow">Güvence</p>
+                <h2 class="DYSHOES-section-title">@Model.FeaturesTitle</h2>
+            </header>
+        }
+        <div class="DYSHOES-features-grid">
+            @foreach (var item in Model.Features)
+            {
+                var titleKey = (item.Title ?? string.Empty).ToLowerInvariant();
+                <div class="DYSHOES-feature-card">
+                    <span class="DYSHOES-feature-icon" aria-hidden="true">
+                        @if (titleKey.Contains("kargo"))
+                        {
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M3 7h11v10H3V7zm11 3h5l2 3v4h-7v-7z" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="18.5" r="1.5" fill="currentColor"/><circle cx="17" cy="18.5" r="1.5" fill="currentColor"/></svg>
+                        }
+                        else if (titleKey.Contains("iade"))
+                        {
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M7 7H4v3M4 10a8 8 0 1 0 2.3-5.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        }
+                        else if (titleKey.Contains("ödeme") || titleKey.Contains("guven") || titleKey.Contains("güven"))
+                        {
+                            <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.5"/></svg>
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 5-3.2 8.4-7 9.5C8.2 20.4 5 17 5 12V6l7-3z" stroke="currentColor" stroke-width="1.5"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        }
+                    </span>
+                    @if (!string.IsNullOrEmpty(item.PictureUrl))
+                    {
+                        <img src="@item.PictureUrl" alt="@item.Title" loading="lazy" />
+                    }
+                    <h3>@item.Title</h3>
+                    @if (!string.IsNullOrWhiteSpace(item.Text))
+                    {
+                        <p>@item.Text</p>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.ShowProductsHeading)
+{
+    <header class="DYSHOES-products-heading DYSHOES-section-head">
+        <p class="DYSHOES-eyebrow">Seçkiler</p>
+        @if (!string.IsNullOrWhiteSpace(Model.ProductsTitle))
+        {
+            <h2 class="DYSHOES-section-title">@Model.ProductsTitle</h2>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.ProductsSubtitle))
+        {
+            <p class="DYSHOES-section-subtitle">@Model.ProductsSubtitle</p>
+        }
+    </header>
+}
+
+@if (Model.ShowAboutTeaser || Model.ShowContactTeaser)
+{
+    <section class="DYSHOES-story-band">
+        @if (Model.ShowAboutTeaser)
+        {
+            <article class="DYSHOES-about-teaser">
+                @{
+                    var aboutPictureUrl = string.IsNullOrEmpty(Model.AboutPictureUrl)
+                        ? "/Themes/DYSHOES/Content/images/about-atelier.png"
+                        : Model.AboutPictureUrl;
+                }
+                <div class="DYSHOES-about-media">
+                    <img src="@aboutPictureUrl" alt="@Model.AboutTitle" width="900" height="700" loading="lazy" decoding="async" />
+                </div>
+                <div class="DYSHOES-about-copy">
+                    <p class="DYSHOES-eyebrow">Atölye</p>
+                    <h2>@Model.AboutTitle</h2>
+                    @if (!string.IsNullOrWhiteSpace(Model.AboutText))
+                    {
+                        <p>@Model.AboutText</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.AboutButtonUrl))
+                    {
+                        <a class="DYSHOES-cta" href="@Model.AboutButtonUrl">@(Model.AboutButtonText ?? "Devam")</a>
+                    }
+                </div>
+            </article>
+        }
+
+        @if (Model.ShowContactTeaser)
+        {
+            <aside class="DYSHOES-contact-teaser">
+                <p class="DYSHOES-eyebrow">Destek</p>
+                <h2>@Model.ContactTitle</h2>
+                @if (!string.IsNullOrWhiteSpace(Model.ContactText))
+                {
+                    <p>@Model.ContactText</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.ContactButtonUrl))
+                {
+                    <a class="DYSHOES-cta DYSHOES-cta-light" href="@Model.ContactButtonUrl">@(Model.ContactButtonText ?? "İletişim")</a>
+                }
+            </aside>
+        }
+    </section>
+}
+
+

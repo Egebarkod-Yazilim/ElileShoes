@@ -1,0 +1,12 @@
+﻿{
+  "Group": "Payment methods",
+  "FriendlyName": "KapÄ±da Nakit Ã–deme",
+  "SystemName": "Payments.CashOnDeliveryCash",
+  "Version": "4.90.1",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "DYSHOES",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Payments.CashOnDeliveryCash.dll",
+  "Description": "KapÄ±da nakit Ã¶deme yÃ¶ntemini etkinleÅŸtirir"
+}
+

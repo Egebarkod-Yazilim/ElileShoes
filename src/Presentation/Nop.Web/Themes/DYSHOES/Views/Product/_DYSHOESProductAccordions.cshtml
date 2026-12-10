@@ -1,0 +1,56 @@
+﻿@model ProductDetailsModel
+
+@{
+    var shortDescription = Model.ShortDescription?.Trim();
+    var fullDescription = Model.FullDescription?.Trim();
+    var fullDescriptionRepeatsShort = !string.IsNullOrWhiteSpace(shortDescription)
+        && string.Equals(fullDescription, $"<p>{shortDescription}</p>", StringComparison.Ordinal);
+}
+
+<div class="DYSHOES-pdp-accordions">
+    <details class="DYSHOES-pdp-accordion" open>
+        <summary>ÜRÜN ÖZELLİKLERİ</summary>
+        <div class="DYSHOES-pdp-accordion-body">
+            @if (!string.IsNullOrWhiteSpace(Model.Sku))
+            {
+                <p><span>Stok Kodu</span><strong>@Model.Sku</strong></p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.ShortDescription))
+            {
+                <div class="DYSHOES-pdp-short">@Html.Raw(Model.ShortDescription)</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.FullDescription) && !fullDescriptionRepeatsShort)
+            {
+                <div class="DYSHOES-pdp-full-description">@Html.Raw(Model.FullDescription)</div>
+            }
+
+            @foreach (var group in Model.ProductSpecificationModel.Groups)
+            {
+                foreach (var attr in group.Attributes)
+                {
+                    <p>
+                        <span>@attr.Name</span>
+                        <strong>@string.Join(", ", attr.Values.Select(v => v.ValueRaw))</strong>
+                    </p>
+                }
+            }
+
+            @if (string.IsNullOrWhiteSpace(Model.Sku) &&
+                 !Model.ProductSpecificationModel.Groups.SelectMany(g => g.Attributes).Any() &&
+                 string.IsNullOrWhiteSpace(Model.ShortDescription))
+            {
+                <p><span>Ürün</span><strong>@Model.Name</strong></p>
+            }
+        </div>
+    </details>
+
+    <details class="DYSHOES-pdp-accordion" id="productreviews">
+        <summary>Yorumlar (@Model.ProductReviewOverview.TotalReviews)</summary>
+        <div class="DYSHOES-pdp-accordion-body">
+            <p>Ürün yorumları sayfanın altında listelenir.</p>
+            <a href="#product-review-form" class="DYSHOES-pdp-link">Yorum bırak</a>
+        </div>
+    </details>
+</div>

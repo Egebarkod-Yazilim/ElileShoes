@@ -1,0 +1,224 @@
+@model ConfigurationModel
+@{
+    Layout = "_ConfigurePlugin";
+    var presetsJson = System.Text.Json.JsonSerializer.Serialize(
+        AdminModernSkinDefaults.Presets.ToDictionary(
+            x => x.Key,
+            x => new
+            {
+                x.Value.AccentColor,
+                x.Value.SidebarColor,
+                x.Value.SidebarTextColor,
+                x.Value.HeaderColor,
+                x.Value.SurfaceColor,
+                x.Value.KpiInfoColor,
+                x.Value.KpiSuccessColor,
+                x.Value.KpiWarningColor,
+                x.Value.KpiDangerColor
+            }));
+}
+
+<div class="cards-group">
+    <div class="card card-default">
+        <div class="card-header">Admin Modern Skin</div>
+        <div class="card-body">
+            <p class="text-muted mb-3">
+                Hazır tema seçin veya renkleri tek tek ayarlayın. Kaydettikten sonra menü, butonlar ve dashboard kutuları birlikte güncellenir.
+            </p>
+            <form asp-controller="AdminModernSkin" asp-action="Configure" method="post" id="ams-config-form">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-label asp-for="Enabled" />
+                    </div>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="Enabled" />
+                        <span asp-validation-for="Enabled"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-label asp-for="Preset" />
+                    </div>
+                    <div class="col-md-9">
+                        <select asp-for="Preset" asp-items="Model.AvailablePresets" class="form-control" id="ams-preset" style="max-width: 320px;"></select>
+                        <span asp-validation-for="Preset"></span>
+                    </div>
+                </div>
+
+                <hr />
+                <h4 class="mb-3">Panel &amp; menü</h4>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="AccentColor" /></div>
+                    <div class="col-md-9">
+                        <div class="d-flex align-items-center" style="gap: 0.75rem;">
+                            <input asp-for="AccentColor" class="form-control ams-color-text" style="max-width: 180px;" data-ams-field="AccentColor" />
+                            <input type="color" class="form-control ams-color-picker" style="width: 3rem; padding: 0.15rem;" value="@Model.AccentColor" data-ams-target="AccentColor" />
+                        </div>
+                        <span asp-validation-for="AccentColor"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="SidebarColor" /></div>
+                    <div class="col-md-9">
+                        <div class="d-flex align-items-center" style="gap: 0.75rem;">
+                            <input asp-for="SidebarColor" class="form-control ams-color-text" style="max-width: 180px;" data-ams-field="SidebarColor" />
+                            <input type="color" class="form-control ams-color-picker" style="width: 3rem; padding: 0.15rem;" value="@Model.SidebarColor" data-ams-target="SidebarColor" />
+                        </div>
+                        <span asp-validation-for="SidebarColor"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="SidebarTextColor" /></div>
+                    <div class="col-md-9">
+                        <div class="d-flex align-items-center" style="gap: 0.75rem;">
+                            <input asp-for="SidebarTextColor" class="form-control ams-color-text" style="max-width: 180px;" data-ams-field="SidebarTextColor" />
+                            <input type="color" class="form-control ams-color-picker" style="width: 3rem; padding: 0.15rem;" value="@Model.SidebarTextColor" data-ams-target="SidebarTextColor" />
+                        </div>
+                        <span asp-validation-for="SidebarTextColor"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="HeaderColor" /></div>
+                    <div class="col-md-9">
+                        <div class="d-flex align-items-center" style="gap: 0.75rem;">
+                            <input asp-for="HeaderColor" class="form-control ams-color-text" style="max-width: 180px;" data-ams-field="HeaderColor" />
+                            <input type="color" class="form-control ams-color-picker" style="width: 3rem; padding: 0.15rem;" value="@Model.HeaderColor" data-ams-target="HeaderColor" />
+                        </div>
+                        <span asp-validation-for="HeaderColor"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="SurfaceColor" /></div>
+                    <div class="col-md-9">
+                        <div class="d-flex align-items-center" style="gap: 0.75rem;">
+                            <input asp-for="SurfaceColor" class="form-control ams-color-text" style="max-width: 180px;" data-ams-field="SurfaceColor" />
+                            <input type="color" class="form-control ams-color-picker" style="width: 3rem; padding: 0.15rem;" value="@Model.SurfaceColor" data-ams-target="SurfaceColor" />
+                        </div>
+                        <span asp-validation-for="SurfaceColor"></span>
+                    </div>
+                </div>
+
+                <hr />
+                <h4 class="mb-3">Dashboard kutuları</h4>
+                <p class="text-muted mb-3">Ana sayfadaki bilgi / başarı / uyarı / tehlike kutularının renkleri.</p>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="KpiInfoColor" /></div>
+                    <div class="col-md-9">
+                        <div class="d-flex align-items-center" style="gap: 0.75rem;">
+                            <input asp-for="KpiInfoColor" class="form-control ams-color-text" style="max-width: 180px;" data-ams-field="KpiInfoColor" />
+                            <input type="color" class="form-control ams-color-picker" style="width: 3rem; padding: 0.15rem;" value="@Model.KpiInfoColor" data-ams-target="KpiInfoColor" />
+                            <span class="ams-kpi-swatch" data-ams-swatch="KpiInfoColor" style="width:2rem;height:2rem;border-radius:8px;border:1px solid #ddd;background:@Model.KpiInfoColor;"></span>
+                        </div>
+                        <span asp-validation-for="KpiInfoColor"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="KpiSuccessColor" /></div>
+                    <div class="col-md-9">
+                        <div class="d-flex align-items-center" style="gap: 0.75rem;">
+                            <input asp-for="KpiSuccessColor" class="form-control ams-color-text" style="max-width: 180px;" data-ams-field="KpiSuccessColor" />
+                            <input type="color" class="form-control ams-color-picker" style="width: 3rem; padding: 0.15rem;" value="@Model.KpiSuccessColor" data-ams-target="KpiSuccessColor" />
+                            <span class="ams-kpi-swatch" data-ams-swatch="KpiSuccessColor" style="width:2rem;height:2rem;border-radius:8px;border:1px solid #ddd;background:@Model.KpiSuccessColor;"></span>
+                        </div>
+                        <span asp-validation-for="KpiSuccessColor"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="KpiWarningColor" /></div>
+                    <div class="col-md-9">
+                        <div class="d-flex align-items-center" style="gap: 0.75rem;">
+                            <input asp-for="KpiWarningColor" class="form-control ams-color-text" style="max-width: 180px;" data-ams-field="KpiWarningColor" />
+                            <input type="color" class="form-control ams-color-picker" style="width: 3rem; padding: 0.15rem;" value="@Model.KpiWarningColor" data-ams-target="KpiWarningColor" />
+                            <span class="ams-kpi-swatch" data-ams-swatch="KpiWarningColor" style="width:2rem;height:2rem;border-radius:8px;border:1px solid #ddd;background:@Model.KpiWarningColor;"></span>
+                        </div>
+                        <span asp-validation-for="KpiWarningColor"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3"><nop-label asp-for="KpiDangerColor" /></div>
+                    <div class="col-md-9">
+                        <div class="d-flex align-items-center" style="gap: 0.75rem;">
+                            <input asp-for="KpiDangerColor" class="form-control ams-color-text" style="max-width: 180px;" data-ams-field="KpiDangerColor" />
+                            <input type="color" class="form-control ams-color-picker" style="width: 3rem; padding: 0.15rem;" value="@Model.KpiDangerColor" data-ams-target="KpiDangerColor" />
+                            <span class="ams-kpi-swatch" data-ams-swatch="KpiDangerColor" style="width:2rem;height:2rem;border-radius:8px;border:1px solid #ddd;background:@Model.KpiDangerColor;"></span>
+                        </div>
+                        <span asp-validation-for="KpiDangerColor"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-9 offset-md-3">
+                        <button type="submit" name="save" class="btn btn-primary">Kaydet</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+  (function () {
+    var presets = @Html.Raw(presetsJson);
+    var presetSelect = document.getElementById('ams-preset');
+
+    function setField(name, value) {
+      var text = document.querySelector('[data-ams-field="' + name + '"]');
+      var picker = document.querySelector('[data-ams-target="' + name + '"]');
+      var swatch = document.querySelector('[data-ams-swatch="' + name + '"]');
+      if (text) text.value = value;
+      if (picker) picker.value = value;
+      if (swatch) swatch.style.background = value;
+    }
+
+    function applyPreset(key) {
+      var p = presets[key];
+      if (!p) return;
+      setField('AccentColor', p.AccentColor);
+      setField('SidebarColor', p.SidebarColor);
+      setField('SidebarTextColor', p.SidebarTextColor);
+      setField('HeaderColor', p.HeaderColor);
+      setField('SurfaceColor', p.SurfaceColor);
+      setField('KpiInfoColor', p.KpiInfoColor);
+      setField('KpiSuccessColor', p.KpiSuccessColor);
+      setField('KpiWarningColor', p.KpiWarningColor);
+      setField('KpiDangerColor', p.KpiDangerColor);
+    }
+
+    if (presetSelect) {
+      presetSelect.addEventListener('change', function () {
+        if (this.value && this.value !== 'custom')
+          applyPreset(this.value);
+      });
+    }
+
+    document.querySelectorAll('.ams-color-picker').forEach(function (picker) {
+      picker.addEventListener('input', function () {
+        var name = this.getAttribute('data-ams-target');
+        setField(name, this.value);
+        if (presetSelect) presetSelect.value = 'custom';
+      });
+    });
+
+    document.querySelectorAll('.ams-color-text').forEach(function (input) {
+      input.addEventListener('change', function () {
+        var name = this.getAttribute('data-ams-field');
+        var val = this.value;
+        if (val && val.charAt(0) !== '#') val = '#' + val;
+        setField(name, val);
+        if (presetSelect) presetSelect.value = 'custom';
+      });
+    });
+  })();
+</script>

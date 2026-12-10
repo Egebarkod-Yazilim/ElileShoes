@@ -1,0 +1,31 @@
+﻿@using Nop.Core.Domain.Catalog
+@using Nop.Services.Helpers
+
+@inject CatalogSettings catalogSettings
+@inject IThemeContext themeContext
+@inject IUserAgentHelper userAgentHelper
+
+@{
+    Layout = "";
+    var themeName = await themeContext.GetWorkingThemeNameAsync();
+    var supportRtl = await Html.ShouldUseRtlThemeAsync();
+
+    // Non-blocking fonts with optional display to reduce CLS from late font swaps.
+    NopHtml.AddHeadCustomParts("<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">");
+    NopHtml.AddHeadCustomParts("<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>");
+    NopHtml.AddHeadCustomParts("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=optional\" media=\"print\" onload=\"this.media='all'\">");
+    NopHtml.AddHeadCustomParts("<noscript><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=optional\"></noscript>");
+
+    // AppendCssFileParts inserts at the front: last call = first in HTML.
+    NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/brand.css");
+    NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/styles{(supportRtl ? ".rtl" : "")}.css");
+
+    // Swiper CSS only when catalog galleries need it; homepage loads its own copy.
+    if (catalogSettings.DisplayAllPicturesOnCatalogPages)
+    {
+        NopHtml.AppendCssFileParts("~/lib_npm/swiper/swiper-bundle.min.css");
+    }
+
+    // Defer jQuery UI CSS (search autocomplete) — not needed for first paint.
+    NopHtml.AddHeadCustomParts("<link rel=\"stylesheet\" href=\"" + Url.Content("~/lib_npm/jquery-ui-dist/jquery-ui.min.css") + "\" media=\"print\" onload=\"this.media='all'\">");
+}

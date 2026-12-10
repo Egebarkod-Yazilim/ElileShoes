@@ -1,0 +1,78 @@
+<header class="header DYSHOES-header" data-DYSHOES-header>
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+
+    <div class="DYSHOES-header-bar">
+        <div class="DYSHOES-header-left">
+            <button type="button" class="DYSHOES-nav-toggle" data-DYSHOES-nav-toggle aria-expanded="false" aria-controls="DYSHOES-drawer-panel">
+                <span class="DYSHOES-nav-toggle-lines" aria-hidden="true"></span>
+                <span class="sr-only">Menü</span>
+            </button>
+        </div>
+
+        <div class="header-logo DYSHOES-brand">
+            <a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)" class="DYSHOES-brand-link">
+                <img src="@Url.Content("~/Themes/DYSHOES/Content/images/elileshoes-logo-transparent.png?v=1")" alt="Elile Shoes" width="180" height="48" decoding="async" />
+            </a>
+        </div>
+
+        <div class="DYSHOES-header-actions">
+            <div class="DYSHOES-header-search DYSHOES-header-search--pill" data-DYSHOES-search>
+                <button type="button" class="DYSHOES-icon-btn DYSHOES-search-trigger DYSHOES-search-trigger--mobile" data-DYSHOES-search-toggle aria-expanded="false" aria-label="@T("Search.Button")">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <div role="search" class="search-box store-search-box DYSHOES-search-pill">
+                    @await Component.InvokeAsync(typeof(SearchBoxViewComponent))
+                </div>
+            </div>
+
+            <div class="header-links-wrapper DYSHOES-header-links">
+                @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+                @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+            </div>
+        </div>
+    </div>
+
+    <div class="DYSHOES-header-announce">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "DYSHOES_home_announcement" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+    </div>
+
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMiddle })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })
+</header>
+
+<div class="DYSHOES-nav-drawer" data-DYSHOES-drawer aria-hidden="true">
+    <div class="DYSHOES-nav-drawer-backdrop" data-DYSHOES-drawer-close tabindex="-1"></div>
+    <aside id="DYSHOES-drawer-panel" class="DYSHOES-nav-drawer-panel" role="dialog" aria-modal="true" aria-label="Menü">
+        <div class="DYSHOES-drawer-head">
+            <button type="button" class="DYSHOES-drawer-close" data-DYSHOES-drawer-close aria-label="Menüyü kapat">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <div class="DYSHOES-drawer-service">
+                <a class="DYSHOES-drawer-service-link" href="@Url.Content("~/iade-degisim")">İade İşlemleri</a>
+                <a class="DYSHOES-drawer-service-link" href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_ORDERS)">Sipariş Takip</a>
+            </div>
+        </div>
+
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "DYSHOES_drawer_tabs" })
+
+
+        <div class="DYSHOES-drawer-body">
+            <nav class="DYSHOES-drawer-nav header-menu" id="DYSHOES-main-nav" data-DYSHOES-nav>
+                @await Component.InvokeAsync(typeof(MainMenuViewComponent))
+            </nav>
+            <div class="DYSHOES-drawer-extras">
+                @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+                @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+            </div>
+        </div>
+    </aside>
+</div>
+
+<script asp-location="Footer" src="~/Themes/DYSHOES/Content/js/header.js"></script>
+

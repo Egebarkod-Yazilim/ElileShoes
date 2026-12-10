@@ -1,0 +1,189 @@
+﻿@model OrderTotalsModel
+
+@if (Model.IsEditable)
+{
+    <div class="total-info DYSHOES-summary-info">
+        <h2 class="DYSHOES-summary-title">Sipariş Özeti</h2>
+
+        <div class="DYSHOES-summary-rows">
+            <div class="DYSHOES-summary-row">
+                <span>Sepet Tutarı</span>
+                <span>@Model.SubTotal</span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.SubTotalDiscount))
+            {
+                <div class="DYSHOES-summary-row DYSHOES-summary-row--discount">
+                    <span>Sepette %20 İndirim</span>
+                    <span>@Model.SubTotalDiscount</span>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.OrderTotalDiscount))
+            {
+                <div class="DYSHOES-summary-row DYSHOES-summary-row--discount">
+                    <span>Çark İndirimi</span>
+                    <span>@Model.OrderTotalDiscount</span>
+                </div>
+            }
+
+            @if (Model.DisplayTaxRates && Model.TaxRates.Count > 0)
+            {
+                foreach (var taxRate in Model.TaxRates)
+                {
+                    <div class="DYSHOES-summary-row DYSHOES-summary-row--tax">
+                        <span>KDV (@taxRate.Rate)</span>
+                        <span>@taxRate.Value</span>
+                    </div>
+                }
+            }
+            else if (Model.DisplayTax && !string.IsNullOrWhiteSpace(Model.Tax))
+            {
+                <div class="DYSHOES-summary-row DYSHOES-summary-row--tax">
+                    <span>KDV</span>
+                    <span>@Model.Tax</span>
+                </div>
+            }
+
+            @if (Model.GiftCards.Count > 0)
+            {
+                foreach (var gc in Model.GiftCards)
+                {
+                    <div class="DYSHOES-summary-row">
+                        <span>
+                            @T("ShoppingCart.Totals.GiftCardInfo.Code", gc.CouponCode)
+
+                            @if (Model.IsEditable)
+                            {
+                                <button type="submit"
+                                        name="removegiftcard-@gc.Id"
+                                        class="remove-gift-card-button">
+                                </button>
+                            }
+                        </span>
+
+                        <span>@gc.Amount</span>
+                    </div>
+                }
+            }
+
+            @if (Model.RedeemedRewardPoints > 0)
+            {
+                <div class="DYSHOES-summary-row">
+                    <span>
+                        @string.Format(
+                            T("ShoppingCart.Totals.RewardPoints").Text,
+                            Model.RedeemedRewardPoints)
+                    </span>
+                    <span>@Model.RedeemedRewardPointsAmount</span>
+                </div>
+            }
+
+            <div class="DYSHOES-summary-row DYSHOES-summary-row--total">
+                <span>Toplam Tutar</span>
+                <span>
+                    @if (!string.IsNullOrEmpty(Model.OrderTotal))
+                    {
+                        @Model.OrderTotal
+                    }
+                    else
+                    {
+                        @T("ShoppingCart.Totals.CalculatedDuringCheckout")
+                    }
+                </span>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="total-info DYSHOES-summary-info">
+        <h2 class="DYSHOES-summary-title">Sipariş Özeti</h2>
+
+        <div class="DYSHOES-summary-rows">
+            <div class="DYSHOES-summary-row">
+                <span>Sepet Tutarı</span>
+                <span>@Model.SubTotal</span>
+            </div>
+
+            @if (!Model.HideShippingTotal)
+            {
+                <div class="DYSHOES-summary-row">
+                    <span>Kargo Ücreti</span>
+
+                    <span class="DYSHOES-summary-free">
+                        @if (Model.RequiresShipping)
+                        {
+                            if (!string.IsNullOrEmpty(Model.Shipping) &&
+                                (Model.Shipping.Contains("0,00") ||
+                                 Model.Shipping.Contains("Ücretsiz", StringComparison.OrdinalIgnoreCase)))
+                            {
+                                @:Ücretsiz
+                            }
+                            else if (!string.IsNullOrEmpty(Model.Shipping))
+                            {
+                                @Model.Shipping
+                            }
+                            else
+                            {
+                                @:Ücretsiz
+                            }
+                        }
+                        else
+                        {
+                            @T("ShoppingCart.Totals.Shipping.NotRequired")
+                        }
+                    </span>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.SubTotalDiscount))
+            {
+                <div class="DYSHOES-summary-row DYSHOES-summary-row--discount">
+                    <span>Kampanya İndirimi</span>
+                    <span>@Model.SubTotalDiscount</span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.OrderTotalDiscount))
+            {
+                <div class="DYSHOES-summary-row DYSHOES-summary-row--discount">
+                    <span>Çark İndirimi</span>
+                    <span>@Model.OrderTotalDiscount</span>
+                </div>
+            }
+
+            @if (Model.DisplayTaxRates && Model.TaxRates.Count > 0)
+            {
+                foreach (var taxRate in Model.TaxRates)
+                {
+                    <div class="DYSHOES-summary-row DYSHOES-summary-row--tax">
+                        <span>KDV (@taxRate.Rate)</span>
+                        <span>@taxRate.Value</span>
+                    </div>
+                }
+            }
+            else if (Model.DisplayTax && !string.IsNullOrWhiteSpace(Model.Tax))
+            {
+                <div class="DYSHOES-summary-row DYSHOES-summary-row--tax">
+                    <span>KDV</span>
+                    <span>@Model.Tax</span>
+                </div>
+            }
+
+            <div class="DYSHOES-summary-row DYSHOES-summary-row--total">
+                <span>Toplam Tutar</span>
+
+                <span>
+                    @if (!string.IsNullOrEmpty(Model.OrderTotal))
+                    {
+                        @Model.OrderTotal
+                    }
+                    else
+                    {
+                        @T("ShoppingCart.Totals.CalculatedDuringCheckout")
+                    }
+                </span>
+            </div>
+        </div>
+    </div>
+}

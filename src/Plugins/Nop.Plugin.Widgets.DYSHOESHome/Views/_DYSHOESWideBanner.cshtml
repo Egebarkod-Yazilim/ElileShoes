@@ -1,0 +1,33 @@
+@model WideBannerModel
+@{
+    const string imageRoot = "/Plugins/Widgets.DYSHOESHome/Content/images";
+    var collectionUrl = string.IsNullOrWhiteSpace(Model?.LinkUrl) ? "/loafer" : Model.LinkUrl;
+}
+<section class="DYSHOES-wide-banner DYSHOES-wide-banner--editorial" aria-label="Elile Shoes yeni sezon">
+    <div class="DYSHOES-editorial-banner">
+        <div class="DYSHOES-editorial-banner-copy">
+            <p class="DYSHOES-editorial-banner-brand">ELILE SHOES</p>
+            <h2>Yeni sezonun<br />zarif adımları</h2>
+            <p class="DYSHOES-editorial-banner-sub">Gerçek deri. Gün boyu konfor.</p>
+            <a class="DYSHOES-editorial-banner-cta" href="@collectionUrl">Modelleri keşfet <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="DYSHOES-editorial-banner-products" aria-label="Öne çıkan ürünler">
+            <a href="/hakiki-deri-rahat-kolay-giyim-gunluk-bot-taba" aria-label="Taba deri bot">
+                <img src="@imageRoot/elile-bot-taba.jpeg?v=2" alt="Taba hakiki deri bot" width="480" height="600" loading="lazy" decoding="async" />
+                <span>BOT &amp; BOOTIE</span>
+            </a>
+            <a href="/hakiki-deri-yumusak-tabanli-36-numaradan-41-numaraya-kadar-loafer-ayakkabi-lacivert" aria-label="Lacivert deri loafer">
+                <img src="@imageRoot/elile-loafer-lacivert.jpeg?v=2" alt="Lacivert hakiki deri loafer" width="480" height="600" loading="lazy" decoding="async" />
+                <span>LOAFER</span>
+            </a>
+            <a href="/hakiki-deri-stiletto-35-36-37-38-39-40-41-42-43-numara-kadin-ayakkabi-vizon-rugan" aria-label="Vizon rugan stiletto">
+                <img src="@imageRoot/elile-stiletto-vizon-rugan.jpeg?v=2" alt="Vizon rugan stiletto" width="480" height="600" loading="lazy" decoding="async" />
+                <span>STILETTO</span>
+            </a>
+            <a href="/hakiki-deri-34-35-numaradan-41-numaraya-kadar-topuklu-sandalet-siyah" aria-label="Siyah deri topuklu sandalet">
+                <img src="@imageRoot/elile-topuklu-sandalet-siyah.jpeg?v=2" alt="Siyah hakiki deri topuklu sandalet" width="480" height="600" loading="lazy" decoding="async" />
+                <span>SANDALET</span>
+            </a>
+        </div>
+    </div>
+</section>

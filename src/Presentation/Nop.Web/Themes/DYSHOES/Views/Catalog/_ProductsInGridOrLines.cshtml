@@ -1,0 +1,98 @@
+﻿@model CatalogProductsModel
+
+@if (!string.IsNullOrEmpty(Model.WarningMessage))
+{
+    <div class="warning">
+        @Model.WarningMessage
+    </div>
+}
+
+@if (Model.Products.Count > 0)
+{
+    var actionName = ViewContext.RouteData.Values["action"]?.ToString();
+    var simpleMode = ViewData["DYSHOESPlpSimple"] as bool? == true
+        || string.Equals(actionName, "NewProducts", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(actionName, "Search", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(actionName, "SearchProducts", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(actionName, "GetNewProducts", StringComparison.OrdinalIgnoreCase);
+
+    if (simpleMode)
+    {
+        <div class="@(Model.ViewMode == "list" ? "product-list" : "product-grid") DYSHOES-plp-grid DYSHOES-plp-grid--catalog">
+            <div class="item-grid">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="item-box">
+                        @await Html.PartialAsync(string.Equals(actionName, "Search", StringComparison.OrdinalIgnoreCase) || string.Equals(actionName, "SearchProducts", StringComparison.OrdinalIgnoreCase) ? "_ProductBoxSizeResults" : "_ProductBoxDYSHOESCatalog", product)
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        var featuredProducts = Model.Products.Take(6).ToList();
+        var catalogProducts = Model.Products.Skip(6).ToList();
+        if (!catalogProducts.Any())
+        {
+            catalogProducts = Model.Products.ToList();
+        }
+
+        @if (featuredProducts.Any() && Model.Products.Count > 6)
+        {
+       
+<h2 class="DYSHOES-plp-featured-title">KATEGORİNİN ÖNE ÇIKANLARI</h2>
+
+
+
+            <div class="@(Model.ViewMode == "list" ? "product-list" : "product-grid") DYSHOES-plp-grid DYSHOES-plp-grid--featured">
+                <div class="item-grid">
+                    @foreach (var product in featuredProducts)
+                    {
+                        <div class="item-box">
+                            @await Html.PartialAsync("_ProductBox", product)
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="@(Model.ViewMode == "list" ? "product-list" : "product-grid") DYSHOES-plp-grid DYSHOES-plp-grid--catalog">
+            <div class="item-grid">
+                @foreach (var product in catalogProducts)
+                {
+                    <div class="item-box">
+                        @await Html.PartialAsync("_ProductBoxDYSHOESCatalog", product)
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @* Sayfalama yalnızca 50'den fazla üründe görünür (sayfa boyutu 50) *@
+    @if (Model.TotalItems > 50)
+    {
+        var pager = Html.Pager(Model)
+            .QueryParam("pagenumber")
+            .BooleanParameterName("advs")
+            .BooleanParameterName("isc")
+            .BooleanParameterName("sid")
+            .RenderEmptyParameters(true);
+
+        @if (!await pager.IsEmpty())
+        {
+            <div class="pager DYSHOES-plp-pager">
+                @pager
+            </div>
+        }
+    }
+
+    <script src="~/Themes/DYSHOES/Content/js/plp-catalog.js" asp-location="Footer"></script>
+}
+else if (!string.IsNullOrEmpty(Model.NoResultMessage))
+{
+    <div class="no-result">
+        @Model.NoResultMessage
+    </div>
+}
+

@@ -1,0 +1,120 @@
+﻿@model ProductOverviewModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Tax
+
+@inject CatalogSettings catalogSettings
+@inject IWorkContext workContext
+
+@{
+    var addtocartlink = "";
+    var shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart;
+    var quantity = 1;
+    if (Model.ProductPrice.ForceRedirectionAfterAddingToCart)
+    {
+        addtocartlink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = shoppingCartTypeId, quantity = quantity, forceredirection = Model.ProductPrice.ForceRedirectionAfterAddingToCart });
+    }
+    else
+    {
+        addtocartlink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = shoppingCartTypeId, quantity = quantity });
+    }
+
+    var addtowishlistlink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.Wishlist, quantity = quantity });
+    var addtocomparelink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_COMPARE, new { productId = Model.Id });
+
+    var colorSwatches = Model.ProductSpecificationModel?.Groups?
+        .SelectMany(g => g.Attributes)
+        .SelectMany(a => a.Values)
+        .Where(v => !string.IsNullOrWhiteSpace(v.ColorSquaresRgb))
+        .GroupBy(v => v.ColorSquaresRgb)
+        .Select(g => g.First())
+        .Take(6)
+        .ToList() ?? new List<ProductSpecificationAttributeValueModel>();
+
+    var subtitle = catalogSettings.ShowShortDescriptionOnCatalogPages
+        ? System.Text.RegularExpressions.Regex.Replace(Model.ShortDescription ?? string.Empty, "<.*?>", string.Empty).Trim()
+        : string.Empty;
+}
+
+<article class="product-item DYSHOES-product-card" data-productid="@Model.Id">
+    @await Html.PartialAsync("_DYSHOESWishlistHeart", Model)
+    <div class="picture">
+        @{
+            var picture = Model.PictureModels.FirstOrDefault();
+        }
+        <a href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName }))" title="@picture?.Title">
+            <img alt="@picture?.AlternateText"
+                 src="@picture?.ImageUrl"
+                 title="@picture?.Title"
+                 width="415"
+                 height="448"
+                 decoding="async"
+                 loading="lazy" />
+            <span class="DYSHOES-product-hover">Ä°ncele</span>
+        </a>
+    </div>
+    <div class="details">
+        <h2 class="product-title">
+            <a href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName }))">@Model.Name</a>
+        </h2>
+        @if (!string.IsNullOrWhiteSpace(subtitle))
+        {
+            <p class="DYSHOES-product-subtitle">@subtitle</p>
+        }
+        @if (colorSwatches.Count > 0)
+        {
+            <ul class="DYSHOES-color-swatches" aria-label="Renkler">
+                @foreach (var swatch in colorSwatches)
+                {
+                    <li class="DYSHOES-color-swatch" style="background-color: @swatch.ColorSquaresRgb;"></li>
+                }
+            </ul>
+        }
+        <div class="add-info">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBoxAddinfoBefore, additionalData = Model })
+            <div class="prices">
+                @if (!string.IsNullOrEmpty(Model.ProductPrice.OldPrice))
+                {
+                    <span class="price old-price">@Model.ProductPrice.OldPrice</span>
+                }
+                <span class="price actual-price">@Model.ProductPrice.Price</span>
+            </div>
+            @{
+                var cartPriceValue = Model.ProductPrice.PriceValue.HasValue
+                    ? Model.ProductPrice.PriceValue.Value * 0.8m
+                    : (decimal?)null;
+            }
+            <div class="DYSHOES-plp-promos">
+                @if (cartPriceValue.HasValue)
+                {
+                    <div class="DYSHOES-plp-promo DYSHOES-plp-promo--cart">
+                        <span class="DYSHOES-plp-promo-label">Sepette %20 İndirim</span>
+                        <span class="DYSHOES-plp-promo-price">@cartPriceValue.Value.ToString("N2") TL</span>
+                    </div>
+                    <span class="DYSHOES-plp-promo DYSHOES-plp-promo--cart-note">Sepette %20 İndirim</span>
+                }
+                <span class="DYSHOES-plp-promo DYSHOES-plp-promo--bundle">2. Üründe %20 indirim</span>
+            </div>
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBoxAddinfoMiddle, additionalData = Model })
+            <div class="buttons">
+                @if (!Model.ProductPrice.DisableBuyButton)
+                {
+                    var addToCartText = T("ShoppingCart.AddToCart").Text;
+                    if (Model.ProductPrice.IsRental)
+                    {
+                        addToCartText = T("ShoppingCart.Rent").Text;
+                    }
+                    if (Model.ProductPrice.AvailableForPreOrder)
+                    {
+                        addToCartText = T("ShoppingCart.PreOrder").Text;
+                    }
+                    <button type="button" class="button-2 product-box-add-to-cart-button" onclick="AjaxCart.addproducttocart_catalog('@addtocartlink');return false;">@(addToCartText)</button>
+                }
+            </div>
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBoxAddinfoAfter, additionalData = Model })
+        </div>
+    </div>
+</article>
+

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="Spor Ayakkab1">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f2a2e"/>
+      <stop offset="100%" stop-color="#4f6b78"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#bg)"/>
+  <circle cx="760" cy="900" r="200" fill="#9ad0ff" opacity="0.12"/>
+  <circle cx="180" cy="260" r="160" fill="#ffffff" opacity="0.06"/>
+</svg>

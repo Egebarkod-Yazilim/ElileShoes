@@ -1,0 +1,69 @@
+﻿@model MenuModel
+
+@using Nop.Core.Domain.Menus
+@using Nop.Core
+@using Nop.Services.Catalog
+@using Nop.Services.Localization
+
+@inject ICategoryService CategoryService
+@inject IStoreContext StoreContext
+@inject ILocalizationService LocalizationService
+
+@{
+    var store = await StoreContext.GetCurrentStoreAsync();
+    var categories = await CategoryService.GetAllCategoriesAsync(store.Id);
+    var rootCategories = categories.Where(category => category.ParentCategoryId == 0 && category.Published && !category.Deleted)
+        .OrderBy(category => category.DisplayOrder)
+        .ToList();
+    var returnUrl = Url.Content("~/iade-degisim");
+}
+
+<nav class="menu-container DYSHOES-drawer-menu-container">
+    <div role="menu" class="menu menu--drawer @Model.CssClass" aria-label="@Model.Name">
+        @foreach (var menuItem in Model.Items)
+        {
+            var title = menuItem.Title?.Trim() ?? string.Empty;
+            var isBlog = string.Equals(title, "Blog", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(title, "BLOG", StringComparison.OrdinalIgnoreCase);
+            if (isBlog)
+                continue;
+
+            var isNewProducts = string.Equals(title, "New products", StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(title, "Yeni Ürünler", StringComparison.OrdinalIgnoreCase);
+            var isContact = string.Equals(title, "Contact us", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(title, "İletişim", StringComparison.OrdinalIgnoreCase);
+            @if (menuItem.ChildrenItems.Any())
+            {
+                @await Html.PartialAsync("_MenuItem.List.cshtml", menuItem)
+            }
+            else
+            {
+                <div class="menu__item @menuItem.CssClass" role="menuitem">
+                    @await Html.PartialAsync("_MenuItem.cshtml", menuItem)
+                </div>
+            }
+
+            @if (isNewProducts && rootCategories.Any())
+            {
+                <details class="DYSHOES-drawer-collection" open>
+                    <summary>Kategoriler</summary>
+                    <ul>
+                        @foreach (var category in rootCategories)
+                        {
+                            var categoryName = await LocalizationService.GetLocalizedAsync(category, item => item.Name);
+                            <li><a href="@(await NopUrl.RouteGenericUrlAsync(category))">@categoryName</a></li>
+                        }
+                    </ul>
+                </details>
+            }
+
+            @if (isContact)
+            {
+                <div class="menu__item DYSHOES-drawer-return-item" role="menuitem">
+                    <a class="menu__link" href="@returnUrl" role="button" tabindex="0">İade İşlemleri</a>
+                </div>
+            }
+        }
+    </div>
+</nav>
+

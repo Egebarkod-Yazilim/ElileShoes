@@ -1,0 +1,13 @@
+{
+  "Group": "Widgets",
+  "FriendlyName": "Elile Shoes Home Content",
+  "SystemName": "Widgets.DYSHOESHome",
+  "Version": "2.6.0",
+  "SupportedVersions": [
+    "4.90"
+  ],
+  "Author": "Elile Shoes",
+  "DisplayOrder": 2,
+  "FileName": "Nop.Plugin.Widgets.DYSHOESHome.dll",
+  "Description": "Admin-managed homepage collections, about and contact teaser blocks for the Elile Shoes store"
+}

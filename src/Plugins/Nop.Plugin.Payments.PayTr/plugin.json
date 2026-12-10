@@ -1,0 +1,11 @@
+{
+  "Group": "Payment methods",
+  "FriendlyName": "PayTR",
+  "SystemName": "Payments.PayTr",
+  "Version": "4.90.1",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Inroen",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Payments.PayTr.dll",
+  "Description": "PayTR iFrame payment gateway integration"
+}

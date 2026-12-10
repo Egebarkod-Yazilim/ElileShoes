@@ -1,0 +1,163 @@
+@model ProductDetailsModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Seo
+@using Nop.Services.Html
+
+@inject IHtmlFormatter htmlFormatter
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Name);
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    NopHtml.AppendPageCssClassParts("html-product-details-page");
+    NopHtml.AppendPageCssClassParts("html-DYSHOES-pdp");
+
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var productUrl = (await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(productUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    if (seoSettings.OpenGraphMetaTags)
+    {
+        var ogImage = Model.DefaultPictureModel.FullSizeImageUrl;
+        if (string.IsNullOrWhiteSpace(ogImage))
+            ogImage = Model.DefaultPictureModel.ImageUrl;
+        if (!string.IsNullOrWhiteSpace(ogImage) && !ogImage.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            ogImage = webHelper.GetStoreLocation().TrimEnd('/') + (ogImage.StartsWith('/') ? ogImage : "/" + ogImage);
+        if (string.IsNullOrWhiteSpace(ogImage))
+            ogImage = webHelper.GetStoreLocation().TrimEnd('/') + Url.Content("~/Themes/DYSHOES/Content/images/elileshoes-logo.png");
+
+        var pageUrl = webHelper.GetThisPageUrl(false);
+        var siteName = string.IsNullOrWhiteSpace(Model.CurrentStoreName) ? "Elile Shoes" : Model.CurrentStoreName;
+
+        NopHtml.AddHeadCustomParts("<meta property=\"og:type\" content=\"product\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:title\" content=\"" + Html.Encode(Model.Name) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:description\" content=\"" + Html.Encode(htmlFormatter.StripTags(Model.MetaDescription)) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:image\" content=\"" + Html.Encode(ogImage) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:image:url\" content=\"" + Html.Encode(ogImage) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:url\" content=\"" + Html.Encode(pageUrl) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:site_name\" content=\"" + Html.Encode(siteName) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta name=\"twitter:card\" content=\"summary_large_image\" />");
+        NopHtml.AddHeadCustomParts("<meta name=\"twitter:title\" content=\"" + Html.Encode(Model.Name) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta name=\"twitter:image\" content=\"" + Html.Encode(ogImage) + "\" />");
+    }
+
+    NopHtml.AddJsonLdParts(Model.JsonLd);
+}
+
+@section Breadcrumb { }
+
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsAfterBreadcrumb, additionalData = Model })
+
+<div class="page product-details-page DYSHOES-pdp">
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsTop, additionalData = Model })
+
+        <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id="product-details-form">
+            <article data-productid="@Model.Id">
+                <div class="DYSHOES-pdp-shell">
+                    <div class="product-essential DYSHOES-pdp-layout">
+                        <div class="DYSHOES-pdp-col DYSHOES-pdp-col--gallery gallery">
+                            @await Html.PartialAsync("_ProductDetailsPictures", Model)
+                            @await Html.PartialAsync("_ProductDetailsVideos", Model)
+                        </div>
+
+                        <aside class="DYSHOES-pdp-col DYSHOES-pdp-col--buy overview">
+                            @await Html.PartialAsync("_ProductBreadcrumb", Model.Breadcrumb)
+
+                            <div class="product-name DYSHOES-pdp-title">
+                                <h1>@Model.Name</h1>
+                            </div>
+
+                            @await Html.PartialAsync("_ProductReviewOverview", Model.ProductReviewOverview)
+
+                            @{
+                                var dataDictPrice = new ViewDataDictionary(ViewData);
+                                dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{Model.Id}";
+                            }
+                            @await Html.PartialAsync("_ProductPrice", Model.ProductPrice, dataDictPrice)
+
+                            @await Html.PartialAsync("_DYSHOESProductLabels", Model)
+
+                            @await Html.PartialAsync("_Discontinued", Model)
+                            <div class="DYSHOES-pdp-purchase-meta">
+                                @await Html.PartialAsync("_DYSHOESProductColorStatus", Model)
+                                @await Html.PartialAsync("_DYSHOESProductColorOptions", Model)
+                            </div>
+
+                            @if (Model.ProductAttributes.Any())
+                            {
+                                var dataDictAttributes = new ViewDataDictionary(ViewData);
+                                dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{Model.Id}";
+                                @await Html.PartialAsync("_ProductAttributes", Model, dataDictAttributes)
+                            }
+
+                            @{
+                                var dataDictGiftCard = new ViewDataDictionary(ViewData);
+                                dataDictGiftCard.TemplateInfo.HtmlFieldPrefix = $"giftcard_{Model.Id}";
+                                @await Html.PartialAsync("_GiftCardInfo", Model.GiftCard, dataDictGiftCard)
+                            }
+
+                            @{
+                                var dataDictRental = new ViewDataDictionary(ViewData);
+                                dataDictRental.TemplateInfo.HtmlFieldPrefix = $"rental_{Model.Id}";
+                                @await Html.PartialAsync("_RentalInfo", Model, dataDictRental)
+                            }
+
+                            @await Html.PartialAsync("_ProductTierPrices", Model.TierPrices)
+
+                            @{
+                                var dataDictAddToCart = new ViewDataDictionary(ViewData);
+                                dataDictAddToCart.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                                @await Html.PartialAsync("_AddToCart", Model.AddToCart, dataDictAddToCart)
+                            }
+                            <div class="DYSHOES-pdp-buy-clear" aria-hidden="true"></div>
+
+                            @await Html.PartialAsync("_DYSHOESProductAccordions", Model)
+
+                            <div class="DYSHOES-pdp-buy-hidden">
+                                @await Html.PartialAsync("_Availability", Model)
+                                @await Html.PartialAsync("_SKU_Man_GTIN_Ven", Model)
+                                @await Html.PartialAsync("_DeliveryInfo", Model)
+                                @await Html.PartialAsync("_DownloadSample", Model)
+                                @await Html.PartialAsync("_ProductEstimateShipping", Model.ProductEstimateShipping)
+                                <div class="overview-buttons">
+                                    @{
+                                        var dataDictAddToWishlist = new ViewDataDictionary(ViewData);
+                                        dataDictAddToWishlist.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                                        @await Html.PartialAsync("_AddToWishlist", Model.AddToCart, dataDictAddToWishlist)
+                                    }
+                                    @await Html.PartialAsync("_CompareProductsButton", Model)
+                                    @await Html.PartialAsync("_ProductEmailAFriendButton", Model)
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <section class="product-collateral DYSHOES-pdp-collateral">
+                    @await Html.PartialAsync("_ProductSpecifications", Model.ProductSpecificationModel)
+                </section>
+
+                @await Component.InvokeAsync(typeof(ProductsAlsoPurchasedViewComponent), new { productId = Model.Id })
+                @await Component.InvokeAsync(typeof(RelatedProductsViewComponent), new { productId = Model.Id })
+            </article>
+        </form>
+
+        @if (Model.ProductReviewOverview.AllowCustomerReviews)
+        {
+            @await Html.PartialAsync("_ProductReviews", Model.ProductReviews)
+        }
+
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsBottom, additionalData = Model })
+    </div>
+</div>
+
+<script src="~/Themes/DYSHOES/Content/js/product-details.js" asp-location="Footer"></script>

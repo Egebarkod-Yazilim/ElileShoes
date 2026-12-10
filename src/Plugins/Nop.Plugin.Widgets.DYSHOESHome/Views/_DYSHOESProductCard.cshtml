@@ -1,0 +1,44 @@
+﻿@model ProductOverviewModel
+@using Nop.Core.Domain.Catalog
+
+@{
+    var picture = Model.PictureModels.FirstOrDefault();
+    var productUrl = await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName });
+    var brand = !string.IsNullOrWhiteSpace(Model.Sku) ? Model.Sku : ViewData["StoreName"] as string ?? string.Empty;
+}
+
+<article class="DYSHOES-product-card" data-productid="@Model.Id">
+    @await Html.PartialAsync("~/Themes/DYSHOES/Views/Shared/_DYSHOESWishlistHeart.cshtml", Model)
+    <a class="DYSHOES-product-card-link" href="@productUrl" title="@Model.Name">
+        <div class="DYSHOES-product-card-image">
+            @if (picture is not null)
+            {
+                <img src="@picture.ImageUrl"
+                     alt="@(string.IsNullOrWhiteSpace(picture.AlternateText) ? Model.Name : picture.AlternateText)"
+                     title="@picture.Title"
+                     width="450"
+                     height="600"
+                     decoding="async"
+                     loading="lazy" />
+            }
+        </div>
+        <div class="DYSHOES-product-card-body">
+            @if (!string.IsNullOrWhiteSpace(brand))
+            {
+                <p class="DYSHOES-product-card-brand">@brand</p>
+            }
+            <h3 class="DYSHOES-product-card-name">@Model.Name</h3>
+            @if (!Model.ProductPrice.DisableBuyButton)
+            {
+                <p class="DYSHOES-product-card-price">
+                    @if (!string.IsNullOrEmpty(Model.ProductPrice.OldPrice))
+                    {
+                        <span class="DYSHOES-price-old">@Model.ProductPrice.OldPrice</span>
+                    }
+                    <span class="DYSHOES-price-current">@Model.ProductPrice.Price</span>
+                </p>
+            }
+        </div>
+    </a>
+</article>
+

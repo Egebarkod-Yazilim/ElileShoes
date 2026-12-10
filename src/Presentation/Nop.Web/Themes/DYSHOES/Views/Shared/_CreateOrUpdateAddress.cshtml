@@ -1,0 +1,244 @@
+﻿@model AddressModel
+
+<input class="address-id" asp-for="Id" type="hidden" />
+
+<div class="edit-address DYSHOES-address-fields">
+    <div class="DYSHOES-field-row DYSHOES-field-row--guest">
+        <div class="inputs DYSHOES-field">
+            <label asp-for="Email">E-posta*</label>
+            <input asp-for="Email" class="DYSHOES-field-input" />
+            <nop-required />
+            <span asp-validation-for="Email"></span>
+        </div>
+        @if (Model.PhoneEnabled)
+        {
+            <div class="inputs DYSHOES-field">
+                <label asp-for="PhoneNumber">Telefon No*</label>
+                <div class="DYSHOES-phone-field">
+                    <span class="DYSHOES-phone-prefix" aria-hidden="true">
+                        <span class="DYSHOES-phone-flag">ğŸ‡¹ğŸ‡·</span> +90
+                    </span>
+                    <input asp-for="PhoneNumber" class="DYSHOES-field-input DYSHOES-field-input--phone" />
+                </div>
+                @if (Model.PhoneRequired)
+                {
+                    <nop-required />
+                }
+                <span asp-validation-for="PhoneNumber"></span>
+            </div>
+        }
+    </div>
+
+    @if (Model.StreetAddress2Enabled)
+    {
+        <div class="inputs DYSHOES-field">
+            <label asp-for="Address2">Adres Başlığı*</label>
+            <input asp-for="Address2" class="DYSHOES-field-input" />
+            @if (Model.StreetAddress2Required)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="Address2"></span>
+        </div>
+    }
+
+    <div class="inputs DYSHOES-field">
+        <label>Ad Soyad*</label>
+        <div class="DYSHOES-field-row DYSHOES-field-row--split">
+            <input asp-for="FirstName" class="DYSHOES-field-input" placeholder="Ad" />
+            <input asp-for="LastName" class="DYSHOES-field-input" placeholder="Soyad" />
+        </div>
+        <nop-required />
+        <span asp-validation-for="FirstName"></span>
+        <span asp-validation-for="LastName"></span>
+    </div>
+
+    @if (Model.CountryEnabled && Model.StateProvinceEnabled)
+    {
+        <div class="DYSHOES-field-row DYSHOES-field-row--split">
+            @if (Model.CountryEnabled)
+            {
+                <div class="inputs DYSHOES-field" style="@(Model.CountryEnabled && !Model.StateProvinceEnabled ? "" : "")">
+                    @if (Model.AvailableCountries.Count > 1)
+                    {
+                        <label asp-for="CountryId">Ülke*</label>
+                        <select asp-for="CountryId" asp-items="Model.AvailableCountries"
+                                class="DYSHOES-field-input DYSHOES-field-select"
+                                data-trigger="country-select"
+                                data-url="@(Url.RouteUrl(NopRouteNames.Ajax.GET_STATES_BY_COUNTRY_ID))"
+                                data-stateprovince="#@Html.IdFor(model => model.StateProvinceId)"
+                                data-loading="#states-loading-progress"></select>
+                        <nop-required />
+                        <span asp-validation-for="CountryId"></span>
+                    }
+                    else
+                    {
+                        <input type="hidden" asp-for="CountryId" />
+                    }
+                </div>
+            }
+            <div class="inputs DYSHOES-field">
+                <label asp-for="StateProvinceId">İl Seçiniz*</label>
+                <select asp-for="StateProvinceId" asp-items="Model.AvailableStates"
+                        class="DYSHOES-field-input DYSHOES-field-select"
+                        data-trigger="state-select">
+                    <option value="">İl Seçiniz*</option>
+                </select>
+                <span id="states-loading-progress" style="display: none;" class="please-wait">@T("Common.Wait")</span>
+                <span asp-validation-for="StateProvinceId"></span>
+            </div>
+        </div>
+    }
+
+    @if (Model.CityEnabled)
+    {
+        <div class="inputs DYSHOES-field">
+            <label asp-for="City">İlçe Seçiniz*</label>
+            @if (Model.AvailableStates.Count > 0)
+            {
+                <input asp-for="City" class="DYSHOES-field-input" />
+            }
+            else
+            {
+                <input asp-for="City" class="DYSHOES-field-input" />
+            }
+            @if (Model.CityRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="City"></span>
+        </div>
+    }
+
+    @if (Model.StreetAddressEnabled)
+    {
+        <div class="inputs DYSHOES-field">
+            <label asp-for="Address1">Adres*</label>
+            <textarea asp-for="Address1" class="DYSHOES-field-input DYSHOES-field-textarea" rows="3"></textarea>
+            @if (Model.StreetAddressRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="Address1"></span>
+        </div>
+    }
+
+    @if (Model.ZipPostalCodeEnabled)
+    {
+        <div class="inputs DYSHOES-field">
+            <label asp-for="ZipPostalCode">Posta Kodu</label>
+            <input asp-for="ZipPostalCode" class="DYSHOES-field-input" />
+            @if (Model.ZipPostalCodeRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="ZipPostalCode"></span>
+        </div>
+    }
+
+    @if (Model.CompanyEnabled)
+    {
+        var invoiceGroup = ViewData.TemplateInfo.HtmlFieldPrefix ?? "Address";
+        var invoiceTypeName = $"DYSHOES-invoice-type-{invoiceGroup}";
+        <div class="DYSHOES-invoice-type" data-DYSHOES-invoice-group="@invoiceGroup">
+            <span class="DYSHOES-invoice-type-label">Fatura Tipi</span>
+            <div class="DYSHOES-invoice-type-options">
+                <label class="DYSHOES-radio">
+                    <input type="radio" name="@invoiceTypeName" value="individual" checked="checked" data-DYSHOES-invoice-toggle />
+                    <span class="DYSHOES-radio-mark"></span>
+                    Bireysel
+                </label>
+                <label class="DYSHOES-radio">
+                    <input type="radio" name="@invoiceTypeName" value="corporate" data-DYSHOES-invoice-toggle />
+                    <span class="DYSHOES-radio-mark"></span>
+                    Kurumsal
+                </label>
+            </div>
+        </div>
+        <div class="DYSHOES-corporate-fields" style="display:none;">
+            <div class="inputs DYSHOES-field">
+                <label asp-for="County">Vergi Dairesi*</label>
+                <input asp-for="County" class="DYSHOES-field-input" data-DYSHOES-corporate-field />
+                <span asp-validation-for="County"></span>
+            </div>
+            <div class="inputs DYSHOES-field">
+                <label asp-for="Company">Firma Adı*</label>
+                <input asp-for="Company" class="DYSHOES-field-input" data-DYSHOES-corporate-field />
+                @if (Model.CompanyRequired)
+                {
+                    <nop-required />
+                }
+                <span asp-validation-for="Company"></span>
+            </div>
+            <div class="inputs DYSHOES-field">
+                <label asp-for="FaxNumber">Vergi Numarası*</label>
+                <input asp-for="FaxNumber" class="DYSHOES-field-input" data-DYSHOES-corporate-field />
+                <span asp-validation-for="FaxNumber"></span>
+            </div>
+        </div>
+        <script asp-location="Footer">
+            $(function () {
+                $('.edit-address.DYSHOES-address-fields').each(function () {
+                    var $root = $(this);
+                    var group = $root.find('[data-DYSHOES-invoice-group]').data('DYSHOES-invoice-group');
+                    if (!group) return;
+
+                    var $corporate = $root.find('.DYSHOES-corporate-fields');
+                    var $corporateInputs = $corporate.find('[data-DYSHOES-corporate-field]');
+                    var invoiceName = 'DYSHOES-invoice-type-' + group;
+
+                    function setCorporateMode(isCorporate) {
+                        $corporate.toggle(isCorporate);
+                        $corporateInputs.each(function () {
+                            var $input = $(this);
+                            if (isCorporate) {
+                                $input.prop('required', true);
+                            } else {
+                                $input.val('');
+                                $input.prop('required', false);
+                            }
+                        });
+                    }
+
+                    $root.find('input[name="' + invoiceName + '"]').on('change', function () {
+                        setCorporateMode($(this).val() === 'corporate');
+                    });
+                });
+            });
+        </script>
+    }
+
+    @if (Model.CountyEnabled && !Model.CompanyEnabled)
+    {
+        <div class="inputs DYSHOES-field" style="display:none;">
+            <label asp-for="County" asp-postfix=":"></label>
+            <input asp-for="County" class="DYSHOES-field-input" />
+            @if (Model.CountyRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="County"></span>
+        </div>
+    }
+
+    @if (Model.FaxEnabled && !Model.CompanyEnabled)
+    {
+        <div class="inputs DYSHOES-field" style="display:none;">
+            <label asp-for="FaxNumber" asp-postfix=":"></label>
+            <input asp-for="FaxNumber" class="DYSHOES-field-input" />
+            @if (Model.FaxRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="FaxNumber"></span>
+        </div>
+    }
+
+    @if (Model.CustomAddressAttributes.Count > 0)
+    {
+        @await Html.PartialAsync("_AddressAttributes", Model.CustomAddressAttributes)
+    }
+
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.AddressBottom, additionalData = Model })
+</div>
+

@@ -1,0 +1,41 @@
+﻿@model DYSHOESProductCarouselModel
+@if (Model?.Products?.Count > 0)
+{
+    <section class="DYSHOES-product-section" aria-labelledby="@Model.TitleId">
+        <header class="DYSHOES-section-head">
+            @if (!string.IsNullOrWhiteSpace(Model.Eyebrow))
+            {
+                <p class="DYSHOES-section-eyebrow">@Model.Eyebrow</p>
+            }
+            <h2 id="@Model.TitleId" class="DYSHOES-section-title">@Model.Title</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.ViewAllUrl))
+            {
+                <p class="DYSHOES-section-viewall">
+                    <a href="@Model.ViewAllUrl">@Model.ViewAllText</a>
+                </p>
+            }
+        </header>
+
+        <div class="DYSHOES-product-carousel-wrap" data-slides-per-view="@Model.SlidesPerView">
+            <button type="button" class="DYSHOES-carousel-nav DYSHOES-carousel-nav--prev" aria-label="Önceki ürünler">
+                <span aria-hidden="true"></span>
+            </button>
+            <button type="button" class="DYSHOES-carousel-nav DYSHOES-carousel-nav--next" aria-label="Sonraki ürünler">
+                <span aria-hidden="true"></span>
+            </button>
+
+            <div class="swiper DYSHOES-product-swiper DYSHOES-product-swiper--grid">
+                <div class="swiper-wrapper">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="swiper-slide">
+                            @await Html.PartialAsync("~/Plugins/Widgets.DYSHOESHome/Views/_DYSHOESProductCard.cshtml", product)
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+

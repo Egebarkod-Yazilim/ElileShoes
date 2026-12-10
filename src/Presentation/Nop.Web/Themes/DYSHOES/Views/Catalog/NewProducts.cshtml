@@ -1,0 +1,48 @@
+﻿@model NewProductsModel
+
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AddTitleParts(T("PageTitle.NewProducts").Text);
+    NopHtml.AppendPageCssClassParts("html-recently-added-products-page");
+    NopHtml.AppendPageCssClassParts("html-DYSHOES-collection");
+    NopHtml.AppendPageCssClassParts("html-DYSHOES-plp");
+    NopHtml.AppendPageCssClassParts("html-DYSHOES-newproducts");
+
+    var productCount = Model.CatalogProductsModel?.TotalItems ?? Model.CatalogProductsModel?.Products?.Count ?? 0;
+    ViewData["DYSHOESPlpSimple"] = true;
+}
+
+@section Breadcrumb
+{
+    <div class="DYSHOES-plp-breadcrumb breadcrumb">
+        <ul>
+            <li>
+                <a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">@T("Categories.Breadcrumb.Top")</a>
+                <span class="delimiter">/</span>
+            </li>
+            <li>
+                <strong class="current-item">@T("Products.NewProducts")</strong>
+            </li>
+        </ul>
+    </div>
+}
+
+<div class="page recently-added-products-page category-page DYSHOES-plp DYSHOES-plp--DYSHOES">
+    <div class="page-body">
+        <header class="DYSHOES-plp-header DYSHOES-plp-header--DYSHOES">
+            <h1 class="DYSHOES-plp-title">@T("Products.NewProducts")</h1>
+            <p class="DYSHOES-plp-count DYSHOES-plp-count--hero">@productCount Ürün</p>
+        </header>
+
+        @await Html.PartialAsync("_DYSHOESCatalogFilters", Model.CatalogProductsModel)
+
+        @{
+            var newProductsViewData = new ViewDataDictionary(ViewData);
+            newProductsViewData["fetchUrl"] = Html.Raw(Url.RouteUrl(NopRouteNames.Ajax.GET_NEW_PRODUCTS));
+            newProductsViewData["DYSHOESPlpSimple"] = true;
+        }
+        @await Html.PartialAsync("_CatalogProducts", Model.CatalogProductsModel, newProductsViewData)
+    </div>
+</div>
+

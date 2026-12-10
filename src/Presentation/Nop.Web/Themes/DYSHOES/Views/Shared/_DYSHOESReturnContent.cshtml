@@ -1,0 +1,61 @@
+@using System.Text.RegularExpressions
+@using Nop.Core
+@using Nop.Core.Domain
+
+@inject IStoreContext storeContext
+@inject StoreInformationSettings storeInformationSettings
+
+@{
+    var store = await storeContext.GetCurrentStoreAsync();
+    var phone = store.CompanyPhoneNumber?.Trim() ?? string.Empty;
+    var phoneDigits = Regex.Replace(phone, @"\D", string.Empty);
+    if (phoneDigits.StartsWith("0") && phoneDigits.Length == 11)
+        phoneDigits = "90" + phoneDigits[1..];
+    var telHref = string.IsNullOrEmpty(phoneDigits) ? null : $"tel:{phoneDigits}";
+    var whatsappUrl = string.IsNullOrEmpty(phoneDigits) ? null : $"https://wa.me/{phoneDigits}";
+}
+
+<section class="DYSHOES-return-panel">
+    <p class="DYSHOES-return-kicker">Müşteri hizmetleri</p>
+    <h2 class="DYSHOES-return-lead">İade için bizimle iletişime geçin</h2>
+    <p class="DYSHOES-return-note">
+        İade ve değişim taleplerinizi telefon veya WhatsApp üzerinden iletebilirsiniz.
+        Ekibimiz siparişinizi kontrol edip süreci sizinle birlikte tamamlar.
+    </p>
+
+    <div class="DYSHOES-return-actions">
+        @if (!string.IsNullOrEmpty(phone) && !string.IsNullOrEmpty(telHref))
+        {
+            <a class="DYSHOES-return-btn DYSHOES-return-btn--primary" href="@telHref">
+                <span class="DYSHOES-return-btn-label">Bizi arayın</span>
+                <span class="DYSHOES-return-btn-value">@phone</span>
+            </a>
+        }
+        else
+        {
+            <div class="DYSHOES-return-btn DYSHOES-return-btn--muted">
+                <span class="DYSHOES-return-btn-label">Telefon</span>
+                <span class="DYSHOES-return-btn-value">Yakında eklenecek</span>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(whatsappUrl))
+        {
+            <a class="DYSHOES-return-btn DYSHOES-return-btn--secondary" href="@whatsappUrl" target="_blank" rel="noopener">
+                <span class="DYSHOES-return-btn-label">WhatsApp</span>
+                <span class="DYSHOES-return-btn-value">Mesaj gönder</span>
+            </a>
+        }
+
+        <a class="DYSHOES-return-btn DYSHOES-return-btn--ghost" href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">
+            <span class="DYSHOES-return-btn-label">İletişim</span>
+            <span class="DYSHOES-return-btn-value">Forma git</span>
+        </a>
+    </div>
+
+    <ul class="DYSHOES-return-steps">
+        <li><strong>1.</strong> Sipariş numaranızla bizi arayın veya yazın.</li>
+        <li><strong>2.</strong> Ürün durumunu birlikte kontrol ederiz.</li>
+        <li><strong>3.</strong> Onay sonrası iade/değişim yönlendirmesi yapılır.</li>
+    </ul>
+</section>

@@ -1,0 +1,97 @@
+#################
+## Visual Studio
+#################
+
+*.suo
+*.user
+*.sln.docstates
+.vs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+[Bb]in/
+[Oo]bj/
+[Aa]pp[Bb]uild/
+[Oo]ut/
+.vscode/
+
+# MSTest / build logs
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.log
+*.pdb
+*.cachefile
+*.pubxml.user
+
+# ReSharper / coverage
+_ReSharper*/
+*.dotCover
+*.ncrunch*
+.*crunch*.local.xml
+
+# Publish
+publish/
+*.Publish.xml
+
+# NuGet
+src/packages/*
+
+#############
+## Windows
+#############
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+#######################
+## nopCommerce specific
+#######################
+*.patch
+src/Presentation/Nop.Web/.config/*
+src/Presentation/Nop.Web/App_Data/Gmail/AuthStore/*
+!src/Presentation/Nop.Web/App_Data/Gmail/AuthStore/Index.htm
+src/Presentation/Nop.Web/App_Data/browscap.xml
+src/Presentation/Nop.Web/App_Data/additional.crawlers.xml
+src/Presentation/Nop.Web/App_Data/installedPlugins.json
+src/Presentation/Nop.Web/App_Data/plugins.json
+src/Presentation/Nop.Web/App_Data/dataSettings.json
+src/Presentation/Nop.Web/App_Data/appsettings.json
+src/Presentation/Nop.Web/App_Data/TempUploads/*
+!src/Presentation/Nop.Web/App_Data/TempUploads/Index.htm
+src/Presentation/Nop.Web/App_Data/DataProtectionKeys/*
+!src/Presentation/Nop.Web/App_Data/DataProtectionKeys/Index.htm
+src/Presentation/Nop.Web/node_modules/*
+src/Presentation/Nop.Web/Plugins/*
+!src/Presentation/Nop.Web/Plugins/Uploaded
+src/Presentation/Nop.Web/Plugins/Uploaded/*
+!src/Presentation/Nop.Web/Plugins/Uploaded/placeholder.txt
+src/Presentation/Nop.Web/wwwroot/.well-known/*
+!src/Presentation/Nop.Web/wwwroot/.well-known/Index.htm
+src/Presentation/Nop.Web/wwwroot/bundles/*
+!src/Presentation/Nop.Web/wwwroot/bundles/Index.htm
+src/Presentation/Nop.Web/wwwroot/db_backups/*.bak
+!src/Presentation/Nop.Web/wwwroot/db_backups/Index.htm
+src/Presentation/Nop.Web/wwwroot/images/thumbs/*
+!src/Presentation/Nop.Web/wwwroot/images/thumbs/placeholder.txt
+src/Presentation/Nop.Web/wwwroot/images/uploaded/*
+!src/Presentation/Nop.Web/wwwroot/images/uploaded/placeholder.txt
+src/Presentation/Nop.Web/wwwroot/files/exportimport/*
+!src/Presentation/Nop.Web/wwwroot/files/exportimport/Index.htm
+src/Presentation/Nop.Web/wwwroot/sitemaps/*
+!src/Presentation/Nop.Web/wwwroot/sitemaps/Index.htm
+src/Tests/Nop.Tests/Connections.resx
+
+#######################
+## Local / this machine
+#######################
+artifacts/
+build-output/
+_paytr_ref/
+# GitHub Desktop'ın yanlış bağlandığı boş nested repo klasörü
+ElileShoes/
+*.zip
+*.rar
+tmp-verify-admin-skin/
+tmp-verify-admin-skin.ps1
