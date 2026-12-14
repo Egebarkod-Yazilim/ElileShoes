@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Nop.Core;
 using Nop.Core.Domain.Catalog;
 using Nop.Core.Domain.Common;
@@ -1121,7 +1121,7 @@ public partial class OrderTotalCalculationService : IOrderTotalCalculationServic
 
             var shippingRateComputationMethods = await _shippingPluginManager.LoadActivePluginsAsync(await _workContext.GetCurrentCustomerAsync(), store.Id);
             if (!shippingRateComputationMethods.Any() && !_shippingSettings.AllowPickupInStore)
-                throw new NopException("Shipping rate computation method could not be loaded");
+                return (null, taxRate, appliedDiscounts);
 
             if (shippingRateComputationMethods.Count == 1)
             {
@@ -1215,7 +1215,7 @@ public partial class OrderTotalCalculationService : IOrderTotalCalculationServic
 
             var shippingRateComputationMethods = await _shippingPluginManager.LoadActivePluginsAsync(await _workContext.GetCurrentCustomerAsync(), store.Id);
             if (!shippingRateComputationMethods.Any() && !_shippingSettings.AllowPickupInStore)
-                throw new NopException("Shipping rate computation method could not be loaded");
+                return (null, null, taxRate, appliedDiscounts);
 
             if (shippingRateComputationMethods.Count == 1)
             {

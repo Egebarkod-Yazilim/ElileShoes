@@ -1,4 +1,4 @@
-@model ProductDetailsModel
+﻿@model ProductDetailsModel
 
 @using Nop.Core
 @using Nop.Core.Domain.Catalog
@@ -88,7 +88,6 @@
 
                             @await Html.PartialAsync("_Discontinued", Model)
                             <div class="DYSHOES-pdp-purchase-meta">
-                                @await Html.PartialAsync("_DYSHOESProductColorStatus", Model)
                                 @await Html.PartialAsync("_DYSHOESProductColorOptions", Model)
                             </div>
 
@@ -124,7 +123,6 @@
 
                             <div class="DYSHOES-pdp-buy-hidden">
                                 @await Html.PartialAsync("_Availability", Model)
-                                @await Html.PartialAsync("_SKU_Man_GTIN_Ven", Model)
                                 @await Html.PartialAsync("_DeliveryInfo", Model)
                                 @await Html.PartialAsync("_DownloadSample", Model)
                                 @await Html.PartialAsync("_ProductEstimateShipping", Model.ProductEstimateShipping)

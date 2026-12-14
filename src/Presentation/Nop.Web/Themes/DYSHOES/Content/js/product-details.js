@@ -64,7 +64,7 @@
 
   function isSizeLikeLabel(dt) {
     var label = (dt.textContent || '').toLowerCase();
-    return /numara|beden|size|Ã¶lÃ§Ã¼|olcu/.test(label);
+    return /numara|beden|size|ölçü|olcu/.test(label);
   }
 
   function ensureRealAttributesSelected() {

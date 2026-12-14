@@ -1,4 +1,6 @@
-﻿/* DYSHOES checkout â€” stacked steps after address */
+﻿// Keep checkout step changes from jumping to URL anchors.
+Accordion.updateLocationHash = false;
+/* DYSHOES checkout â€” stacked steps after address */
 var DYSHOESCheckout = {
   init: function () {
     var self = this;
@@ -32,10 +34,6 @@ var DYSHOESCheckout = {
     });
 
     $(document).ajaxComplete(function (_event, _xhr, settings) {
-      if (settings.url && settings.url.indexOf('OpcSaveShippingMethod') >= 0) {
-        self.completeShippingMethodStep();
-        self.refreshOrderTotals();
-      }
       if (settings.url && settings.url.indexOf('OpcSavePaymentMethod') >= 0) {
         self.refreshOrderTotals();
       }

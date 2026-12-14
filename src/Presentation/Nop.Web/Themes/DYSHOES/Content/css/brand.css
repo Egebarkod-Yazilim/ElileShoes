@@ -1,4 +1,4 @@
-﻿/* DYSHOES Shoes — brand + modern header */
+/* DYSHOES Shoes — brand + modern header */
 /* Fonts load asynchronously from Head.cshtml (no blocking @import). */
 
 :root {
@@ -6700,3 +6700,332 @@ body.DYSHOES-filter-drawer-open .DYSHOES-contact-rail { visibility: hidden; poin
   .DYSHOES-contact-rail .DYSHOES-contact-rail-link { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .DYSHOES-contact-rail .DYSHOES-contact-rail-link { transition: none; } }
+
+/* Keep standard product cards aligned in related product grids as well as home sections. */
+.DYSHOES-product-card:not(.DYSHOES-product-card--catalog) .picture {
+  position: relative;
+  aspect-ratio: 415 / 448;
+  overflow: hidden;
+  margin: 0;
+  background: #fff;
+}
+.DYSHOES-product-card:not(.DYSHOES-product-card--catalog) .picture > a {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.DYSHOES-product-card:not(.DYSHOES-product-card--catalog) .picture > a::before {
+  display: none;
+}
+.DYSHOES-product-card:not(.DYSHOES-product-card--catalog) .picture > a > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+}
+/* Blend white studio backgrounds into the warm product section surface. */
+.DYSHOES-product-card:not(.DYSHOES-product-card--catalog) .picture {
+  background: #f4efe6;
+  isolation: isolate;
+}
+.DYSHOES-product-card:not(.DYSHOES-product-card--catalog) .picture > a > img {
+  mix-blend-mode: multiply;
+}
+/* Hide only the default cross-sell heading while keeping its products visible. */
+.html-DYSHOES-pdp .also-purchased-products .title,
+.html-DYSHOES-pdp .products-also-purchased .title { display: none; }
+/* Refined product detail add-to-cart control. */
+.html-DYSHOES-pdp .DYSHOES-pdp-add-btn.button-1 {
+  width: min(100%, 360px) !important;
+  min-height: 50px;
+  padding: 0 28px !important;
+  border: 1px solid #8b5a2b !important;
+  border-radius: 4px !important;
+  background: #8b5a2b !important;
+  color: #fff !important;
+  font-size: 0.82rem !important;
+  letter-spacing: 0.08em !important;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.html-DYSHOES-pdp .DYSHOES-pdp-add-btn.button-1:hover {
+  background: #75471f !important;
+  border-color: #75471f !important;
+  transform: translateY(-1px) !important;
+}
+.footer-payments {
+  width: min(100% - 48px, 700px);
+  min-height: 68px;
+  margin: 0 auto;
+}
+.footer-payments img { width: min(100%, 430px); }
+@media (max-width: 1000px) {
+  .footer-payments { width: calc(100% - 32px); margin: 8px auto 16px; }
+}.footer-payments {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Keep flyout cart actions separated and readable on narrow popovers. */
+.flyout-cart .mini-shopping-cart .buttons {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding-top: 12px;
+}
+.flyout-cart .mini-shopping-cart .buttons .button-1 {
+  display: block !important;
+  position: static !important;
+  float: none !important;
+  clear: both;
+  width: 100% !important;
+  min-height: 40px;
+  margin: 0 !important;
+  box-sizing: border-box;
+}
+.flyout-cart .mini-shopping-cart .buttons {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  padding-top: 12px !important;
+}
+.flyout-cart .mini-shopping-cart .buttons > button,
+.flyout-cart .mini-shopping-cart .buttons > a {
+  position: static !important;
+  float: none !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 40px;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+/* Checkout surfaces and controls follow the Elile warm neutral palette. */
+html.html-DYSHOES-checkout,
+html.html-DYSHOES-checkout body {
+  background: #f4efe6 !important;
+}
+.html-DYSHOES-checkout .master-wrapper-content,
+.html-DYSHOES-checkout .checkout-page,
+.html-DYSHOES-checkout .checkout-data {
+  background: transparent;
+  color: #35271e;
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-layout {
+  gap: 28px;
+  padding: 24px 0 48px;
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-card,
+.html-DYSHOES-checkout .DYSHOES-checkout-cart-panel,
+.html-DYSHOES-checkout .DYSHOES-checkout-summary-card,
+.html-DYSHOES-checkout .DYSHOES-address-summary-card {
+  border: 1px solid #e2d7c9;
+  border-radius: 14px;
+  background: #fffdf9;
+  box-shadow: 0 5px 22px rgba(69, 44, 25, .04);
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-card { padding: 28px; }
+.html-DYSHOES-checkout .DYSHOES-checkout-summary-card { padding: 26px; }
+.html-DYSHOES-checkout .DYSHOES-checkout-back {
+  color: #715137 !important;
+  margin-bottom: 20px;
+}
+.html-DYSHOES-checkout .opc-select-address-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.html-DYSHOES-checkout .opc-select-address-container select {
+  flex: 0 0 100%;
+  width: 100%;
+  margin: 0 0 4px;
+}
+.html-DYSHOES-checkout .DYSHOES-field-input,
+.html-DYSHOES-checkout .DYSHOES-field-textarea,
+.html-DYSHOES-checkout .address-select {
+  min-height: 48px;
+  background: #fffdf9;
+  border: 1px solid #d8c9b7;
+  border-radius: 8px;
+  color: #35271e;
+}
+.html-DYSHOES-checkout .DYSHOES-field-input:focus,
+.html-DYSHOES-checkout .DYSHOES-field-textarea:focus,
+.html-DYSHOES-checkout .address-select:focus {
+  outline: 2px solid #b58b5b;
+  outline-offset: 2px;
+  border-color: #8b5a2b;
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-btn.button-1 {
+  min-height: 46px;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: .02em;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-btn--primary.button-1 {
+  width: auto;
+  min-width: 190px;
+  background: #8b5a2b !important;
+  color: #fff !important;
+  border: 1px solid #8b5a2b !important;
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-btn--primary.button-1:hover {
+  background: #75471f !important;
+  border-color: #75471f !important;
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-btn--secondary.button-1 {
+  width: auto;
+  min-width: 112px;
+  margin: 0;
+  background: #f1e8dc !important;
+  border: 1px solid #ddcbb5 !important;
+  color: #684729 !important;
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-btn--secondary.button-1:hover { background: #e8dac8 !important; }
+.html-DYSHOES-checkout #delete-billing-address-button {
+  background: transparent !important;
+  color: #895346 !important;
+  border-color: #dec9c1 !important;
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-actions { margin-top: 24px; }
+.html-DYSHOES-checkout .select-billing-address > label {
+  text-align: left;
+  color: #746454;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.html-DYSHOES-checkout .select-billing-address .min-amount-warning {
+  display: block;
+  padding: 10px 14px;
+  margin: 12px 0;
+  background: #f7eee0;
+  border-radius: 8px;
+  color: #865e32;
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-cart-head {
+  padding: 20px;
+  color: #3d2b1f;
+  border-color: #e8dfd3;
+}
+.html-DYSHOES-checkout .DYSHOES-checkout-cart-name { color: #35271e; line-height: 1.5; }
+.html-DYSHOES-checkout .DYSHOES-checkout-cart-delivery { color: #82715e; }
+.html-DYSHOES-checkout .DYSHOES-checkout-cart-pills li { background: #eee5d8; color: #70563c; }
+.html-DYSHOES-checkout .DYSHOES-checkout-price-sale,
+.html-DYSHOES-checkout .DYSHOES-summary-free,
+.html-DYSHOES-checkout .DYSHOES-summary-row--discount { color: #80542c !important; }
+.html-DYSHOES-checkout .DYSHOES-checkout-cart-promo { background: #f0e3d1; color: #80542c; }
+.html-DYSHOES-checkout .DYSHOES-summary-row { color: #6c5b4b; }
+.html-DYSHOES-checkout .DYSHOES-summary-row--total {
+  border-color: #e2d7c9;
+  padding-top: 18px;
+  color: #392719;
+  font-size: 17px;
+}
+@media (max-width: 700px) {
+  .html-DYSHOES-checkout .DYSHOES-checkout-layout { gap: 20px; padding-top: 12px; }
+  .html-DYSHOES-checkout .DYSHOES-checkout-card,
+  .html-DYSHOES-checkout .DYSHOES-checkout-summary-card { padding: 20px; }
+  .html-DYSHOES-checkout .DYSHOES-checkout-btn--primary.button-1 { width: 100%; min-width: 0; }
+}
+.html-DYSHOES-checkout .DYSHOES-shipping-summary-card {
+  background: #fffdf9;
+  border: 1px solid #e2d7c9;
+  border-radius: 14px;
+  box-shadow: 0 5px 22px rgba(69, 44, 25, .04);
+}
+.html-DYSHOES-checkout .DYSHOES-shipping-summary-box {
+  background: transparent;
+  border-color: #e2d7c9;
+  border-radius: 8px;
+  color: #35271e;
+  text-align: left;
+}
+.html-DYSHOES-checkout .DYSHOES-shipping-method-option {
+  background: transparent;
+  border-color: #e2d7c9;
+  border-radius: 8px;
+}
+/* Cart styling matches the warm checkout surfaces. */
+html.html-DYSHOES-cart,
+html.html-DYSHOES-cart body { background: #f4efe6 !important; }
+.html-DYSHOES-cart .master-wrapper-content { background: transparent; }
+.html-DYSHOES-cart .DYSHOES-cart-layout { gap: 28px; padding-top: 30px; padding-bottom: 24px; }
+.html-DYSHOES-cart .DYSHOES-cart-head { margin-bottom: 20px; }
+.html-DYSHOES-cart .DYSHOES-cart-title { color: #35271e !important; font-size: 26px !important; }
+.html-DYSHOES-cart .DYSHOES-cart-clear { color: #865f43; font-size: 13px; }
+.html-DYSHOES-cart .DYSHOES-cart-clear:hover { color: #573921; }
+.html-DYSHOES-cart .DYSHOES-cart-item,
+.html-DYSHOES-cart .DYSHOES-cart-summary,
+.html-DYSHOES-cart .DYSHOES-cart-extras {
+  background: #fffdf9;
+  border: 1px solid #e2d7c9;
+  border-radius: 14px;
+  box-shadow: 0 5px 22px rgba(69,44,25,.04);
+}
+.html-DYSHOES-cart .DYSHOES-cart-item { padding: 24px; margin-bottom: 14px; gap: 20px; }
+.html-DYSHOES-cart .DYSHOES-cart-item-image { border-radius: 9px; background: #f4efe6; }
+.html-DYSHOES-cart .DYSHOES-cart-item-image img { object-fit: contain; mix-blend-mode: multiply; }
+.html-DYSHOES-cart .DYSHOES-cart-item-name { color: #35271e !important; font-size: 15px; line-height: 1.55; font-weight: 600; }
+.html-DYSHOES-cart .DYSHOES-cart-item-remove { color: #967d65; }
+.html-DYSHOES-cart .DYSHOES-cart-item-remove:hover { color: #70452f; background: #f0e5d7; }
+.html-DYSHOES-cart .DYSHOES-cart-item-delivery { color: #82715e; font-size: 13px; margin-top: 6px; }
+.html-DYSHOES-cart .DYSHOES-cart-item-sku { color: #998a7b; }
+.html-DYSHOES-cart .DYSHOES-cart-item-pills { margin-top: 10px; }
+.html-DYSHOES-cart .DYSHOES-cart-item-pills li { background: #eee5d8; color: #70563c; }
+.html-DYSHOES-cart .DYSHOES-cart-qty { border-color: #d9c9b7; border-radius: 8px; background: #fffdf9; }
+.html-DYSHOES-cart .DYSHOES-cart-qty-btn { color: #80542c; background: transparent; width: 38px; height: 38px; }
+.html-DYSHOES-cart .DYSHOES-cart-qty-btn:hover { background: #f0e5d7; }
+.html-DYSHOES-cart .DYSHOES-cart-qty .qty-input { color: #35271e; }
+.html-DYSHOES-cart .DYSHOES-cart-price-sale { color: #80542c; }
+.html-DYSHOES-cart .DYSHOES-cart-price-old { color: #a39484; }
+.html-DYSHOES-cart .DYSHOES-cart-item-promo { background: #f0e3d1; color: #80542c; padding: 5px 10px; }
+.html-DYSHOES-cart .DYSHOES-cart-continue { color: #80542c !important; font-size: 14px; }
+.html-DYSHOES-cart .DYSHOES-cart-continue:hover { color: #573921 !important; }
+.html-DYSHOES-cart .DYSHOES-cart-summary { padding: 26px; }
+.html-DYSHOES-cart .DYSHOES-summary-title { color: #392719 !important; margin-bottom: 22px !important; }
+.html-DYSHOES-cart .DYSHOES-summary-row { color: #6c5b4b; }
+.html-DYSHOES-cart .DYSHOES-summary-row--discount { color: #80542c; }
+.html-DYSHOES-cart .DYSHOES-summary-row--total { border-color: #e2d7c9; padding-top: 18px; margin-top: 10px; color: #392719; font-size: 17px; }
+.html-DYSHOES-cart .DYSHOES-cart-checkout.button-1,
+.html-DYSHOES-cart .DYSHOES-cart-checkout.button-1:focus {
+  background: #8b5a2b !important;
+  min-height: 48px;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin-top: 24px;
+  transition: background-color .18s ease;
+}
+.html-DYSHOES-cart .DYSHOES-cart-checkout.button-1:hover { background: #75471f !important; }
+.html-DYSHOES-cart .DYSHOES-cart-extras { padding: 0 20px; margin-top: 18px; }
+.html-DYSHOES-cart .DYSHOES-cart-extra { border-color: #e8dfd3; }
+.html-DYSHOES-cart .DYSHOES-cart-extra:last-child { border-bottom: 0; }
+.html-DYSHOES-cart .DYSHOES-cart-extra summary { min-height: 54px; padding: 14px 0; color: #5d4734; font-size: 14px; }
+.html-DYSHOES-cart .DYSHOES-cart-extra-icon,
+.html-DYSHOES-cart .DYSHOES-cart-extra-chevron { color: #9a754f; }
+.html-DYSHOES-cart .DYSHOES-cart-extra input[type="text"] { min-width: 0; border-color: #d8c9b7 !important; border-radius: 8px !important; background: #fffdf9 !important; }
+.html-DYSHOES-cart .DYSHOES-cart-extra button.button-2 { background: #8b5a2b !important; border-radius: 8px !important; }
+.html-DYSHOES-cart button:focus-visible,
+.html-DYSHOES-cart a:focus-visible,
+.html-DYSHOES-cart input:focus-visible,
+.html-DYSHOES-cart summary:focus-visible { outline: 2px solid #b58b5b; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .html-DYSHOES-cart .DYSHOES-cart-layout { gap: 20px; padding-top: 20px; }
+  .html-DYSHOES-cart .DYSHOES-cart-item { grid-template-columns: 80px minmax(0,1fr); padding: 16px; gap: 12px; }
+  .html-DYSHOES-cart .DYSHOES-cart-item-image { width: 80px; height: 100px; }
+  .html-DYSHOES-cart .DYSHOES-cart-item-meta { flex-wrap: wrap; gap: 12px; }
+  .html-DYSHOES-cart .DYSHOES-cart-item-name { font-size: 13px; }
+  .html-DYSHOES-cart .DYSHOES-cart-summary { padding: 20px; }
+}
