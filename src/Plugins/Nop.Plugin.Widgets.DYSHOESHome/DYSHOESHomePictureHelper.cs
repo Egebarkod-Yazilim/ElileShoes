@@ -111,10 +111,12 @@ public static class DYSHOESHomePictureHelper
             return false;
 
         var path = NormalizeWebPath(webPath).TrimStart('/');
-        path = path.Replace('/', Path.DirectorySeparatorChar);
-        var absolutePath = fileProvider.GetAbsolutePath(path);
+        var webRootPath = path.Replace('/', Path.DirectorySeparatorChar);
+        if (fileProvider.FileExists(fileProvider.GetAbsolutePath(webRootPath)))
+            return true;
 
-        return fileProvider.FileExists(absolutePath);
+        // Themes and plugin assets live beside wwwroot in the application root.
+        return fileProvider.FileExists(fileProvider.MapPath($"~/{path}"));
     }
 }
 

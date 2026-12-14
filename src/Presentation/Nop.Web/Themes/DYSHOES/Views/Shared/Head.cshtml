@@ -17,6 +17,8 @@
     NopHtml.AddHeadCustomParts("<noscript><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=optional\"></noscript>");
 
     // AppendCssFileParts inserts at the front: last call = first in HTML.
+    // WebOptimizer requires a physical source path without a query string.
+    // It adds a content hash to the generated stylesheet URL automatically.
     NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/brand.css");
     NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/styles{(supportRtl ? ".rtl" : "")}.css");
 

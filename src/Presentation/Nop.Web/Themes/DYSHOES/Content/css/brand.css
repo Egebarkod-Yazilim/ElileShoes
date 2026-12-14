@@ -90,8 +90,8 @@ input.button-1:hover {
   width: 100%;
   margin: 0;
   text-align: left;
-  background: #fff;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: #391c09;
+  border-bottom: 1px solid rgba(196, 165, 116, 0.24);
   box-shadow: none;
 }
 
@@ -122,7 +122,8 @@ input.button-1:hover {
   width: 100%;
   margin: 0;
   padding: 0 1rem;
-  height: var(--DYSHOES-header-h);
+  height: 100px;
+  background-color: #391c09;
   box-sizing: border-box;
 }
 
@@ -157,7 +158,7 @@ input.button-1:hover {
   display: block;
   width: 16px;
   height: 1.5px;
-  background: var(--DYSHOES-ink);
+  background: var(--DYSHOES-paper);
   position: relative;
   transition: transform 200ms ease;
 }
@@ -201,7 +202,7 @@ input.button-1:hover {
   justify-content: center;
   text-decoration: none !important;
   line-height: 1.15 !important;
-  color: var(--DYSHOES-ink) !important;
+  color: var(--DYSHOES-paper) !important;
   white-space: nowrap;
   max-width: 100%;
   pointer-events: auto;
@@ -553,7 +554,7 @@ body.DYSHOES-drawer-open .DYSHOES-nav-drawer-panel {
 .DYSHOES-header-nav .menu__item > a {
   display: inline-block !important;
   padding: 0.45rem 0.55rem !important;
-  color: var(--DYSHOES-ink) !important;
+  color: var(--DYSHOES-paper) !important;
   font-size: 0.88rem !important;
   font-weight: 500 !important;
   letter-spacing: 0.01em;
@@ -574,7 +575,7 @@ body.DYSHOES-drawer-open .DYSHOES-nav-drawer-panel {
 .DYSHOES-header-nav .menu__link:hover,
 .DYSHOES-header-nav .menu__item-toggle:hover,
 .DYSHOES-header-nav .menu__item > a:hover {
-  color: var(--DYSHOES-leather) !important;
+  color: var(--DYSHOES-gold) !important;
 }
 
 .DYSHOES-header-nav .menu__item-toggle::after {
@@ -630,6 +631,19 @@ body.DYSHOES-drawer-open .DYSHOES-nav-drawer-panel {
 .DYSHOES-cart-link:hover {
   background: rgba(154, 98, 51, 0.12) !important;
   color: var(--DYSHOES-leather-deep) !important;
+}
+
+.DYSHOES-header .DYSHOES-icon-btn,
+.DYSHOES-header .DYSHOES-icon-link,
+.DYSHOES-header .DYSHOES-cart-link {
+  color: var(--DYSHOES-paper) !important;
+}
+
+.DYSHOES-header .DYSHOES-icon-btn:hover,
+.DYSHOES-header .DYSHOES-icon-link:hover,
+.DYSHOES-header .DYSHOES-cart-link:hover {
+  color: var(--DYSHOES-gold) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
 }
 
 .DYSHOES-badge {
@@ -2627,8 +2641,8 @@ body.DYSHOES-filter-drawer-open .DYSHOES-nav-drawer {
 }
 
 .header.DYSHOES-header {
-  background: rgba(244, 239, 230, 0.86);
-  border-bottom: 1px solid rgba(196, 165, 116, 0.18);
+  background: #391c09;
+  border-bottom: 1px solid rgba(196, 165, 116, 0.24);
 }
 
 .DYSHOES-header.is-scrolled {

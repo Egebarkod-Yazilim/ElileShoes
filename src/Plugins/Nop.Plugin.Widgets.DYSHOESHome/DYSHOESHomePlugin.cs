@@ -89,7 +89,7 @@ public class DYSHOESHomePlugin : BasePlugin, IWidgetPlugin
         await _settingService.SaveSettingAsync(CreateDefaultSettings());
         await EnsureDYSHOESThemeAsync();
         await EnsureWidgetActiveAsync();
-        await SeedCatalogProductsAsync();
+        await SeedCatalogProductsWhenCatalogIsEmptyAsync();
         await _localizationService.AddOrUpdateLocaleResourceAsync(DYSHOESHomeContentHelper.GetLocaleResources());
         await base.InstallAsync();
     }
@@ -226,7 +226,7 @@ public class DYSHOESHomePlugin : BasePlugin, IWidgetPlugin
         await _settingService.SaveSettingAsync(settings);
         await EnsureDYSHOESThemeAsync();
         await EnsureWidgetActiveAsync();
-        await SeedCatalogProductsAsync();
+        await SeedCatalogProductsWhenCatalogIsEmptyAsync();
         await _localizationService.AddOrUpdateLocaleResourceAsync(DYSHOESHomeContentHelper.GetLocaleResources());
         await base.UpdateAsync(currentVersion, targetVersion);
     }
@@ -477,6 +477,17 @@ public class DYSHOESHomePlugin : BasePlugin, IWidgetPlugin
 
         settings.ProductSectionsJson = JsonSerializer.Serialize(sections);
         await _settingService.SaveSettingAsync(settings);
+    }
+
+    protected async Task SeedCatalogProductsWhenCatalogIsEmptyAsync()
+    {
+        var existingProducts = await _productService.SearchProductsAsync(
+            pageSize: 1,
+            showHidden: true,
+            overridePublished: true);
+
+        if (existingProducts.TotalCount == 0)
+            await SeedCatalogProductsAsync();
     }
 
     private sealed record SeedProduct(
