@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="40" viewBox="0 0 430 40" role="img" aria-labelledby="title">
+  <title id="title">PayTR, Mastercard, Visa, American Express ve Troy ödeme yöntemleri</title>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="700">
+    <text x="0" y="27" font-size="24" fill="#435a68" letter-spacing="-1.4">PAY</text>
+    <text x="48" y="27" font-size="24" fill="#5a6267" letter-spacing="-1.4">TR</text>
+
+    <circle cx="126" cy="18" r="13" fill="#eb001b" />
+    <circle cx="143" cy="18" r="13" fill="#f79e1b" fill-opacity=".96" />
+    <path d="M126 8a13 13 0 0 1 0 20 13 13 0 0 1 0-20Z" fill="#ff5f00" />
+    <text x="112" y="38" font-size="5.5" fill="#58616a" font-weight="400">mastercard</text>
+
+    <text x="181" y="27" font-size="27" font-style="italic" fill="#1a2f67" letter-spacing="-1.8">VISA</text>
+
+    <rect x="265" y="5" width="40" height="26" rx="2" fill="#2787bd" />
+    <text x="285" y="15" text-anchor="middle" font-size="5.2" fill="#fff">AMERICAN</text>
+    <text x="285" y="22" text-anchor="middle" font-size="5.2" fill="#fff">EXPRESS</text>
+
+    <text x="333" y="27" font-size="24" fill="#168b8b" letter-spacing="-1.4">troy</text>
+    <text x="337" y="34" font-size="4.5" fill="#58616a" font-weight="400">YERLİ ÖDEME SİSTEMİ</text>
+  </g>
+</svg>

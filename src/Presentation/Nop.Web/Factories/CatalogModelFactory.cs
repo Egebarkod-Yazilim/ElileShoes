@@ -737,9 +737,17 @@ public partial class CatalogModelFactory : ICatalogModelFactory
         if (_catalogSettings.ShowProductsFromSubcategories)
             categoryIds.AddRange(await _categoryService.GetChildCategoryIdsAsync(category.Id, currentStore.Id));
 
+        // Variant filters use the product attribute values, not specification attributes.
+        foreach (var entry in new[] { (Colors: false, Selected: command.Sizes, Target: model.SizeFilters), (Colors: true, Selected: command.Colors, Target: model.ColorFilters) })
+        {
+            var values = await _productService.GetCatalogVariantValuesAsync(categoryIds, currentStore.Id, entry.Colors);
+            foreach (var name in values.Select(v => v.Name).Distinct().OrderBy(n => n.Length).ThenBy(n => n))
+                entry.Target.Add(new SelectListItem { Value = name, Text = name, Selected = entry.Selected?.Contains(name) == true });
+        }
+
         //price range
         PriceRangeModel selectedPriceRange = null;
-        if (_catalogSettings.EnablePriceRangeFiltering && category.PriceRangeFiltering)
+        // Category drawer always supports a price range.
         {
             selectedPriceRange = await GetConvertedPriceRangeAsync(command);
 
@@ -748,7 +756,7 @@ public partial class CatalogModelFactory : ICatalogModelFactory
             {
                 async Task<decimal?> getProductPriceAsync(ProductSortingEnum orderBy)
                 {
-                    var products = await _productService.SearchProductsAsync(0, 1,
+                    var products = await _productService.SearchProductsByVariantsAsync(0, 1,
                         categoryIds: categoryIds,
                         storeId: currentStore.Id,
                         visibleIndividuallyOnly: true,
@@ -773,6 +781,7 @@ public partial class CatalogModelFactory : ICatalogModelFactory
                 };
             }
 
+            availablePriceRange.From = 0; // Keep filtering available for categories with a single price.
             model.PriceRangeFilter = await PreparePriceRangeFilterAsync(selectedPriceRange, availablePriceRange);
         }
 
@@ -796,7 +805,7 @@ public partial class CatalogModelFactory : ICatalogModelFactory
         var filteredSpecs = command.Specs is null ? null : filterableOptions.Where(fo => command.Specs.Contains(fo.Id)).ToList();
 
         //products
-        var products = await _productService.SearchProductsAsync(
+        var products = await _productService.SearchProductsByVariantsAsync(
             command.PageNumber - 1,
             command.PageSize,
             categoryIds: categoryIds,
@@ -807,9 +816,9 @@ public partial class CatalogModelFactory : ICatalogModelFactory
             priceMax: selectedPriceRange?.To,
             manufacturerIds: command.Ms,
             filteredSpecOptions: filteredSpecs,
-            orderBy: (ProductSortingEnum)command.OrderBy);
+            orderBy: (ProductSortingEnum)command.OrderBy, sizes: command.Sizes, colors: command.Colors);
 
-        var isFiltering = filterableOptions.Any() || selectedPriceRange?.From is not null;
+        var isFiltering = filterableOptions.Any() || selectedPriceRange?.From is not null || command.Sizes?.Count > 0 || command.Colors?.Count > 0;
         await PrepareCatalogProductsAsync(model, products, isFiltering);
 
         return model;

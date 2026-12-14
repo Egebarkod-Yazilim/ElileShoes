@@ -21,6 +21,7 @@
     </main>
     @await Component.InvokeAsync(typeof(FooterViewComponent))
 </div>
+@{ await Html.RenderPartialAsync("_ContactRail"); }
 @{ await Html.RenderPartialAsync("_ScrollToTop"); }
 @await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
 @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })

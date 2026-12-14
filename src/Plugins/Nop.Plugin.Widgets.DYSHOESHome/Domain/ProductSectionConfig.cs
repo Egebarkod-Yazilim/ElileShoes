@@ -12,9 +12,11 @@ public class ProductSectionConfig
     public string Eyebrow { get; set; } = "Elile Shoes";
 
     /// <summary>
-    /// BestSellers | Category | Homepage | Newest
+    /// BestSellers | Category | Homepage | Newest | Selected
     /// </summary>
     public string ProductSource { get; set; } = "BestSellers";
+
+    public List<int> ProductIds { get; set; } = new();
 
     public int CategoryId { get; set; }
 

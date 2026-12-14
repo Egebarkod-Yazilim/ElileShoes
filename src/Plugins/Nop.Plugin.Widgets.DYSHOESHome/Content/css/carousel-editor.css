@@ -1,0 +1,17 @@
+.carousel-picker-status { font-size: 12px; margin: 6px 0; }
+.carousel-picker-results, .carousel-selected-products { list-style: none; padding: 0; margin: 8px 0; }
+.carousel-picker-results { max-height: 280px; overflow-y: auto; border: 1px solid #cbd8e2; border-radius: 6px; background: #fff; }
+.carousel-picker-results[hidden] { display: none; }
+.carousel-picker-results button { display: block; width: 100%; border: 0; border-bottom: 1px solid #e6edf2; padding: 12px; text-align: left; color: #28445b; background: transparent; }
+.carousel-picker-results button:hover, .carousel-picker-results button:focus-visible { background: #edf5fb; }
+.carousel-selected-product { display: flex; align-items: center; gap: 12px; border: 1px solid #d8e2eb; border-radius: 6px; padding: 8px 10px; margin: 7px 0; background: #fff; }
+.carousel-drag-handle { cursor: grab; color: #778b9d; font-size: 24px; }
+.carousel-product-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.carousel-product-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.carousel-selected-product.is-dragging { opacity: .6; border-color: #1683ad; }
+.carousel-selected-products:empty::before { content: 'Henüz ürün seçilmedi. Yukarıdan arayarak ürün ekleyin.'; display: block; padding: 16px; border: 1px dashed #bbcbd8; border-radius: 6px; color: #657784; }
+@media (max-width: 700px) {
+  .carousel-selected-product { flex-wrap: wrap; }
+  .carousel-product-actions { margin-left: auto; }
+  .carousel-product-actions button { min-width: 40px; min-height: 40px; }
+}

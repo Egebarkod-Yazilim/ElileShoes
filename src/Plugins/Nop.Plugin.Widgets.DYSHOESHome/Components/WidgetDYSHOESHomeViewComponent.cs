@@ -45,24 +45,7 @@ public class WidgetDYSHOESHomeViewComponent : NopViewComponent
         }
         else if (string.Equals(widgetZone, DYSHOESHomeWidgetZones.DrawerTabs, StringComparison.OrdinalIgnoreCase))
         {
-            var tabs = DYSHOESHomeContentHelper.DeserializeCards(settings.DrawerTabsJson)
-                .Where(tab => tab.IsPublished && !string.IsNullOrWhiteSpace(tab.Title) && !string.IsNullOrWhiteSpace(tab.LinkUrl))
-                .OrderBy(tab => tab.DisplayOrder)
-                .Select(tab => new DrawerTabModel { Title = tab.Title, LinkUrl = tab.LinkUrl, IsSale = tab.Title.Contains("indirim", StringComparison.OrdinalIgnoreCase) })
-                .ToList();
-
-            if (tabs.Count == 0)
-            {
-                tabs = new()
-                {
-                    new() { Title = "2026 YAZ II", LinkUrl = "/yeni" },
-                    new() { Title = "İNDİRİM!", LinkUrl = "/outlet", IsSale = true },
-                    new() { Title = "SONBAHAR/KIŞ", LinkUrl = "/kadin" },
-                    new() { Title = "ÇANTA", LinkUrl = "/canta" }
-                };
-            }
-
-            return View("~/Plugins/Widgets.DYSHOESHome/Views/DrawerTabs.cshtml", tabs);
+            return Content(string.Empty);
         }
         else if (string.Equals(widgetZone, PublicWidgetZones.HomepageBeforeCategories, StringComparison.OrdinalIgnoreCase))
         {

@@ -199,6 +199,10 @@ public record ContentCardModel : BaseNopModel
 
 public record ProductSectionConfigModel : BaseNopModel
 {
+    public string ProductIdsCsv { get; set; } = string.Empty;
+
+    public IList<SelectedCarouselProductModel> SelectedProducts { get; set; } = new List<SelectedCarouselProductModel>();
+
     [NopResourceDisplayName("Plugins.Widgets.DYSHOESHome.ProductSection.Show")]
     public bool Show { get; set; }
 
@@ -237,6 +241,13 @@ public record ProductSectionConfigModel : BaseNopModel
 
     [NopResourceDisplayName("Plugins.Widgets.DYSHOESHome.ProductSection.PlaceBeforeNewsletter")]
     public bool PlaceBeforeNewsletter { get; set; }
+}
+
+public record SelectedCarouselProductModel
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public string Sku { get; set; }
 }
 
 

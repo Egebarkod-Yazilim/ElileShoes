@@ -66,6 +66,13 @@ public class DYSHOESHomeProductService : IDYSHOESHomeProductService
 
         switch (source)
         {
+            case "Selected":
+            {
+                var ids = (section.ProductIds ?? []).Where(id => id > 0).Distinct().Take(100).ToList();
+                var selected = (await _productService.GetProductsByIdsAsync(ids.ToArray())).ToDictionary(p => p.Id);
+                products = ids.Where(selected.ContainsKey).Select(id => selected[id]).ToList();
+                break;
+            }
             case "Category":
             {
                 var categoryId = await ResolveCategoryIdAsync(section);
@@ -109,11 +116,15 @@ public class DYSHOESHomeProductService : IDYSHOESHomeProductService
         var available = new List<Product>();
         foreach (var product in products)
         {
+            if (product.Deleted || !product.Published)
+                continue;
             if (!await _aclService.AuthorizeAsync(product) || !await _storeMappingService.AuthorizeAsync(product))
                 continue;
             if (!_productService.ProductIsAvailable(product) || !product.VisibleIndividually)
                 continue;
             available.Add(product);
+            if (available.Count >= pageSize)
+                break;
         }
 
         if (!available.Any())

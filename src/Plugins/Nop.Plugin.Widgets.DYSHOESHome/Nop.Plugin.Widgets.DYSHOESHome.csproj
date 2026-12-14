@@ -12,6 +12,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Content\js\carousel-editor.js;Content\css\carousel-editor.css" />
+    <Content Include="Content\js\carousel-editor.js;Content\css\carousel-editor.css" CopyToOutputDirectory="PreserveNewest" />
     <None Remove="logo.png" />
     <None Remove="plugin.json" />
     <None Remove="Content\css\styles.css" />

@@ -59,9 +59,6 @@
             </div>
         </div>
 
-@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "DYSHOES_drawer_tabs" })
-
-
         <div class="DYSHOES-drawer-body">
             <nav class="DYSHOES-drawer-nav header-menu" id="DYSHOES-main-nav" data-DYSHOES-nav>
                 @await Component.InvokeAsync(typeof(MainMenuViewComponent))

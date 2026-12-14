@@ -1,4 +1,6 @@
 @model ConfigurationModel
+<link rel="stylesheet" href="~/Plugins/Widgets.DYSHOESHome/Content/css/carousel-editor.css" asp-append-version="true" />
+<script src="~/Plugins/Widgets.DYSHOESHome/Content/js/carousel-editor.js" asp-append-version="true" asp-location="Footer"></script>
 
 @{
     Layout = "_ConfigurePlugin";
@@ -146,9 +148,35 @@
                                             <select asp-for="ProductSections[i].ProductSource" class="form-control">
                                                 @foreach (var source in DYSHOESHomeContentHelper.ProductSourceOptions)
                                                 {
-                                                    <option value="@source">@source</option>
+                                                    <option value="@source">@(source switch { "Selected" => "Seçtiğim ürünler", "BestSellers" => "Çok satanlar", "Category" => "Kategori", "Homepage" => "Ana sayfa ürünleri", "Newest" => "Yeni ürünler", _ => source })</option>
                                                 }
                                             </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-3"><label for="carousel-search-@i">Bölüm ürünleri</label></div>
+                                        <div class="col-md-9">
+                                            <div class="carousel-picker" data-section-index="@i" data-search-url="@Url.Action("SearchCarouselProducts", "WidgetDYSHOESHome", new { area = "Admin" })">
+                                                <input asp-for="ProductSections[i].ProductIdsCsv" type="hidden" class="carousel-product-ids" />
+                                                <input id="carousel-search-@i" type="search" class="form-control carousel-product-search" autocomplete="off" maxlength="200" placeholder="Ürün adı veya koduyla arayın (en az 3 karakter)" aria-describedby="carousel-help-@i" />
+                                                <div class="carousel-picker-status text-muted" role="status" aria-live="polite"></div>
+                                                <ul class="carousel-picker-results" aria-label="Ürün arama sonuçları" hidden></ul>
+                                                <ol class="carousel-selected-products" aria-label="Bölümde seçilen ürünler">
+                                                    @foreach (var product in Model.ProductSections[i].SelectedProducts)
+                                                    {
+                                                        <li class="carousel-selected-product" data-product-id="@product.Id" draggable="true">
+                                                            <span class="carousel-drag-handle" aria-hidden="true">⠿</span>
+                                                            <span class="carousel-product-name">@product.Name <small class="text-muted">@product.Sku (#@product.Id)</small></span>
+                                                            <div class="carousel-product-actions">
+                                                                <button type="button" class="btn btn-default btn-sm" data-move="up" aria-label="Ürünü yukarı taşı">↑</button>
+                                                                <button type="button" class="btn btn-default btn-sm" data-move="down" aria-label="Ürünü aşağı taşı">↓</button>
+                                                                <button type="button" class="btn btn-default btn-sm" data-remove-product>Kaldır</button>
+                                                            </div>
+                                                        </li>
+                                                    }
+                                                </ol>
+                                                <small id="carousel-help-@i" class="form-text text-muted">Ürünleri sürükleyerek veya oklarla sıralayın. Ürün ekleyince kaynak “Seçtiğim ürünler” olur. Ana sayfada bu sırayla, aşağıdaki ürün sayısı kadar ürün gösterilir. Değişiklikleri uygulamak için Kaydet'e basın.</small>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="form-group row">

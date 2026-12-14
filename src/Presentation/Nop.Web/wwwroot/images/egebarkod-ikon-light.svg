@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" fill="none">
+  <title>Egebarkod</title>
+  <g stroke="#f4efe6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 8H25Q17 8 17 18V25Q17 35 8 40Q17 45 17 55V62Q17 72 25 72H34M66 8H75Q83 8 83 18V25Q83 35 92 40Q83 45 83 55V62Q83 72 75 72H66"/>
+    <path d="M48 22H68M42 30H61M31 38H53M60 38H66M29 46H55" stroke-width="4"/>
+  </g>
+  <g stroke="#e32629" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 22H41M30 55H39M30 62H39M53 55L46 61L53 67M68 55L75 61L68 67M64 51L58 71"/>
+  </g>
+</svg>

@@ -9,6 +9,25 @@
 
 @{
     var isPopup = ViewBag.IsPopup ?? false;
+    var isAboutTopic = string.Equals(Model.SystemName, "AboutUs", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(Model.SeName, "hakkimizda", StringComparison.OrdinalIgnoreCase);
+    var isLegalTopic = !Model.IsPasswordProtected && (Model.Body?.Contains("DYSHOES-legal-layout", StringComparison.Ordinal) == true);
+    var legalDescription = Model.SystemName?.ToLowerInvariant() switch
+    {
+        "cookiepolicy" => "Çerezler ve internet sitemizdeki kullanım amaçları hakkında bilgilendirme.",
+        "conditionsofuse" => "Alışveriş, ödeme, teslimat ve iade süreçlerine ilişkin satış koşulları.",
+        _ => "Kişisel verilerinizin gizliliği ve korunmasına ilişkin bilgilendirme."
+    };
+    if (isLegalTopic)
+    {
+        NopHtml.AppendPageCssClassParts("html-DYSHOES-legal");
+        NopHtml.AddCssFileParts("~/Themes/DYSHOES/Content/css/legal.css");
+    }
+    if (isAboutTopic)
+    {
+        NopHtml.AppendPageCssClassParts("html-DYSHOES-about");
+        NopHtml.AddCssFileParts("~/Themes/DYSHOES/Content/css/about.css");
+    }
 
     if (!isPopup)
     {
@@ -94,10 +113,18 @@
         </form>
     </div>
 }
-<div class="page topic-page DYSHOES-topic-page @(isReturnTopic ? "DYSHOES-return-page" : null)" id="ph-topic">
+@if (isLegalTopic && isPopup)
+{
+    <link rel="stylesheet" href="~/Themes/DYSHOES/Content/css/legal.css" asp-append-version="true" />
+}
+<div class="page topic-page DYSHOES-topic-page @(isReturnTopic ? "DYSHOES-return-page" : null) @(isLegalTopic ? "DYSHOES-legal-page" : null) @(isPopup ? "DYSHOES-topic-popup" : null)" id="ph-topic">
     @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
-    <div class="page-title" id="ph-title">
+    <div class="page-title @(isAboutTopic ? "DYSHOES-about-title" : null)" id="ph-title">
         <h1>@(isReturnTopic ? "İade İşlemleri" : Model.Title)</h1>
+        @if (isLegalTopic)
+        {
+            <p class="DYSHOES-legal-intro">@legalDescription</p>
+        }
     </div>
     <div class="page-body">
         @if (isReturnTopic)

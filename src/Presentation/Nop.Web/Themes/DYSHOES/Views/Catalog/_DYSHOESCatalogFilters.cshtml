@@ -1,4 +1,4 @@
-﻿@model CatalogProductsModel
+@model CatalogProductsModel
 @using Microsoft.AspNetCore.Mvc.Rendering
 @using Nop.Core.Domain.Catalog
 
@@ -7,17 +7,16 @@
         .Where(option =>
         {
             if (!int.TryParse(option.Value, out var value))
-                return true;
-            return value is not ((int)ProductSortingEnum.NameAsc or (int)ProductSortingEnum.NameDesc);
+                return false;
+            return value is (int)ProductSortingEnum.PriceAsc or (int)ProductSortingEnum.PriceDesc or (int)ProductSortingEnum.CreatedOn;
         })
         .Select(option =>
         {
-            option.Text = option.Text switch
+            option.Text = ((ProductSortingEnum)int.Parse(option.Value)) switch
             {
-                var text when text.Contains("Position", StringComparison.OrdinalIgnoreCase) || text.Contains("pozisyon", StringComparison.OrdinalIgnoreCase) => "Pozisyon",
-                var text when text.Contains("Low to High", StringComparison.OrdinalIgnoreCase) || text.Contains("Ucuzdan", StringComparison.OrdinalIgnoreCase) => "Fiyat: Ucuzdan pahalıya",
-                var text when text.Contains("High to Low", StringComparison.OrdinalIgnoreCase) || text.Contains("Pahalıdan", StringComparison.OrdinalIgnoreCase) => "Fiyat: Pahalıdan ucuza",
-                var text when text.Contains("Created", StringComparison.OrdinalIgnoreCase) || text.Contains("Oluşturma", StringComparison.OrdinalIgnoreCase) || text.Contains("Eklenme", StringComparison.OrdinalIgnoreCase) => "Eklenme tarihi",
+                ProductSortingEnum.PriceAsc => "Fiyat: Ucuzdan pahalıya",
+                ProductSortingEnum.PriceDesc => "Fiyat: Pahalıdan ucuza",
+                ProductSortingEnum.CreatedOn => "Eklenme tarihi: En yeni",
                 _ => option.Text
             };
             return option;
@@ -25,10 +24,10 @@
         .ToList();
 
     var hasSort = Model.AllowProductSorting && sortOptions.Count > 0;
-    var hasSpecs = Model.SpecificationFilter?.Enabled == true && Model.SpecificationFilter.Attributes?.Count > 0;
+
     var hasPrice = Model.PriceRangeFilter?.Enabled == true;
-    var hasMfr = Model.ManufacturerFilter?.Enabled == true && Model.ManufacturerFilter.Manufacturers?.Count > 0;
-    var hasAdvancedFilters = hasSpecs || hasPrice || hasMfr || hasSort;
+
+    var hasAdvancedFilters = Model.SizeFilters.Any() || Model.ColorFilters.Any() || hasPrice || hasSort;
 }
 
 <div class="DYSHOES-plp-actions" data-DYSHOES-plp-filters>
@@ -46,7 +45,7 @@
 @if (hasSort)
 {
     <div class="DYSHOES-plp-sort-hidden" hidden>
-        @Html.DropDownList("products-orderby", sortOptions, new { @class = "DYSHOES-plp-action-select", aria_label = T("Catalog.OrderBy.Label") })
+        @Html.DropDownList("products-orderby", new[] { new SelectListItem { Value = "0", Text = "", Selected = !sortOptions.Any(o => o.Selected) } }.Concat(sortOptions), new { @class = "DYSHOES-plp-action-select", aria_label = T("Catalog.OrderBy.Label") })
     </div>
 }
 
@@ -67,7 +66,7 @@
             {
                 <details class="DYSHOES-filter-section" open>
                     <summary class="DYSHOES-filter-section-summary">
-                        <span>SIRALA</span>
+                        <span>FİYAT / EKLENME TARİHİ</span>
                         <span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
                     </summary>
                     <div class="DYSHOES-filter-section-content">
@@ -92,81 +91,33 @@
                 </details>
             }
 
-            <div class="DYSHOES-filter-section DYSHOES-filter-section--static">
-                <span class="DYSHOES-filter-section-label">Stoktakiler</span>
-                <label class="DYSHOES-filter-switch">
-                    <input type="checkbox" data-DYSHOES-instock />
-                    <span class="DYSHOES-filter-switch-ui" aria-hidden="true"></span>
-                </label>
-            </div>
 
-            @if (hasSpecs)
+            @foreach (var group in new[] { (Title: "NUMARA", Key: "sizes", Options: Model.SizeFilters), (Title: "RENK", Key: "colors", Options: Model.ColorFilters) })
             {
-                @foreach (var attr in Model.SpecificationFilter.Attributes)
-                {
-                    var sectionId = $"DYSHOES-filter-attr-{attr.Id}";
-                    var isOpen = attr.Values.Any(v => v.Selected);
-                    <details class="DYSHOES-filter-section" @(isOpen ? "open" : null)>
-                        <summary class="DYSHOES-filter-section-summary">
-                            <span>@attr.Name.ToUpperInvariant()</span>
-                            <span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
-                        </summary>
-                        <div class="DYSHOES-filter-section-content" id="@sectionId">
-                            <ul class="DYSHOES-filter-option-list">
-                                @foreach (var value in attr.Values)
-                                {
-                                    <li>
-                                        <label class="DYSHOES-filter-option">
-                                            <input type="checkbox"
-                                                   class="DYSHOES-filter-option-input"
-                                                   data-spec-check="true"
-                                                   value="@value.Id"
-                                                   @(value.Selected ? "checked" : null) />
-                                            <span class="DYSHOES-filter-option-mark" aria-hidden="true"></span>
-                                            <span class="DYSHOES-filter-option-text">@value.Name</span>
-                                        </label>
-                                    </li>
-                                }
-                            </ul>
-                        </div>
-                    </details>
-                }
-            }
-
-            @if (hasMfr)
-            {
-                var mfrOpen = Model.ManufacturerFilter.Manufacturers.Any(m => m.Selected);
-                <details class="DYSHOES-filter-section" @(mfrOpen ? "open" : null)>
+                if (group.Options.Count == 0) { continue; }
+                <details class="DYSHOES-filter-section" open="@(group.Options.Any(o => o.Selected) ? "open" : null)">
                     <summary class="DYSHOES-filter-section-summary">
-                        <span>MARKA</span>
-                        <span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
+                        <span>@group.Title</span><span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
                     </summary>
                     <div class="DYSHOES-filter-section-content">
                         <ul class="DYSHOES-filter-option-list">
-                            @foreach (var m in Model.ManufacturerFilter.Manufacturers)
-                            {
-                                <li>
-                                    <label class="DYSHOES-filter-option">
-                                        <input type="checkbox"
-                                               class="DYSHOES-filter-option-input"
-                                               data-mfr-check="true"
-                                               value="@m.Value"
-                                               @(m.Selected ? "checked" : null) />
-                                        <span class="DYSHOES-filter-option-mark" aria-hidden="true"></span>
-                                        <span class="DYSHOES-filter-option-text">@m.Text</span>
-                                    </label>
-                                </li>
-                            }
+                        @foreach (var option in group.Options)
+                        {
+                            <li><label class="DYSHOES-filter-option">
+                                <input type="checkbox" class="DYSHOES-filter-option-input" data-variant-filter="@group.Key" value="@option.Value" checked="@(option.Selected ? "checked" : null)" />
+                                <span class="DYSHOES-filter-option-mark" aria-hidden="true"></span>
+                                <span class="DYSHOES-filter-option-text">@option.Text</span>
+                            </label></li>
+                        }
                         </ul>
                     </div>
                 </details>
             }
-
             @if (hasPrice)
             {
                 <details class="DYSHOES-filter-section">
                     <summary class="DYSHOES-filter-section-summary">
-                        <span>FIYAT</span>
+                        <span>FİYAT ARALIĞI</span>
                         <span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
                     </summary>
                     <div class="DYSHOES-filter-section-content">
@@ -177,7 +128,7 @@
 
             @if (!hasAdvancedFilters)
             {
-                <p class="DYSHOES-filter-empty-hint">Bu sayfada ek özellik filtresi yok. Stok durumuna göre süzebilirsiniz.</p>
+                <p class="DYSHOES-filter-empty-hint">Bu sayfada kullanılabilir filtre bulunmuyor.</p>
             }
         </div>
 
@@ -253,15 +204,19 @@
 
         $('[data-DYSHOES-filter-clear]').on('click', function () {
             if ($orderByEl.length) {
-                $orderByEl.prop('selectedIndex', 0);
+                $orderByEl.val('0');
             }
-            var firstSort = $('[data-DYSHOES-sort-option]').first();
-            if (firstSort.length) {
-                firstSort.prop('checked', true);
+            $('[data-DYSHOES-sort-option]').prop('checked', false);
+            $('[data-variant-filter]').prop('checked', false);
+            var $price = $('#price-range-slider');
+            if ($price.hasClass('ui-slider')) {
+                var min = $price.slider('option', 'min');
+                var max = $price.slider('option', 'max');
+                $price.slider('values', [min, max]);
+                if (typeof setSelectedPriceRange === 'function') setSelectedPriceRange(min, max);
             }
-            $('[data-spec-check]').prop('checked', false);
-            $('[data-mfr-check]').prop('checked', false);
-            $('[data-DYSHOES-instock]').prop('checked', false);
+
+
             CatalogProducts.getProducts();
             return false;
         });
@@ -278,23 +233,13 @@
                 e.payload.urlBuilder.addParameter('orderby', $orderByEl.val());
             }
 
-            var selectedSpecs = $.map($('[data-spec-check]:checked'), function (el) {
-                return $(el).val() || null;
+            ['sizes', 'colors'].forEach(function (key) {
+                var values = $('[data-variant-filter="' + key + '"]:checked').map(function () { return this.value; }).get();
+                values.forEach(function (value, index) {
+                    e.payload.urlBuilder.addParameter(key + '[' + index + ']', value);
+                });
             });
-            if (selectedSpecs && selectedSpecs.length > 0) {
-                e.payload.urlBuilder.addParameter('specs', selectedSpecs.join(','));
-            }
-
-            var selectedMfr = $.map($('[data-mfr-check]:checked'), function (el) {
-                return $(el).val() || null;
-            });
-            if (selectedMfr && selectedMfr.length > 0) {
-                e.payload.urlBuilder.addParameter('ms', selectedMfr.join(','));
-            }
-
-            if ($('[data-DYSHOES-instock]').is(':checked')) {
-                e.payload.urlBuilder.addParameter('isc', 'true');
-            }
         });
+
     });
 </script>

@@ -12,7 +12,12 @@ public static class DYSHOESHomeContentHelper
     public const int WideBannerSlots = 4;
     public const int CategoryBannerSlots = 4;
 
-    public static readonly string[] ProductSourceOptions = ["BestSellers", "Category", "Homepage", "Newest"];
+    public static readonly string[] ProductSourceOptions = ["Selected", "BestSellers", "Category", "Homepage", "Newest"];
+
+    public static List<int> ParseProductIds(string csv) => (csv ?? string.Empty)
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(value => int.TryParse(value, out var id) ? id : 0)
+        .Where(id => id > 0).Distinct().Take(100).ToList();
 
     public static List<ContentCard> DeserializeCards(string json)
     {
@@ -115,6 +120,7 @@ public static class DYSHOESHomeContentHelper
                 Title = s.Title?.Trim() ?? string.Empty,
                 Eyebrow = string.IsNullOrWhiteSpace(s.Eyebrow) ? "Elile Shoes" : s.Eyebrow.Trim(),
                 ProductSource = string.IsNullOrWhiteSpace(s.ProductSource) ? "BestSellers" : s.ProductSource.Trim(),
+                ProductIds = ParseProductIds(s.ProductIdsCsv),
                 CategoryId = s.CategoryId,
                 CategorySlug = s.CategorySlug?.Trim() ?? string.Empty,
                 CategoryName = s.CategoryName?.Trim() ?? string.Empty,
@@ -141,6 +147,7 @@ public static class DYSHOESHomeContentHelper
                 Title = s.Title,
                 Eyebrow = s.Eyebrow,
                 ProductSource = s.ProductSource,
+                ProductIdsCsv = string.Join(',', s.ProductIds ?? []),
                 CategoryId = s.CategoryId,
                 CategorySlug = s.CategorySlug,
                 CategoryName = s.CategoryName,
@@ -399,6 +406,7 @@ public static class DYSHOESHomeContentHelper
             Title = NormalizeText(section.Title),
             Eyebrow = NormalizeText(section.Eyebrow),
             ProductSource = NormalizeText(section.ProductSource),
+            ProductIds = (section.ProductIds ?? []).Where(id => id > 0).Distinct().Take(100).ToList(),
             CategoryId = section.CategoryId,
             CategorySlug = NormalizeText(section.CategorySlug),
             CategoryName = NormalizeText(section.CategoryName),

@@ -1,0 +1,49 @@
+.html-DYSHOES-legal body { background: #fff; }
+.html-topic-page .page.topic-page.DYSHOES-legal-page {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 42px 24px 72px;
+  box-sizing: border-box;
+  color: #302c29;
+  font-family: "DM Sans", system-ui, sans-serif;
+  text-align: left;
+}
+.DYSHOES-legal-page .page-title {
+  margin: 0 0 40px;
+  padding: 0 0 32px;
+  border-bottom: 1px solid #eae7e3;
+  text-align: center;
+}
+.DYSHOES-legal-page .page-title h1 { margin: 0; font-family: inherit; font-size: clamp(28px, 3.5vw, 38px); font-weight: 600; line-height: 1.25; letter-spacing: -.025em; color: #211d19; }
+.DYSHOES-legal-intro { margin: 16px auto 0; max-width: 640px; color: #716962; font-size: 14px; line-height: 1.7; }
+.DYSHOES-legal-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; }
+.DYSHOES-legal-toc { position: sticky; top: 150px; max-height: calc(100dvh - 180px); overflow-y: auto; padding-right: 8px; }
+.DYSHOES-legal-toc > span { display: block; margin: 8px 0 18px; color: #766e66; font-size: 10px; font-weight: 600; letter-spacing: .15em; }
+.DYSHOES-legal-toc a { display: block; padding: 10px 12px; margin: 3px 0; border-left: 2px solid #e7e2dc; color: #625a53; font-size: 12px; line-height: 1.65; text-decoration: none; }
+.DYSHOES-legal-toc a:hover, .DYSHOES-legal-toc a:focus-visible { color: #391c09; border-color: #a18058; background: #faf8f5; }
+.DYSHOES-legal-sections { min-width: 0; }
+.DYSHOES-legal-section { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 22px; margin: 0 0 16px; border: 1px solid #e8e4df; padding: 32px; background: #fff; scroll-margin-top: 150px; }
+.DYSHOES-legal-number { padding-top: 4px; color: #817366; font-size: 11px; letter-spacing: .08em; }
+.DYSHOES-legal-page .DYSHOES-legal-section h2 { margin: 0 0 18px; padding: 0; border: 0; background: none; color: #29231e; font: 600 17px/1.5 "DM Sans", system-ui, sans-serif; letter-spacing: 0; }
+.DYSHOES-legal-section p { margin: 0 0 14px; color: #524a43; font-size: 14px; line-height: 1.85; overflow-wrap: anywhere; }
+.DYSHOES-legal-section p:last-child { margin-bottom: 0; }
+.DYSHOES-legal-page .page-body { margin: 0; padding: 0; }
+.DYSHOES-topic-popup.DYSHOES-legal-page { padding: 20px; }
+.DYSHOES-topic-popup .DYSHOES-legal-layout { grid-template-columns: 1fr; }
+.DYSHOES-topic-popup .DYSHOES-legal-toc { display: none; }
+@media (max-width: 800px) {
+  .html-topic-page .page.topic-page.DYSHOES-legal-page { padding: 28px 4px 48px; }
+  .DYSHOES-legal-page .page-title { padding-bottom: 24px; margin-bottom: 24px; }
+  .DYSHOES-legal-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .DYSHOES-legal-toc { position: static; max-height: 200px; padding: 14px; background: #faf8f5; border: 1px solid #e8e4df; border-radius: 8px; }
+  .DYSHOES-legal-toc > span { margin-top: 0; }
+  .DYSHOES-legal-section { grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 22px 16px; scroll-margin-top: 140px; }
+  .DYSHOES-legal-section p { font-size: 14px; }
+}
+@media print {
+  .DYSHOES-legal-toc, .DYSHOES-contact-rail, .DYSHOES-scroll-top { display: none !important; }
+  .DYSHOES-legal-layout { display: block; }
+  .DYSHOES-legal-section { border-color: #ccc; }
+  .DYSHOES-legal-section h2 { break-after: avoid; }
+}

@@ -1,4 +1,4 @@
-﻿@model CatalogProductsModel
+@model CatalogProductsModel
 
 @if (!string.IsNullOrEmpty(Model.WarningMessage))
 {
@@ -31,35 +31,9 @@
     }
     else
     {
-        var featuredProducts = Model.Products.Take(6).ToList();
-        var catalogProducts = Model.Products.Skip(6).ToList();
-        if (!catalogProducts.Any())
-        {
-            catalogProducts = Model.Products.ToList();
-        }
-
-        @if (featuredProducts.Any() && Model.Products.Count > 6)
-        {
-       
-<h2 class="DYSHOES-plp-featured-title">KATEGORİNİN ÖNE ÇIKANLARI</h2>
-
-
-
-            <div class="@(Model.ViewMode == "list" ? "product-list" : "product-grid") DYSHOES-plp-grid DYSHOES-plp-grid--featured">
-                <div class="item-grid">
-                    @foreach (var product in featuredProducts)
-                    {
-                        <div class="item-box">
-                            @await Html.PartialAsync("_ProductBox", product)
-                        </div>
-                    }
-                </div>
-            </div>
-        }
-
         <div class="@(Model.ViewMode == "list" ? "product-list" : "product-grid") DYSHOES-plp-grid DYSHOES-plp-grid--catalog">
             <div class="item-grid">
-                @foreach (var product in catalogProducts)
+                @foreach (var product in Model.Products)
                 {
                     <div class="item-box">
                         @await Html.PartialAsync("_ProductBoxDYSHOESCatalog", product)

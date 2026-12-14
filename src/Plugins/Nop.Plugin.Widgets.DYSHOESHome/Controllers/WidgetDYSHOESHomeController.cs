@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Nop.Plugin.Widgets.DYSHOESHome.Models;
 using Nop.Services.Configuration;
+using Nop.Services.Catalog;
 using Nop.Services.Localization;
 using Nop.Services.Messages;
 using Nop.Services.Security;
@@ -26,15 +27,18 @@ public class WidgetDYSHOESHomeController : BasePluginController
     protected readonly ILocalizationService _localizationService;
     protected readonly INotificationService _notificationService;
     protected readonly ISettingService _settingService;
+    protected readonly IProductService _productService;
 
     public WidgetDYSHOESHomeController(
         ILocalizationService localizationService,
         INotificationService notificationService,
-        ISettingService settingService)
+        ISettingService settingService,
+        IProductService productService)
     {
         _localizationService = localizationService;
         _notificationService = notificationService;
         _settingService = settingService;
+        _productService = productService;
     }
 
     [CheckPermission(StandardPermission.Configuration.MANAGE_WIDGETS)]
@@ -100,6 +104,7 @@ public class WidgetDYSHOESHomeController : BasePluginController
             NewsletterText = DYSHOESHomeContentHelper.NormalizeText(settings.NewsletterText)
         };
 
+        await PrepareSelectedProductsAsync(model);
         return View("~/Plugins/Widgets.DYSHOESHome/Views/Configure.cshtml", model);
     }
 
@@ -120,6 +125,7 @@ public class WidgetDYSHOESHomeController : BasePluginController
             model.WideBanners = DYSHOESHomeContentHelper.ToModels(model.WideBanners?.Select(ToContentCard).ToList() ?? [], WideBannerSlots);
             model.CategoryBanners = DYSHOESHomeContentHelper.ToModels(model.CategoryBanners?.Select(ToContentCard).ToList() ?? [], DYSHOESHomeContentHelper.CategoryBannerSlots);
 
+            await PrepareSelectedProductsAsync(model);
             return View("~/Plugins/Widgets.DYSHOESHome/Views/Configure.cshtml", model);
         }
 
@@ -195,6 +201,40 @@ public class WidgetDYSHOESHomeController : BasePluginController
         _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.Plugins.Saved"));
 
         return await Configure();
+    }
+
+    [HttpPost]
+    [CheckPermission(StandardPermission.Configuration.MANAGE_WIDGETS)]
+    public async Task<IActionResult> SearchCarouselProducts(string term)
+    {
+        term = term?.Trim() ?? string.Empty;
+        if (term.Length < 3 || term.Length > 200)
+            return Json(Array.Empty<object>());
+
+        var products = await _productService.SearchProductsAsync(pageSize: 20,
+            keywords: term, searchSku: true, showHidden: true);
+        return Json(products.Where(p => !p.Deleted).Select(p => new
+        {
+            id = p.Id,
+            name = p.Name,
+            sku = p.Sku,
+            published = p.Published
+        }));
+    }
+
+    private async Task PrepareSelectedProductsAsync(ConfigurationModel model)
+    {
+        var ids = model.ProductSections.SelectMany(s => DYSHOESHomeContentHelper.ParseProductIds(s.ProductIdsCsv))
+            .Distinct().ToArray();
+        var products = (await _productService.GetProductsByIdsAsync(ids)).ToDictionary(p => p.Id);
+        foreach (var section in model.ProductSections)
+        {
+            section.SelectedProducts = DYSHOESHomeContentHelper.ParseProductIds(section.ProductIdsCsv)
+                .Select(id => products.TryGetValue(id, out var product)
+                    ? new SelectedCarouselProductModel { Id = id, Name = product.Name + (product.Deleted ? " (Silinmiş)" : !product.Published ? " (Yayında değil)" : ""), Sku = product.Sku }
+                    : new SelectedCarouselProductModel { Id = id, Name = "Ürün bulunamadı" })
+                .ToList();
+        }
     }
 
     protected static string NormalizeColor(string value, string fallback)
