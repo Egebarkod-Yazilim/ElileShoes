@@ -1064,3 +1064,18 @@
   contain-intrinsic-size: 720px;
 }
 
+
+/* Reserve the same card widths before deferred Swiper initialization. */
+.DYSHOES-product-swiper:not(.swiper-initialized) .swiper-wrapper { gap: 12px; }
+.DYSHOES-product-swiper:not(.swiper-initialized) .swiper-slide { flex: 0 0 calc((100% - 14.4px) / 2.2); }
+@media (min-width: 640px) {
+  .DYSHOES-product-swiper:not(.swiper-initialized) .swiper-wrapper { gap: 14px; }
+  .DYSHOES-product-swiper:not(.swiper-initialized) .swiper-slide { flex-basis: calc((100% - (min(3, var(--carousel-columns, 5)) - 1) * 14px) / min(3, var(--carousel-columns, 5))); }
+}
+@media (min-width: 900px) {
+  .DYSHOES-product-swiper:not(.swiper-initialized) .swiper-wrapper { gap: 16px; }
+  .DYSHOES-product-swiper:not(.swiper-initialized) .swiper-slide { flex-basis: calc((100% - (min(4, var(--carousel-columns, 5)) - 1) * 16px) / min(4, var(--carousel-columns, 5))); }
+}
+@media (min-width: 1200px) {
+  .DYSHOES-product-swiper:not(.swiper-initialized) .swiper-slide { flex-basis: calc((100% - (var(--carousel-columns, 5) - 1) * 16px) / var(--carousel-columns, 5)); }
+}

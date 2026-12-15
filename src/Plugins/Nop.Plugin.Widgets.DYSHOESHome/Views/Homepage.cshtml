@@ -13,12 +13,16 @@
     @if (Model.ShowHeroBanners && Model.HeroBanners.Any())
     {
         var firstHero = Model.HeroBanners[0];
-        var lcpUrl = !string.IsNullOrWhiteSpace(firstHero.MobilePictureUrl)
-            ? firstHero.MobilePictureUrl
-            : (!string.IsNullOrWhiteSpace(firstHero.PictureUrl) ? firstHero.PictureUrl : null);
-        if (!string.IsNullOrWhiteSpace(lcpUrl))
+        var desktopHeroUrl = !string.IsNullOrWhiteSpace(firstHero.PictureUrl)
+            ? firstHero.PictureUrl : firstHero.MobilePictureUrl;
+        var mobileHeroUrl = !string.IsNullOrWhiteSpace(firstHero.MobilePictureUrl)
+            ? firstHero.MobilePictureUrl : desktopHeroUrl;
+        if (!string.IsNullOrWhiteSpace(desktopHeroUrl))
         {
-            NopHtml.AddHeadCustomParts($"<link rel=\"preload\" as=\"image\" href=\"{lcpUrl}\" fetchpriority=\"high\">");
+            var desktopUrl = System.Net.WebUtility.HtmlEncode(desktopHeroUrl);
+            var mobileUrl = System.Net.WebUtility.HtmlEncode(mobileHeroUrl);
+            NopHtml.AddHeadCustomParts($"<link rel=\"preload\" as=\"image\" href=\"{desktopUrl}\" media=\"(min-width: 768px)\" fetchpriority=\"high\">");
+            NopHtml.AddHeadCustomParts($"<link rel=\"preload\" as=\"image\" href=\"{mobileUrl}\" media=\"(max-width: 767px)\" fetchpriority=\"high\">");
         }
         <section class="DYSHOES-hero-slider"
                  aria-label="Kampanyalar"

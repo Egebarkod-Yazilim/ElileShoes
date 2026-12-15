@@ -112,7 +112,20 @@
 
   function boot() {
     document.querySelectorAll('.DYSHOES-hero-slider').forEach(initHeroSlider);
-    document.querySelectorAll('.DYSHOES-product-carousel-wrap').forEach(initCarousel);
+    var carousels = document.querySelectorAll('.DYSHOES-product-carousel-wrap');
+    if (!('IntersectionObserver' in window)) {
+      carousels.forEach(initCarousel);
+      return;
+    }
+    // Initialize below-the-fold carousels shortly before they enter the viewport.
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        initCarousel(entry.target);
+      });
+    }, { rootMargin: '300px 0px' });
+    carousels.forEach(function (carousel) { observer.observe(carousel); });
   }
 
   if (document.readyState === 'loading') {
