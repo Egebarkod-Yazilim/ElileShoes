@@ -6,9 +6,50 @@
 @using Nop.Services.Catalog
 @using Nop.Services.Media
 @inject IDownloadService downloadService
+@inject IProductAttributeService productAttributeService
+@inject IProductAttributeParser productAttributeParser
+@inject IPictureService pictureService
 @inject CatalogSettings catalogSettings
 @if (Model.ProductAttributes.Count > 0)
 {
+    var colorPictureIds = new Dictionary<int, List<int>>();
+    var colorSwatchUrls = new Dictionary<int, string>();
+    var hasColorAttribute = Model.ProductAttributes.Any(attribute =>
+        System.Text.RegularExpressions.Regex.IsMatch($"{attribute.Name} {attribute.TextPrompt}", @"renk|color|colour",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant));
+    if (hasColorAttribute)
+    {
+        var combinations = await productAttributeService.GetAllProductAttributeCombinationsAsync(Model.Id);
+        foreach (var combination in combinations)
+        {
+            var combinationPictures = await productAttributeService.GetProductAttributeCombinationPicturesAsync(combination.Id);
+            if (combinationPictures.Count == 0)
+                continue;
+            var values = await productAttributeParser.ParseProductAttributeValuesAsync(combination.AttributesXml);
+            foreach (var value in values)
+            {
+                if (!colorPictureIds.TryGetValue(value.Id, out var pictureIds))
+                {
+                    pictureIds = new List<int>();
+                    colorPictureIds[value.Id] = pictureIds;
+                }
+                foreach (var combinationPicture in combinationPictures)
+                {
+                    if (!pictureIds.Contains(combinationPicture.PictureId))
+                        pictureIds.Add(combinationPicture.PictureId);
+                }
+            }
+        }
+        foreach (var pair in colorPictureIds)
+        {
+            var picture = await pictureService.GetPictureByIdAsync(pair.Value[0]);
+            if (picture == null)
+                continue;
+            var (url, _) = await pictureService.GetPictureUrlAsync(picture, 180);
+            if (!string.IsNullOrEmpty(url))
+                colorSwatchUrls[pair.Key] = url;
+        }
+    }
     <div class="attributes">
         <dl>
             @foreach (var attribute in Model.ProductAttributes)
@@ -37,7 +78,11 @@
                             $"{attribute.Name} {attribute.TextPrompt}",
                             @"numara|beden|size|ölçü|olcu",
                             System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
-                        var chipListClass = sizeLike ? "option-list DYSHOES-pdp-size-chips" : "option-list";
+                        var colorLike = !sizeLike && System.Text.RegularExpressions.Regex.IsMatch(
+                            $"{attribute.Name} {attribute.TextPrompt}",
+                            @"renk|color|colour",
+                            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+                        var chipListClass = sizeLike ? "option-list DYSHOES-pdp-size-chips" : colorLike ? "option-list DYSHOES-pdp-color-chips" : "option-list";
                     }
                     @switch (attribute.AttributeControlType)
                     {
@@ -52,9 +97,28 @@
                                             T("Products.ProductAttributes.PriceAdjustment", attributeValue.Name, attributeValue.PriceAdjustment,
                                                 attributeValue.CustomerEntersQty ? T("Products.ProductAttributes.PriceAdjustment.PerItem").Text : string.Empty).Text;
                                         <li data-attr-value="@attributeValue.Id">
+                                            @{
+                                                colorPictureIds.TryGetValue(attributeValue.Id, out var valuePictureIds);
+                                                colorSwatchUrls.TryGetValue(attributeValue.Id, out var swatchUrl);
+                                                var colorPictureList = valuePictureIds ?? new List<int>();
+                                                if (attributeValue.PictureId > 0 && !colorPictureList.Contains(attributeValue.PictureId))
+                                                    colorPictureList.Insert(0, attributeValue.PictureId);
+                                            }
                                             <input id="@(controlId)_@(attributeValue.Id)" type="radio" name="@(controlId)" value="@attributeValue.Id" checked="@attributeValue.IsPreSelected"
+                                                   data-pictureid="@(colorLike ? colorPictureList.FirstOrDefault() : attributeValue.PictureId)"
+                                                   data-color-pictures="@(colorLike ? string.Join(",", colorPictureList) : null)"
                                                    @(attribute.Values.Any(value => value.CustomerEntersQty) ? Html.Raw($"onclick=\"showHideRadioQuantity('{controlId}')\"") : null) />
-                                            <label for="@(controlId)_@(attributeValue.Id)">@attributeName</label>
+                                            <label for="@(controlId)_@(attributeValue.Id)">
+                                                @if (colorLike && !string.IsNullOrEmpty(swatchUrl))
+                                                {
+                                                    <span class="DYSHOES-color-photo"><img src="@swatchUrl" alt="" /></span>
+                                                    <span class="DYSHOES-color-name">@attributeValue.Name</span>
+                                                }
+                                                else
+                                                {
+                                                    @attributeName
+                                                }
+                                            </label>
 
                                             @if (attributeValue.CustomerEntersQty)
                                             {
@@ -226,7 +290,7 @@
                                                 <span class="attribute-square-container" title="@attributeName">
                                                     <span class="attribute-square" style="background-color:@(attributeValue.ColorSquaresRgb);">&nbsp;</span>
                                                 </span>
-                                                <input id="@(controlId)_@(attributeValue.Id)" type="radio" name="@(controlId)" value="@attributeValue.Id" checked="@attributeValue.IsPreSelected"
+                                                <input id="@(controlId)_@(attributeValue.Id)" type="radio" name="@(controlId)" value="@attributeValue.Id" checked="@attributeValue.IsPreSelected" data-pictureid="@attributeValue.PictureId"
                                                        @(attribute.Values.Any(value => value.CustomerEntersQty) ? Html.Raw($"onclick=\"showHideRadioQuantity('{controlId}')\"") : null) />
                                             </label>
                                             <div class="tooltip-container">
@@ -266,7 +330,7 @@
                                                 <span class="attribute-square-container">
                                                     <span class="attribute-square" style="background: url('@(attributeValue.ImageSquaresPictureModel.ImageUrl)') 50% 50% no-repeat;">&nbsp;</span>
                                                 </span>
-                                                <input id="@(controlId)_@(attributeValue.Id)" type="radio" name="@(controlId)" value="@attributeValue.Id" checked="@attributeValue.IsPreSelected"
+                                                <input id="@(controlId)_@(attributeValue.Id)" type="radio" name="@(controlId)" value="@attributeValue.Id" checked="@attributeValue.IsPreSelected" data-pictureid="@attributeValue.PictureId"
                                                        @(attribute.Values.Any(value => value.CustomerEntersQty) ? Html.Raw($"onclick=\"showHideRadioQuantity('{controlId}', true)\"") : null) />
                                             </label>
                                             <div class="tooltip-container">
@@ -451,22 +515,25 @@
                             $('#main-product-img-@Model.Id').attr("src", data.pictureDefaultSizeUrl);
                         }
                         if (data.pictureFullSizeUrl) {
+                            $('#main-product-img-@Model.Id').attr("data-fullsize", data.pictureFullSizeUrl);
                             $('#main-product-img-lightbox-anchor-@Model.Id').attr("href", data.pictureFullSizeUrl);
                         }
-                        @if (Model.DisplayAttributeCombinationImagesOnly) 
-                        {
-                            <text>
-                            $.each($('.thumb-item'), function(i, elem) { 
-                                var id = $(elem).data('pictureid');
-                                elems = elem
-                                if (data.pictureIds.length == 0 || data.pictureIds.includes(id)) {
-                                    $(elem).show();
-                                }
-                                else { 
-                                    $(elem).hide();
-                                }
+                        var allowedIds = (data.pictureIds || []).map(function (id) { return parseInt(id, 10); }).filter(function (id) { return id > 0; });
+                        if (!allowedIds.length) {
+                            var raw = $('.DYSHOES-pdp-color-chips input:checked').attr('data-color-pictures') || '';
+                            allowedIds = raw.split(',').map(function (id) { return parseInt(id, 10); }).filter(function (id) { return id > 0; });
+                        }
+                        if (allowedIds.length) {
+                            $('.DYSHOES-pdp-thumb').each(function () {
+                                var id = parseInt($(this).attr('data-pictureid'), 10);
+                                $(this).toggle(allowedIds.indexOf(id) >= 0);
                             });
-                            </text>    
+                            var $visible = $('.DYSHOES-pdp-thumb:visible').first();
+                            if ($visible.length) {
+                                $visible.trigger('click');
+                            }
+                        } else {
+                            $('.DYSHOES-pdp-thumb').show();
                         }
                         if (data.message) {
                             alert(data.message);

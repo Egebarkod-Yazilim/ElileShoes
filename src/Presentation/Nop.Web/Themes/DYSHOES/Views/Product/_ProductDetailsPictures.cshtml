@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="~/lib_npm/magnific-popup/magnific-popup.css" />
 <script asp-exclude-from-bundle="true" src="~/lib_npm/magnific-popup/jquery.magnific-popup.min.js" asp-location="Footer"></script>
 
-<div class="picture-gallery DYSHOES-pdp-gallery-wrap@(Model.PictureModels.Count > 1 ? "" : " DYSHOES-pdp-gallery-wrap--single")">
+<div class="picture-gallery DYSHOES-pdp-gallery-wrap@(Model.PictureModels.Count > 1 ? "" : " DYSHOES-pdp-gallery-wrap--single")" data-dyshoes-gallery>
     @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsBeforePictures, additionalData = Model })
 
     @if (Model.PictureModels.Count > 1)
@@ -15,6 +15,7 @@
                         class="thumb-item DYSHOES-pdp-thumb"
                         data-pictureid="@picture.Id"
                         data-defaultsize="@picture.ImageUrl"
+                        data-fullsize="@picture.FullSizeImageUrl"
                         aria-label="@picture.AlternateText">
                     <img src="@picture.ThumbImageUrl" alt="@picture.AlternateText" title="@picture.Title" />
                 </button>
@@ -23,37 +24,21 @@
     }
 
     <div class="picture DYSHOES-pdp-main-picture">
-        @if (Model.DefaultPictureZoomEnabled && Model.PictureModels.Count == 1)
-        {
-            <a href="@Model.DefaultPictureModel.FullSizeImageUrl" title="@Model.DefaultPictureModel.Title" id="main-product-img-lightbox-anchor-@Model.Id">
-                <img alt="@Model.DefaultPictureModel.AlternateText" src="@Model.DefaultPictureModel.ImageUrl" title="@Model.DefaultPictureModel.Title" id="main-product-img-@Model.Id" />
-            </a>
-            <script asp-location="Footer">
-                $(function() { $('#main-product-img-lightbox-anchor-@Model.Id').magnificPopup({ type: 'image' }); });
-            </script>
-        }
-        else
-        {
-            <img alt="@Model.DefaultPictureModel.AlternateText" src="@Model.DefaultPictureModel.ImageUrl" title="@Model.DefaultPictureModel.Title" id="main-product-img-@Model.Id" />
-        }
+        <img alt="@Model.DefaultPictureModel.AlternateText"
+             src="@Model.DefaultPictureModel.FullSizeImageUrl"
+             title="@Model.DefaultPictureModel.Title"
+             id="main-product-img-@Model.Id"
+             data-fullsize="@Model.DefaultPictureModel.FullSizeImageUrl" />
+        <button type="button" class="DYSHOES-pdp-zoom" data-dyshoes-zoom aria-label="Ürün görselini büyüt">
+            <span aria-hidden="true">+</span>
+        </button>
+        <div class="DYSHOES-pdp-zoom-links" hidden>
+            @foreach (var picture in Model.PictureModels)
+            {
+                <a class="DYSHOES-pdp-zoom-link" href="@picture.FullSizeImageUrl" data-pictureid="@picture.Id" title="@picture.Title"></a>
+            }
+        </div>
     </div>
-
-    @if (Model.PictureModels.Count > 1)
-    {
-        <script asp-location="Footer">
-            $(function() {
-                $('.DYSHOES-pdp-thumb').on('click', function () {
-                    var $btn = $(this);
-                    var src = $btn.data('defaultsize');
-                    $('#main-product-img-@Model.Id').attr('src', src);
-                    $('.DYSHOES-pdp-thumb').removeClass('is-active');
-                    $btn.addClass('is-active');
-                });
-                $('.DYSHOES-pdp-thumb').first().addClass('is-active');
-            });
-        </script>
-    }
 
     @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsAfterPictures, additionalData = Model })
 </div>
-

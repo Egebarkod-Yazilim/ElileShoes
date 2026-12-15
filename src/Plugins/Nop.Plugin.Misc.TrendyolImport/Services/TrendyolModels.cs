@@ -26,6 +26,7 @@ public sealed class TrendyolContent
     public List<TrendyolImage> Images { get; set; } = new();
     public List<TrendyolAttribute> Attributes { get; set; } = new();
     public List<TrendyolVariant> Variants { get; set; } = new();
+    public string CurrencyType { get; set; }
 }
 
 public sealed class TrendyolVariant
@@ -41,6 +42,7 @@ public sealed class TrendyolVariant
     public bool Locked { get; set; }
     public TrendyolStock Stock { get; set; }
     public TrendyolPrice Price { get; set; }
+    public string CurrencyType { get; set; }
     public decimal? VatRate { get; set; }
 }
 
@@ -59,6 +61,8 @@ public sealed class TrendyolPrice
 {
     public decimal? SalePrice { get; set; }
     public decimal? ListPrice { get; set; }
+    public string CurrencyType { get; set; }
+    public string Currency { get; set; }
 }
 
 public sealed class TrendyolImage
@@ -89,6 +93,8 @@ public sealed class TrendyolProduct
     public string CategoryName { get; set; }
     public decimal ListPrice { get; set; }
     public decimal SalePrice { get; set; }
+    /// <summary>ISO currency of the amounts above before they are normalized to TRY. Empty means TRY.</summary>
+    public string Currency { get; set; }
     public int Quantity { get; set; }
     public decimal? VatRate { get; set; }
     public bool Archived { get; set; }

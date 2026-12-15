@@ -156,9 +156,96 @@
     }
   };
 
+  function initGallery() {
+    var gallery = document.querySelector('[data-dyshoes-gallery]');
+    if (!gallery || gallery.getAttribute('data-gallery-ready') === '1') return;
+    gallery.setAttribute('data-gallery-ready', '1');
+    var main = gallery.querySelector('.DYSHOES-pdp-main-picture img');
+    var links = gallery.querySelectorAll('.DYSHOES-pdp-zoom-link');
+
+    function activate(button) {
+      if (!button || !main) return;
+      var src = button.getAttribute('data-fullsize') || button.getAttribute('data-defaultsize');
+      if (src) {
+        main.setAttribute('src', src);
+        main.setAttribute('data-fullsize', button.getAttribute('data-fullsize') || src);
+      }
+      gallery.querySelectorAll('.DYSHOES-pdp-thumb').forEach(function (el) {
+        el.classList.toggle('is-active', el === button);
+      });
+    }
+
+    gallery.querySelectorAll('.DYSHOES-pdp-thumb').forEach(function (button) {
+      button.addEventListener('click', function () { activate(button); });
+    });
+    var first = gallery.querySelector('.DYSHOES-pdp-thumb');
+    if (first) first.classList.add('is-active');
+
+    if (window.jQuery && links.length && jQuery.fn.magnificPopup) {
+      jQuery(links).magnificPopup({
+        type: 'image',
+        gallery: { enabled: links.length > 1 },
+        closeOnContentClick: true
+      });
+    }
+
+    var zoom = gallery.querySelector('[data-dyshoes-zoom]');
+    if (zoom) {
+      zoom.addEventListener('click', function () {
+        var full = main && main.getAttribute('data-fullsize');
+        var match = null;
+        links.forEach(function (link) {
+          if (!match && link.getAttribute('href') === full) match = link;
+        });
+        if (match && window.jQuery) jQuery(match).magnificPopup('open');
+        else if (match) match.click();
+      });
+    }
+
+    function pictureIdList(value) {
+      return (value || '').split(',').map(function (id) { return parseInt(id, 10); }).filter(function (id) { return id > 0; });
+    }
+
+    function showPictures(ids) {
+      if (!ids.length) return false;
+      var first = null;
+      var matched = 0;
+      gallery.querySelectorAll('.DYSHOES-pdp-thumb').forEach(function (el) {
+        var id = parseInt(el.getAttribute('data-pictureid'), 10);
+        var show = ids.indexOf(id) >= 0;
+        el.hidden = !show;
+        el.style.display = show ? '' : 'none';
+        if (show) {
+          matched++;
+          if (!first) first = el;
+        }
+      });
+      if (!matched) {
+        gallery.querySelectorAll('.DYSHOES-pdp-thumb').forEach(function (el) {
+          el.hidden = false;
+          el.style.display = '';
+        });
+        return false;
+      }
+      if (first) activate(first);
+      return true;
+    }
+
+    document.addEventListener('change', function (event) {
+      var input = event.target.closest('.DYSHOES-pdp-color-chips input');
+      if (!input) return;
+      if (showPictures(pictureIdList(input.getAttribute('data-color-pictures')))) return;
+      var pictureId = input.getAttribute('data-pictureid');
+      if (!pictureId || pictureId === '0') return;
+      var thumb = gallery.querySelector('.DYSHOES-pdp-thumb[data-pictureid="' + pictureId + '"]');
+      if (thumb) activate(thumb);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initColorGrid();
     initVisualSizePicker();
+    initGallery();
 
     document.querySelectorAll('.attributes select, .attributes input').forEach(function (el) {
       el.addEventListener('change', clearHints);

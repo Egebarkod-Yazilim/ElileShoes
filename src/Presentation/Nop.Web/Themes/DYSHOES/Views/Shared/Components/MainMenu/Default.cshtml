@@ -15,7 +15,6 @@
     var rootCategories = categories.Where(category => category.ParentCategoryId == 0 && category.Published && !category.Deleted)
         .OrderBy(category => category.DisplayOrder)
         .ToList();
-    var returnUrl = Url.Content("~/iade-degisim");
 }
 
 <nav class="menu-container DYSHOES-drawer-menu-container">
@@ -30,8 +29,6 @@
 
             var isNewProducts = string.Equals(title, "New products", StringComparison.OrdinalIgnoreCase) ||
                                 string.Equals(title, "Yeni Ürünler", StringComparison.OrdinalIgnoreCase);
-            var isContact = string.Equals(title, "Contact us", StringComparison.OrdinalIgnoreCase) ||
-                            string.Equals(title, "İletişim", StringComparison.OrdinalIgnoreCase);
             @if (menuItem.ChildrenItems.Any())
             {
                 @await Html.PartialAsync("_MenuItem.List.cshtml", menuItem)
@@ -57,12 +54,6 @@
                 </details>
             }
 
-            @if (isContact)
-            {
-                <div class="menu__item DYSHOES-drawer-return-item" role="menuitem">
-                    <a class="menu__link" href="@returnUrl" role="button" tabindex="0">İade İşlemleri</a>
-                </div>
-            }
         }
     </div>
 </nav>

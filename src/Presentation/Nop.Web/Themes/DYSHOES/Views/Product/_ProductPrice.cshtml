@@ -7,8 +7,13 @@
         {
             <span class="old-product-price">@Model.OldPrice</span>
         }
-        <span class="product-price" id="price-value-@(Model.ProductId)">
-            @Html.Raw(string.IsNullOrWhiteSpace(Model.PriceWithDiscount) ? Model.Price : Model.PriceWithDiscount)
+        <span class="product-price price-value-@(Model.ProductId)" id="price-value-@(Model.ProductId)">
+            @{
+                var shownPrice = string.IsNullOrWhiteSpace(Model.PriceWithDiscount) ? Model.Price : Model.PriceWithDiscount;
+                if (Model.PriceValue.HasValue)
+                    shownPrice = "₺" + Model.PriceValue.Value.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+            }
+            @shownPrice
         </span>
     </div>
 }

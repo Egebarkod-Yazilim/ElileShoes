@@ -75,25 +75,44 @@
         var name = System.Text.RegularExpressions.Regex.Replace(productName.Trim(), @"\s*[-–—/]\s*[^-–—/]+$", string.Empty);
         return System.Text.RegularExpressions.Regex.Replace(name, @"\s+", " ").Trim();
     }
+
+    private static string ColorLabel(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return string.Empty;
+        var parts = name.Split(new[] { " - ", " – ", " — " }, StringSplitOptions.RemoveEmptyEntries);
+        var label = parts.Length > 1 ? parts[^1].Trim() : name.Trim();
+        return label.Length > 18 ? label[..18] : label;
+    }
 }
 
-@if (variants.Count > 0)
+@if (variants.Count > 1)
 {
-    <div class="DYSHOES-pdp-color-options">
-        <h3 class="DYSHOES-pdp-color-options-title">Renk Seçenekleri</h3>
-        <div class="DYSHOES-pdp-color-grid">
+    var active = variants.FirstOrDefault(item => item.Id == Model.Id) ?? variants[0];
+    <div class="DYSHOES-pdp-color-options" data-selected-color="@ColorLabel(active.Name)">
+        <div class="DYSHOES-pdp-color-heading">
+            <h3 class="DYSHOES-pdp-color-options-title">Renk</h3>
+            <span class="DYSHOES-pdp-selected-color">@ColorLabel(active.Name)</span>
+        </div>
+        <div class="DYSHOES-pdp-color-grid" role="list">
             @foreach (var variant in variants)
             {
                 var picture = variant.PictureModels.FirstOrDefault();
-                var imageUrl = picture?.ThumbImageUrl ?? picture?.ImageUrl;
+                var imageUrl = picture?.ImageUrl ?? picture?.ThumbImageUrl;
+                var label = ColorLabel(variant.Name);
+                var isActive = variant.Id == Model.Id;
 
-                <a class="DYSHOES-pdp-color-item@(variant.Id == Model.Id ? " is-active" : "")"
-                   href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = variant.SeName }))"
-                   aria-label="@variant.Name"
-                   title="@variant.Name">
-                    <img src="@imageUrl"
-                         alt="@variant.Name"
-                         loading="lazy" />
+                <a class="DYSHOES-pdp-color-item@(isActive ? " is-active" : "")"
+                   role="listitem"
+                   href="@(isActive ? "#" : await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = variant.SeName }))"
+                   aria-label="@label"
+                   aria-current="@(isActive ? "true" : null)"
+                   title="@label"
+                   data-image="@imageUrl">
+                    <span class="DYSHOES-pdp-color-swatch">
+                        <img src="@imageUrl" alt="" loading="eager" decoding="async" />
+                    </span>
+                    <span class="DYSHOES-pdp-color-label">@label</span>
                 </a>
             }
         </div>

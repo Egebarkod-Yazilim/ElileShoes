@@ -649,8 +649,9 @@ public partial class ProductModelFactory : IProductModelFactory
         var pictureSize = productThumbPictureSize ?? _mediaSettings.ProductThumbPictureSize;
 
         //prepare picture model
+        const int overviewPictureCount = 6;
         var cacheKey = _staticCacheManager.PrepareKeyForDefaultCache(NopModelCacheDefaults.ProductOverviewPicturesModelKey,
-            product, pictureSize, true, _catalogSettings.DisplayAllPicturesOnCatalogPages, await _workContext.GetWorkingLanguageAsync(),
+            product, pictureSize, overviewPictureCount, _catalogSettings.DisplayAllPicturesOnCatalogPages, await _workContext.GetWorkingLanguageAsync(),
             _webHelper.IsCurrentConnectionSecured(), await _storeContext.GetCurrentStoreAsync());
 
         var cachedPictures = await _staticCacheManager.GetAsync(cacheKey, async () =>
@@ -681,7 +682,7 @@ public partial class ProductModelFactory : IProductModelFactory
 
             //all pictures
             var pictures = (await _pictureService
-                    .GetPicturesByProductIdAsync(product.Id, _catalogSettings.DisplayAllPicturesOnCatalogPages ? 0 : 1))
+                    .GetPicturesByProductIdAsync(product.Id, _catalogSettings.DisplayAllPicturesOnCatalogPages ? 0 : overviewPictureCount))
                 .DefaultIfEmpty(null);
             var pictureModels = await pictures
                 .SelectAwait(async picture => await preparePictureModelAsync(picture))

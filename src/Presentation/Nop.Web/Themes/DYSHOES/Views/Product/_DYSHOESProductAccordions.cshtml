@@ -5,6 +5,10 @@
     var fullDescription = Model.FullDescription?.Trim();
     var fullDescriptionRepeatsShort = !string.IsNullOrWhiteSpace(shortDescription)
         && string.Equals(fullDescription, $"<p>{shortDescription}</p>", StringComparison.Ordinal);
+    var shortPlain = System.Text.RegularExpressions.Regex.Replace(shortDescription ?? string.Empty, "<[^>]+>", " ");
+    var shortParts = shortPlain.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Where(part => part.Length > 1)
+        .ToList();
 }
 
 <div class="DYSHOES-pdp-accordions">
@@ -13,10 +17,19 @@
         <div class="DYSHOES-pdp-accordion-body">
             @if (!string.IsNullOrWhiteSpace(Model.Sku))
             {
-                <p><span>Stok Kodu</span><strong>@Model.Sku</strong></p>
+                <div class="DYSHOES-spec-row"><span>Stok Kodu</span><strong>@Model.Sku</strong></div>
             }
 
-            @if (!string.IsNullOrWhiteSpace(Model.ShortDescription))
+            @if (shortParts.Count > 1)
+            {
+                <ul class="DYSHOES-pdp-notes">
+                    @foreach (var part in shortParts)
+                    {
+                        <li>@part</li>
+                    }
+                </ul>
+            }
+            else if (!string.IsNullOrWhiteSpace(Model.ShortDescription))
             {
                 <div class="DYSHOES-pdp-short">@Html.Raw(Model.ShortDescription)</div>
             }
@@ -30,10 +43,10 @@
             {
                 foreach (var attr in group.Attributes)
                 {
-                    <p>
+                    <div class="DYSHOES-spec-row">
                         <span>@attr.Name</span>
-                        <strong>@string.Join(", ", attr.Values.Select(v => v.ValueRaw))</strong>
-                    </p>
+                        <strong>@Html.Raw(string.Join(", ", attr.Values.Select(v => v.ValueRaw)))</strong>
+                    </div>
                 }
             }
 

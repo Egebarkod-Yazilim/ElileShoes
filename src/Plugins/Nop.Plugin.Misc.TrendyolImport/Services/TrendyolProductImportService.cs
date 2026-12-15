@@ -80,6 +80,7 @@ public sealed class TrendyolProductImportService
         var result = new TrendyolProductImportResult();
 
         var listings = await GetAllListingsAsync(settings, cancellationToken);
+        await NormalizePricesToTryAsync(listings, result, cancellationToken);
         var groups = listings
             .Where(item => !string.IsNullOrWhiteSpace(item.ProductMainId) || !string.IsNullOrWhiteSpace(item.Barcode))
             .GroupBy(item => FirstNonEmpty(item.ProductMainId, item.Barcode).Trim(), StringComparer.OrdinalIgnoreCase)
@@ -184,6 +185,7 @@ public sealed class TrendyolProductImportService
                     CategoryName = content.Category?.Name,
                     SalePrice = variant.Price?.SalePrice ?? 0,
                     ListPrice = variant.Price?.ListPrice ?? 0,
+                    Currency = FirstNonEmpty(variant.Price?.CurrencyType, variant.Price?.Currency, variant.CurrencyType, content.CurrencyType),
                     Quantity = variant.Stock?.Quantity ?? 0,
                     VatRate = variant.VatRate,
                     Archived = variant.Archived,
@@ -199,6 +201,53 @@ public sealed class TrendyolProductImportService
 
         return listings;
     }
+
+    /// <summary>
+    /// nopCommerce stores product prices in the primary store currency, which is TRY.
+    /// Trendyol TR sale prices are already TL and are kept as-is. A price that arrives
+    /// with an explicit foreign currency (USD, EUR, ...) is converted with the TCMB forex selling rate
+    /// so the customer sees TL, not the foreign amount.
+    /// </summary>
+    private async Task NormalizePricesToTryAsync(List<TrendyolProduct> listings, TrendyolProductImportResult result, CancellationToken cancellationToken)
+    {
+        var foreignCodes = listings
+            .Select(item => NormalizeCurrency(item.Currency))
+            .Where(code => code != "TRY")
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (foreignCodes.Count == 0)
+            return;
+
+        var rates = await _apiClient.GetTryPerUnitRatesAsync(cancellationToken);
+        foreach (var code in foreignCodes)
+        {
+            if (!rates.TryGetValue(code, out var rate) || rate <= 0)
+                throw new InvalidOperationException($"Trendyol fiyatı {code} olarak geldi; TL karşılığı için kur bulunamadı. Müşteriye döviz tutarı yazılmadı.");
+        }
+
+        foreach (var item in listings)
+        {
+            var code = NormalizeCurrency(item.Currency);
+            if (code == "TRY")
+                continue;
+            var rate = rates[code];
+            item.SalePrice = RoundMoney(item.SalePrice * rate);
+            item.ListPrice = RoundMoney(item.ListPrice * rate);
+            item.Currency = "TRY";
+        }
+
+        result.AddError("Döviz fiyatlar TCMB satış kuru ile TL'ye çevrildi: " +
+            string.Join(", ", foreignCodes.Select(code => $"{code}={rates[code].ToString("0.####", CultureInfo.InvariantCulture)}")) + ".");
+    }
+
+    private static string NormalizeCurrency(string currency)
+    {
+        currency = currency?.Trim().ToUpperInvariant();
+        return string.IsNullOrEmpty(currency) || currency is "TRY" or "TL" or "TRL" ? "TRY" : currency;
+    }
+
+    private static decimal RoundMoney(decimal amount) =>
+        Math.Round(amount, 2, MidpointRounding.AwayFromZero);
 
     private static string NormalizeImageUrl(string url)
     {
@@ -474,7 +523,10 @@ public sealed class TrendyolProductImportService
             if (isNew || isNewCombination || settings.SyncStock)
                 combination.StockQuantity = Math.Max(0, variant.Quantity);
             if (isNew || isNewCombination || settings.SyncPrice)
-                combination.OverriddenPrice = variant.SalePrice > 0 && variant.SalePrice != product.Price ? variant.SalePrice : null;
+            {
+                // Absolute TL price of this size/color. Null falls back to the product price and would hide a variant amount.
+                combination.OverriddenPrice = variant.SalePrice > 0 ? variant.SalePrice : null;
+            }
 
             if (isNewCombination)
                 await _productAttributeService.InsertProductAttributeCombinationAsync(combination);

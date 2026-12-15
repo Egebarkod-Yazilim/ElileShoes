@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Xml.Linq;
 using Nop.Services.Configuration;
 using Nop.Services.Security;
 
@@ -61,7 +62,11 @@ public sealed class TrendyolApiClient
             request.Headers.Authorization = new AuthenticationHeaderValue("Basic", authorization);
             // Trendyol rejects requests without "<sellerId> - <integrator>" user agent.
             request.Headers.TryAddWithoutValidation("User-Agent", $"{sellerId} - {integrator}");
+            // Without this header an international storefront can answer with a dollar/euro converted price.
+            // TR is the Turkish storefront; its salePrice and listPrice are Turkish Lira.
+            request.Headers.TryAddWithoutValidation("storeFrontCode", "TR");
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            request.Headers.AcceptLanguage.Add(new StringWithQualityHeaderValue("tr"));
 
             using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeoutSource.CancelAfter(timeout);
@@ -100,6 +105,40 @@ public sealed class TrendyolApiClient
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// TCMB forex selling rate: how many TRY one unit of the foreign currency costs.
+    /// Used only when Trendyol explicitly returns a non-TRY price.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, decimal>> GetTryPerUnitRatesAsync(CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://www.tcmb.gov.tr/kurlar/today.xml");
+        request.Headers.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (compatible; nopCommerce Trendyol Import)");
+        using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeoutSource.CancelAfter(TimeSpan.FromSeconds(20));
+        using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeoutSource.Token);
+        var body = await response.Content.ReadAsStringAsync(timeoutSource.Token);
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException($"TCMB kuru alınamadı ({(int)response.StatusCode}). Döviz fiyat TL'ye çevrilemediği için aktarım durduruldu.");
+
+        var document = XDocument.Parse(body);
+        var rates = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+        foreach (var node in document.Descendants("Currency"))
+        {
+            var code = node.Attribute("CurrencyCode")?.Value?.Trim();
+            if (string.IsNullOrEmpty(code))
+                continue;
+            if (!decimal.TryParse(node.Element("Unit")?.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var unit) || unit <= 0)
+                unit = 1;
+            if (!decimal.TryParse(node.Element("ForexSelling")?.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var selling) || selling <= 0)
+                continue;
+            rates[code] = selling / unit;
+        }
+
+        if (rates.Count == 0)
+            throw new InvalidOperationException("TCMB kur listesi boş döndü. Döviz fiyat TL'ye çevrilemediği için aktarım durduruldu.");
+        return rates;
     }
 
     public async Task<(byte[] Bytes, string MimeType)> DownloadImageAsync(string url, CancellationToken cancellationToken)

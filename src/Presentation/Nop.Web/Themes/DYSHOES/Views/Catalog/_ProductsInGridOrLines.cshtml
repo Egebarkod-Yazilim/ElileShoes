@@ -23,7 +23,7 @@
                 @foreach (var product in Model.Products)
                 {
                     <div class="item-box">
-                        @await Html.PartialAsync(string.Equals(actionName, "Search", StringComparison.OrdinalIgnoreCase) || string.Equals(actionName, "SearchProducts", StringComparison.OrdinalIgnoreCase) ? "_ProductBoxSizeResults" : "_ProductBoxDYSHOESCatalog", product)
+                        @await Html.PartialAsync(string.Equals(actionName, "Search", StringComparison.OrdinalIgnoreCase) || string.Equals(actionName, "SearchProducts", StringComparison.OrdinalIgnoreCase) ? "_ProductBoxSizeResults" : "_ProductBox", product)
                     </div>
                 }
             </div>
@@ -36,7 +36,7 @@
                 @foreach (var product in Model.Products)
                 {
                     <div class="item-box">
-                        @await Html.PartialAsync("_ProductBoxDYSHOESCatalog", product)
+                        @await Html.PartialAsync("_ProductBox", product)
                     </div>
                 }
             </div>

@@ -86,7 +86,8 @@
                             <div class="card-body">
                                 <div class="form-check mb-2"><input asp-for="SyncName" class="form-check-input" /><label asp-for="SyncName" class="form-check-label">Ürün adını güncelle</label></div>
                                 <div class="form-check mb-2"><input asp-for="SyncDescriptions" class="form-check-input" /><label asp-for="SyncDescriptions" class="form-check-label">Açıklamayı güncelle</label></div>
-                                <div class="form-check mb-2"><input asp-for="SyncPrice" class="form-check-input" /><label asp-for="SyncPrice" class="form-check-label">Satış ve eski (liste) fiyatını güncelle</label></div>
+                                <div class="form-check mb-2"><input asp-for="SyncPrice" class="form-check-input" /><label asp-for="SyncPrice" class="form-check-label">Satış ve eski (liste) fiyatını TL olarak güncelle</label></div>
+                                <small class="form-text text-muted mb-2">Türkiye vitrini fiyatı yazılır. Her varyantın kendi TL fiyatı kombinasyona basılır. Fiyat açıkça USD/EUR gelirse TCMB satış kuru ile TL'ye çevrilir; TL gelen tutar tekrar kurla çarpılmaz.</small>
                                 <div class="form-check mb-2"><input asp-for="SyncStock" class="form-check-input" /><label asp-for="SyncStock" class="form-check-label">Stok miktarını güncelle</label></div>
                                 <div class="form-check mb-2"><input asp-for="SyncVatRate" class="form-check-input" /><label asp-for="SyncVatRate" class="form-check-label">KDV oranını vergi kategorisine aktar ("KDV %10" gibi)</label></div>
                                 <div class="form-check"><input asp-for="PublishNewProducts" class="form-check-input" /><label asp-for="PublishNewProducts" class="form-check-label">Trendyol'da satışta olan yeni ürünleri yayında oluştur</label></div>
