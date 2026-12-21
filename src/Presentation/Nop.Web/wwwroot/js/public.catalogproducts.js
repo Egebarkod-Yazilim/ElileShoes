@@ -47,7 +47,10 @@
         data: postData,
         success: function (response) {
           $('.products-wrapper').html(response);
-          $('html, body').animate({ scrollTop: $('.center-2 .page').offset().top }, 'slow');
+          var anchor = $('.products-wrapper').first();
+          if (anchor.length && anchor.offset()) {
+            $('html, body').animate({ scrollTop: Math.max(anchor.offset().top - 24, 0) }, 'slow');
+          }
           $(self).trigger({ type: "loaded" });
         },
         error: function () {

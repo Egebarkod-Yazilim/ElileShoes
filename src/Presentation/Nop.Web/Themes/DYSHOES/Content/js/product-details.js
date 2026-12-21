@@ -181,30 +181,49 @@
     var first = gallery.querySelector('.DYSHOES-pdp-thumb');
     if (first) first.classList.add('is-active');
 
-    if (window.jQuery && links.length && jQuery.fn.magnificPopup) {
-      jQuery(links).magnificPopup({
-        type: 'image',
-        gallery: { enabled: links.length > 1 },
-        closeOnContentClick: true
-      });
-    }
-
-    var zoom = gallery.querySelector('[data-dyshoes-zoom]');
-    if (zoom) {
-      zoom.addEventListener('click', function () {
-        var full = main && main.getAttribute('data-fullsize');
-        var match = null;
-        links.forEach(function (link) {
-          if (!match && link.getAttribute('href') === full) match = link;
-        });
-        if (match && window.jQuery) jQuery(match).magnificPopup('open');
-        else if (match) match.click();
-      });
-    }
-
     function pictureIdList(value) {
       return (value || '').split(',').map(function (id) { return parseInt(id, 10); }).filter(function (id) { return id > 0; });
     }
+
+    function currentColorIds() {
+      var selected = document.querySelector('.DYSHOES-pdp-color-chips input:checked');
+      return selected ? pictureIdList(selected.getAttribute('data-color-pictures')) : [];
+    }
+
+    function zoomLinksForColor() {
+      var ids = currentColorIds();
+      var matched = [];
+      links.forEach(function (link) {
+        var id = parseInt(link.getAttribute('data-pictureid'), 10);
+        if (!ids.length || ids.indexOf(id) >= 0) matched.push(link);
+      });
+      return matched.length ? matched : Array.prototype.slice.call(links);
+    }
+
+    function openZoom() {
+      var items = zoomLinksForColor();
+      if (!items.length) return;
+      var full = main && (main.getAttribute('data-fullsize') || main.getAttribute('src'));
+      var index = 0;
+      items.forEach(function (link, i) {
+        if (link.getAttribute('href') === full) index = i;
+      });
+      if (!(window.jQuery && jQuery.magnificPopup)) {
+        window.open(items[index].getAttribute('href'), '_blank');
+        return;
+      }
+      jQuery.magnificPopup.open({
+        items: items.map(function (link) {
+          return { src: link.getAttribute('href'), title: link.getAttribute('title') || '' };
+        }),
+        type: 'image',
+        gallery: { enabled: items.length > 1 },
+        closeOnContentClick: false
+      }, index);
+    }
+
+    var zoom = gallery.querySelector('[data-dyshoes-zoom]');
+    if (zoom) zoom.addEventListener('click', openZoom);
 
     function showPictures(ids) {
       if (!ids.length) return false;
@@ -231,6 +250,12 @@
       return true;
     }
 
+    function applyCheckedColor() {
+      var selected = document.querySelector('.DYSHOES-pdp-color-chips input:checked');
+      if (!selected) return;
+      showPictures(pictureIdList(selected.getAttribute('data-color-pictures')));
+    }
+
     document.addEventListener('change', function (event) {
       var input = event.target.closest('.DYSHOES-pdp-color-chips input');
       if (!input) return;
@@ -240,6 +265,8 @@
       var thumb = gallery.querySelector('.DYSHOES-pdp-thumb[data-pictureid="' + pictureId + '"]');
       if (thumb) activate(thumb);
     });
+
+    applyCheckedColor();
   }
 
   document.addEventListener('DOMContentLoaded', function () {

@@ -1,14 +1,14 @@
-.html-login-page body, .html-registration-page body { background: #f7f5f1; }
+.html-login-page body, .html-registration-page body { background: #fff; }
 .html-login-page .master-wrapper-content,
 .html-registration-page .master-wrapper-content { padding: 54px 24px 72px; }
-.login-page, .registration-page { max-width: 1080px; margin: 0 auto; color: #38332f; }
+.login-page, .registration-page { max-width: 1080px; margin: 0 auto; color: #141414; font-family: "Manrope", "Segoe UI", sans-serif; }
 .login-page .page-title, .registration-page .page-title { border: 0; text-align: center; margin: 0 0 36px; padding: 0; }
-.DYSHOES-auth-eyebrow { display: block; font-size: 11px; letter-spacing: .25em; color: #746354; margin-bottom: 14px; }
-.login-page .page-title h1, .registration-page .page-title h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 500; line-height: 1.2; }
+.DYSHOES-auth-eyebrow { display: block; font-size: 11px; letter-spacing: .16em; color: #735A23; margin-bottom: 14px; }
+.login-page .page-title h1, .registration-page .page-title h1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(28px, 4vw, 40px); font-weight: 500; line-height: 1.15; color: #141414; }
 .DYSHOES-auth-intro { margin: 14px 0 0; color: #70675f; font-size: 14px; }
 .login-page .customer-blocks { display: grid; grid-template-columns: .85fr 1.15fr; gap: 24px; margin: 0; }
-.login-page .new-wrapper, .login-page .returning-wrapper { float: none; width: auto; margin: 0; padding: 36px; border: 1px solid #e2dbd3; border-radius: 18px; background: #fff; text-align: left; }
-.login-page .new-wrapper { background: #eae3da; color: #38332f; display: flex; flex-direction: column; justify-content: center; }
+.login-page .new-wrapper, .login-page .returning-wrapper { float: none; width: auto; margin: 0; padding: 36px; border: 1px solid #EAE7E1; border-radius: 3px; background: #fff; text-align: left; }
+.login-page .new-wrapper { background: #fff; color: #141414; display: flex; flex-direction: column; justify-content: center; }
 .login-page .customer-blocks .title { background: none; border: 0; padding: 0; margin: 0 0 24px; font-size: 26px; font-weight: 500; text-align: left; }
 .login-page .new-wrapper .title { color: #38332f; }
 .login-page .new-wrapper .text { padding: 0; background: none; min-height: 0; color: #62574d; font-size: 14px; line-height: 1.9; }
@@ -16,17 +16,17 @@
 .login-page .customer-blocks .form-fields { padding: 0; background: none; border: 0; }
 .login-page .buttons { padding: 0; margin: 24px 0 0; background: none; text-align: left; }
 .login-page .inputs, .registration-page .inputs { margin: 0 0 20px; text-align: left; white-space: normal; }
-.login-page .inputs > label, .registration-page .inputs > label { display: block; width: auto; margin: 0 0 8px; text-align: left; font-size: 13px; color: #5c5148; }
+.login-page .inputs > label, .registration-page .inputs > label { display: block; width: auto; margin: 0 0 8px; text-align: left; font-size: 13px; color: #625E58; font-family: "Manrope", "Segoe UI", sans-serif; }
 .login-page .inputs input:not([type=checkbox]):not([type=radio]),
 .registration-page .inputs input:not([type=checkbox]):not([type=radio]),
-.registration-page .inputs select { width: 100%; max-width: 100%; height: 48px; padding: 0 14px; border: 1px solid #cfc5ba; border-radius: 9px; background: #fff; color: #38332f; box-sizing: border-box; }
+.registration-page .inputs select { width: 100%; max-width: 100%; height: 48px; padding: 0 14px; border: 1px solid #EAE7E1; border-radius: 3px; background: #fff; color: #141414; box-sizing: border-box; font-family: "Manrope", "Segoe UI", sans-serif; }
 .login-page .login-password { display: block; width: 100%; }
 .login-page .inputs input:not([type=checkbox]):not([type=radio]):focus,
 .registration-page .inputs input:not([type=checkbox]):not([type=radio]):focus,
 .registration-page .inputs select:focus {
   outline: none;
-  border-color: #84705e;
-  box-shadow: inset 0 0 0 1px #84705e;
+  border-color: #141414;
+  box-shadow: inset 0 0 0 1px #141414;
 }
 .login-page input[type=checkbox]:focus-visible,
 .registration-page input[type=checkbox]:focus-visible,
@@ -34,12 +34,12 @@
 .login-page .inputs.reversed { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .login-page .inputs.reversed label { display: inline; margin: 0; }
 .login-page .forgot-password { margin-left: auto; font-size: 12px; }
-.login-page .button-1, .registration-page .button-1 { min-height: 48px; padding: 12px 28px; border: 0; border-radius: 9px; background: #655345 !important; border-color: #655345 !important; color: #fff !important; font-size: 13px; letter-spacing: .04em; cursor: pointer; }
-.login-page .new-wrapper .button-1 { background: transparent !important; border: 1px solid #796757 !important; color: #514337 !important; }
+.login-page .button-1, .registration-page .button-1 { min-height: 48px; padding: 12px 28px; border: 0; border-radius: 3px; background: var(--elile-midnight, #29211b) !important; border-color: var(--elile-midnight, #29211b) !important; color: #fff !important; font-family: "Manrope", "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .08em; cursor: pointer; }
+.login-page .new-wrapper .button-1 { background: #fff !important; border: 1px solid var(--elile-midnight, #29211b) !important; color: var(--elile-midnight, #29211b) !important; }
 .login-page .login-button { width: 100%; }
-.login-page .button-1:hover, .registration-page .button-1:hover { background: #4f4035 !important; border-color: #4f4035 !important; color: #fff !important; }
+.login-page .button-1:hover, .registration-page .button-1:hover { background: #F4D66B !important; border-color: #141414 !important; color: #141414 !important; }
 .registration-page { max-width: 760px; }
-.registration-page .page-body { padding: 32px; border: 1px solid #e2dbd3; border-radius: 18px; background: #fff; }
+.registration-page .page-body { padding: 32px; border: 1px solid #EAE7E1; border-radius: 3px; background: #fff; }
 .registration-page .fieldset { margin: 0 0 28px; }
 .registration-page .fieldset .title { margin: 0 0 20px; padding: 0 0 12px; border-bottom: 1px solid #ece5dc; background: none; text-align: left; font-size: 21px; font-weight: 500; }
 .registration-page .form-fields { border: 0; padding: 0; background: none; }
@@ -57,8 +57,8 @@
   .login-page .forgot-password { margin-left: 0; }
 }
 
-.login-page .new-wrapper .button-1:hover { background: #655345 !important; color: #fff !important; }
-.login-page .forgot-password a { color: #655345; text-decoration: underline; text-underline-offset: 3px; }
+.login-page .new-wrapper .button-1:hover { background: var(--elile-midnight, #29211b) !important; color: #fff !important; }
+.login-page .forgot-password a { color: #735A23; text-decoration: underline; text-underline-offset: 3px; }
 .login-page .new-wrapper .title { border-bottom: 0; }
 .login-page .returning-wrapper, .registration-page .page-body { box-shadow: 0 8px 28px rgba(56, 51, 47, .04); }
-.login-page input[type=checkbox], .registration-page input[type=checkbox], .registration-page input[type=radio] { accent-color: #655345; }
+.login-page input[type=checkbox], .registration-page input[type=checkbox], .registration-page input[type=radio] { accent-color: #141414; }

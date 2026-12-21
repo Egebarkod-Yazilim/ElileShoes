@@ -95,7 +95,7 @@
             @foreach (var group in new[] { (Title: "NUMARA", Key: "sizes", Options: Model.SizeFilters), (Title: "RENK", Key: "colors", Options: Model.ColorFilters) })
             {
                 if (group.Options.Count == 0) { continue; }
-                <details class="DYSHOES-filter-section" open="@(group.Options.Any(o => o.Selected) ? "open" : null)">
+                <details class="DYSHOES-filter-section" open>
                     <summary class="DYSHOES-filter-section-summary">
                         <span>@group.Title</span><span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
                     </summary>
@@ -115,13 +115,27 @@
             }
             @if (hasPrice)
             {
-                <details class="DYSHOES-filter-section">
+                var priceMin = (int)Math.Floor(Model.PriceRangeFilter.AvailablePriceRange?.From ?? 0);
+                var priceMax = (int)Math.Ceiling(Model.PriceRangeFilter.AvailablePriceRange?.To ?? 0);
+                var priceFrom = (int)Math.Floor(Model.PriceRangeFilter.SelectedPriceRange?.From ?? priceMin);
+                var priceTo = (int)Math.Ceiling(Model.PriceRangeFilter.SelectedPriceRange?.To ?? priceMax);
+                <details class="DYSHOES-filter-section" open>
                     <summary class="DYSHOES-filter-section-summary">
                         <span>FİYAT ARALIĞI</span>
                         <span class="DYSHOES-filter-section-plus" aria-hidden="true"></span>
                     </summary>
                     <div class="DYSHOES-filter-section-content">
-                        @await Html.PartialAsync("_FilterPriceBox", Model.PriceRangeFilter)
+                        <div class="DYSHOES-price-fields">
+                            <label class="DYSHOES-price-field">
+                                <span>En düşük</span>
+                                <input type="number" inputmode="numeric" data-DYSHOES-price-min min="@priceMin" max="@priceMax" value="@priceFrom" />
+                            </label>
+                            <label class="DYSHOES-price-field">
+                                <span>En yüksek</span>
+                                <input type="number" inputmode="numeric" data-DYSHOES-price-max min="@priceMin" max="@priceMax" value="@priceTo" />
+                            </label>
+                        </div>
+                        <p class="DYSHOES-price-hint">Tutarı yazıp Kaydet’e basın. Liste bu aralıktaki ürünleri gösterir.</p>
                     </div>
                 </details>
             }
@@ -208,13 +222,10 @@
             }
             $('[data-DYSHOES-sort-option]').prop('checked', false);
             $('[data-variant-filter]').prop('checked', false);
-            var $price = $('#price-range-slider');
-            if ($price.hasClass('ui-slider')) {
-                var min = $price.slider('option', 'min');
-                var max = $price.slider('option', 'max');
-                $price.slider('values', [min, max]);
-                if (typeof setSelectedPriceRange === 'function') setSelectedPriceRange(min, max);
-            }
+            var $priceMin = $('[data-DYSHOES-price-min]');
+            var $priceMax = $('[data-DYSHOES-price-max]');
+            if ($priceMin.length) $priceMin.val($priceMin.attr('min'));
+            if ($priceMax.length) $priceMax.val($priceMax.attr('max'));
 
 
             CatalogProducts.getProducts();
@@ -239,6 +250,12 @@
                     e.payload.urlBuilder.addParameter(key + '[' + index + ']', value);
                 });
             });
+
+            var minPrice = $('[data-DYSHOES-price-min]').val();
+            var maxPrice = $('[data-DYSHOES-price-max]').val();
+            if (minPrice !== '' && minPrice != null && maxPrice !== '' && maxPrice != null) {
+                e.payload.urlBuilder.addParameter('price', minPrice + '-' + maxPrice);
+            }
         });
 
     });

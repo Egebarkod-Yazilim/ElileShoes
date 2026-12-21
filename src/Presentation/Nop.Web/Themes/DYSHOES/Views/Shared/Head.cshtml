@@ -13,8 +13,8 @@
     // Non-blocking fonts with optional display to reduce CLS from late font swaps.
     NopHtml.AddHeadCustomParts("<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">");
     NopHtml.AddHeadCustomParts("<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>");
-    NopHtml.AddHeadCustomParts("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=optional\" media=\"print\" onload=\"this.media='all'\">");
-    NopHtml.AddHeadCustomParts("<noscript><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=optional\"></noscript>");
+    NopHtml.AddHeadCustomParts("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap\" media=\"print\" onload=\"this.media='all'\">");
+    NopHtml.AddHeadCustomParts("<noscript><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap\"></noscript>");
 
     // AppendCssFileParts inserts at the front: last call = first in HTML.
     var controllerName = ViewContext.RouteData.Values["controller"]?.ToString();

@@ -22,9 +22,11 @@ public partial class ProductService
                     join mapping in _productAttributeMappingRepository.Table on value.ProductAttributeMappingId equals mapping.Id
                     join attribute in _shoeSizeAttributeRepository.Table on mapping.ProductAttributeId equals attribute.Id
                     join product in products on mapping.ProductId equals product.Id
+                    let name = attribute.Name.ToLower()
                     where colors
-                        ? attribute.Name == "Renk" || attribute.Name == "Korgün Renk" || attribute.Name == "Color" || attribute.Name == "Colour"
-                        : attribute.Name == "Beden" || attribute.Name == "Korgün Beden" || attribute.Name == "Numara" || attribute.Name == "Size"
+                        ? (name.Contains("renk") || name.Contains("color") || name.Contains("colour"))
+                          && !name.Contains("beden") && !name.Contains("numara") && !name.Contains("size") && !name.Contains("ebat")
+                        : name.Contains("beden") || name.Contains("numara") || name.Contains("size") || name.Contains("ebat") || name.Contains("ölçü") || name.Contains("olcu")
                     select value;
         return await query.ToListAsync();
     }

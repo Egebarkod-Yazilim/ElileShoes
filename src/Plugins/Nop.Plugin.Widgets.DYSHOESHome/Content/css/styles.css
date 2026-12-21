@@ -3,8 +3,8 @@
   overflow: hidden;
   min-height: 2rem;
   padding: 0.5rem 0;
-  background: var(--DYSHOES-announce-bg, #f3f3f3);
-  color: var(--DYSHOES-announce-fg, #111);
+  background: var(--DYSHOES-announce-bg, #ffffff);
+  color: var(--DYSHOES-announce-fg, #141414);
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -38,7 +38,7 @@
 .DYSHOES-announcement-sep {
   opacity: 0.85;
   font-size: 0.45rem;
-  color: #8a6a3d; /* darker gold for contrast */
+  color: #C6A227;
 }
 
 @keyframes DYSHOES-marquee {
@@ -75,15 +75,15 @@
 }
 
 .DYSHOES-section-title {
-  font-family: "Cormorant Garamond", "Instrument Serif", Georgia, serif;
-  font-size: clamp(0.95rem, 1.9vw, 1.25rem);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
   font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
   text-align: center;
   margin: 0 0 0.45rem;
-  color: #161311;
+  color: #141414;
 }
 
 .DYSHOES-section-subtitle {

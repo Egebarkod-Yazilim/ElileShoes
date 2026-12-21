@@ -93,16 +93,21 @@
                                 response(data);
                             });
                         },
-                        appendTo: '.search-box',
+                        appendTo: 'body',
                         select: function(event, ui) {
                             $("#@searchBoxId").val(ui.item.label);
                             setLocation(ui.item.producturl);
                             return false;
                         },
-                        open: function(event, ui) {
+                        open: function() {
+                            var widget = $(this).autocomplete("widget");
+                            var box = document.querySelector(".DYSHOES-search-pill") || document.querySelector(".search-box");
+                            var minWidth = Math.min(360, window.innerWidth - 24);
+                            var width = box ? Math.max(box.getBoundingClientRect().width, minWidth) : minWidth;
+                            widget.outerWidth(Math.min(width, window.innerWidth - 24));
                             if (showLinkToResultSearch) {
                                 searchText = document.getElementById("@searchBoxId").value;
-                                $(".ui-autocomplete").append("<li class=\"ui-menu-item\" role=\"presentation\"><a href=\"/search?q=" + searchText + "\">@T("Search.SearchBox.SearchPageLink")</a></li>");
+                                $(".ui-autocomplete").append("<li class=\"ui-menu-item\" role=\"presentation\"><a class=\"DYSHOES-search-all\" href=\"/search?q=" + encodeURIComponent(searchText) + "\"><span>" + htmlEncode(searchText) + " için tüm sonuçlar</span></a></li>");
                             }
                         }
                     })
@@ -110,13 +115,14 @@
                         $(this).autocomplete('search', $(this).val());
                     })
                     .data("ui-autocomplete")._renderItem = function(ul, item) {
-                        var t = item.label;
+                        var t = htmlEncode(item.label);
                         showLinkToResultSearch = item.showlinktoresultsearch;
-                        t = htmlEncode(t);
-                        imageWidth = '@(Model.AutoCompleteSearchThumbPictureSize)';
+                        var picture = item.productpictureurl
+                            ? "<img src=\"" + String(item.productpictureurl).replace(/\"/g, "") + "\" alt=\"\">"
+                            : "";
                         return $("<li></li>")
                             .data("item.autocomplete", item)
-                                .append("<a>@(Model.ShowProductImagesInSearchAutoComplete ? Html.Raw("<img src='\" + item.productpictureurl + \"' width='\" + imageWidth + \"'>") : null)<span>" + t + "</span></a>")
+                            .append("<a class=\"DYSHOES-search-hit\">" + picture + "<span>" + t + "</span></a>")
                             .appendTo(ul);
                     };
                 });

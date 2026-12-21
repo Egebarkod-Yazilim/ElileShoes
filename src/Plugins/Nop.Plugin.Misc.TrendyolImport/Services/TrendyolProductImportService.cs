@@ -489,7 +489,7 @@ public sealed class TrendyolProductImportService
                 mapping.IsRequired = isRequired;
                 await _productAttributeService.UpdateProductAttributeMappingAsync(mapping);
             }
-            var values = await GetOrCreateValuesAsync(mapping, variants.Select(item => GetVariantValue(item, attributeName)));
+            var values = await GetOrCreateValuesAsync(mapping, variants.Select(item => GetVariantValue(item, attributeName)), IsColorName(attributeName));
             attributeSlots.Add((attributeName, mapping, values));
         }
 
@@ -620,7 +620,12 @@ public sealed class TrendyolProductImportService
         return mapping;
     }
 
-    private async Task<Dictionary<string, ProductAttributeValue>> GetOrCreateValuesAsync(ProductAttributeMapping mapping, IEnumerable<string> values)
+    private static bool IsColorName(string attributeName) =>
+        attributeName.Contains("renk", StringComparison.OrdinalIgnoreCase)
+        || attributeName.Contains("color", StringComparison.OrdinalIgnoreCase)
+        || attributeName.Contains("colour", StringComparison.OrdinalIgnoreCase);
+
+    private async Task<Dictionary<string, ProductAttributeValue>> GetOrCreateValuesAsync(ProductAttributeMapping mapping, IEnumerable<string> values, bool isColor)
     {
         var existing = await _productAttributeService.GetProductAttributeValuesAsync(mapping.Id);
         var result = existing
@@ -637,13 +642,22 @@ public sealed class TrendyolProductImportService
 
         foreach (var name in ordered)
         {
-            if (result.ContainsKey(name))
+            var hex = isColor ? ElileColorPalette.HexFor(name) : null;
+            if (result.TryGetValue(name, out var current))
+            {
+                if (isColor && !string.Equals(current.ColorSquaresRgb, hex, StringComparison.OrdinalIgnoreCase))
+                {
+                    current.ColorSquaresRgb = hex;
+                    await _productAttributeService.UpdateProductAttributeValueAsync(current);
+                }
                 continue;
+            }
             var value = new ProductAttributeValue
             {
                 ProductAttributeMappingId = mapping.Id,
                 AttributeValueType = AttributeValueType.Simple,
                 Name = name,
+                ColorSquaresRgb = hex,
                 DisplayOrder = result.Count
             };
             await _productAttributeService.InsertProductAttributeValueAsync(value);

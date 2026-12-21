@@ -398,7 +398,7 @@ public partial class CatalogController : BasePublicController
 
         var showLinkToResultSearch = _catalogSettings.ShowLinkToAllResultInSearchAutoComplete && (products.TotalCount > productNumber);
 
-        var models = (await _productModelFactory.PrepareProductOverviewModelsAsync(products, false, _catalogSettings.ShowProductImagesInSearchAutoComplete, _mediaSettings.AutoCompleteSearchThumbPictureSize)).ToList();
+        var models = (await _productModelFactory.PrepareProductOverviewModelsAsync(products, false, true, 160)).ToList();
         var result = (from p in models
                 select new
                 {

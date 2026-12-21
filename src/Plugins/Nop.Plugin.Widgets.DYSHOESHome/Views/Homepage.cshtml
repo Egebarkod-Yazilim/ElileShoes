@@ -43,7 +43,7 @@
                         var hasVideo = !string.IsNullOrWhiteSpace(banner.VideoUrl);
                         var hasImage = !string.IsNullOrWhiteSpace(desktopSrc) || !string.IsNullOrWhiteSpace(mobileSrc);
                         <div class="swiper-slide">
-                            <a class="DYSHOES-hero-slide @(hasMobile ? "has-mobile-picture" : null) @(hasVideo ? "has-video" : null) @(hasImage ? "has-image" : null)" href="@href" @(href == "#" ? "aria-disabled=true" : null)>
+                            <a class="DYSHOES-hero-slide @(hasMobile ? "has-mobile-picture" : null) @(hasVideo ? "has-video" : null) @(hasImage ? "has-image" : null)" href="@href" aria-label="@(string.IsNullOrWhiteSpace(banner.Title) ? "Elile Shoes" : banner.Title)" @(href == "#" ? "aria-disabled=true" : null)>
                                 @if (hasImage)
                                 {
                                     @* Single responsive image — avoids double download / CLS. *@

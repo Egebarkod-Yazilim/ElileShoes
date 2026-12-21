@@ -931,7 +931,8 @@ public partial class ProductService : IProductService
             var sizeProducts = from value in _shoeSizeValueRepository.Table
                 join mapping in _productAttributeMappingRepository.Table on value.ProductAttributeMappingId equals mapping.Id
                 join attribute in _shoeSizeAttributeRepository.Table on mapping.ProductAttributeId equals attribute.Id
-                where (attribute.Name == "Beden" || attribute.Name == "Korgün Beden" || attribute.Name == "Numara" || attribute.Name == "Size") && sizes.Contains(value.Name)
+                let name = attribute.Name.ToLower()
+                where (name.Contains("beden") || name.Contains("numara") || name.Contains("size") || name.Contains("ebat") || name.Contains("ölçü") || name.Contains("olcu")) && sizes.Contains(value.Name)
                 select mapping.ProductId;
             productsQuery = productsQuery.Where(p => sizeProducts.Contains(p.Id));
         }
@@ -940,7 +941,10 @@ public partial class ProductService : IProductService
             var colorProducts = from value in _shoeSizeValueRepository.Table
                 join mapping in _productAttributeMappingRepository.Table on value.ProductAttributeMappingId equals mapping.Id
                 join attribute in _shoeSizeAttributeRepository.Table on mapping.ProductAttributeId equals attribute.Id
-                where (attribute.Name == "Renk" || attribute.Name == "Korgün Renk" || attribute.Name == "Color" || attribute.Name == "Colour") && colors.Contains(value.Name)
+                let name = attribute.Name.ToLower()
+                where (name.Contains("renk") || name.Contains("color") || name.Contains("colour"))
+                      && !name.Contains("beden") && !name.Contains("numara") && !name.Contains("size") && !name.Contains("ebat")
+                      && colors.Contains(value.Name)
                 select mapping.ProductId;
             productsQuery = productsQuery.Where(p => colorProducts.Contains(p.Id));
         }

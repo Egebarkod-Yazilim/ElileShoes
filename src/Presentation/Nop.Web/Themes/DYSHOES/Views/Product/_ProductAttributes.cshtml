@@ -8,12 +8,10 @@
 @inject IDownloadService downloadService
 @inject IProductAttributeService productAttributeService
 @inject IProductAttributeParser productAttributeParser
-@inject IPictureService pictureService
 @inject CatalogSettings catalogSettings
 @if (Model.ProductAttributes.Count > 0)
 {
     var colorPictureIds = new Dictionary<int, List<int>>();
-    var colorSwatchUrls = new Dictionary<int, string>();
     var hasColorAttribute = Model.ProductAttributes.Any(attribute =>
         System.Text.RegularExpressions.Regex.IsMatch($"{attribute.Name} {attribute.TextPrompt}", @"renk|color|colour",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant));
@@ -39,15 +37,6 @@
                         pictureIds.Add(combinationPicture.PictureId);
                 }
             }
-        }
-        foreach (var pair in colorPictureIds)
-        {
-            var picture = await pictureService.GetPictureByIdAsync(pair.Value[0]);
-            if (picture == null)
-                continue;
-            var (url, _) = await pictureService.GetPictureUrlAsync(picture, 180);
-            if (!string.IsNullOrEmpty(url))
-                colorSwatchUrls[pair.Key] = url;
         }
     }
     <div class="attributes">
@@ -96,22 +85,27 @@
                                             attributeValue.Name :
                                             T("Products.ProductAttributes.PriceAdjustment", attributeValue.Name, attributeValue.PriceAdjustment,
                                                 attributeValue.CustomerEntersQty ? T("Products.ProductAttributes.PriceAdjustment.PerItem").Text : string.Empty).Text;
-                                        <li data-attr-value="@attributeValue.Id">
-                                            @{
-                                                colorPictureIds.TryGetValue(attributeValue.Id, out var valuePictureIds);
-                                                colorSwatchUrls.TryGetValue(attributeValue.Id, out var swatchUrl);
-                                                var colorPictureList = valuePictureIds ?? new List<int>();
-                                                if (attributeValue.PictureId > 0 && !colorPictureList.Contains(attributeValue.PictureId))
-                                                    colorPictureList.Insert(0, attributeValue.PictureId);
-                                            }
-                                            <input id="@(controlId)_@(attributeValue.Id)" type="radio" name="@(controlId)" value="@attributeValue.Id" checked="@attributeValue.IsPreSelected"
+                                        colorPictureIds.TryGetValue(attributeValue.Id, out var valuePictureIds);
+                                        var colorPictureList = valuePictureIds ?? new List<int>();
+                                        var requestedColor = Context.Request.Query["color"].ToString();
+                                        var colorSelected = colorLike && !string.IsNullOrWhiteSpace(requestedColor)
+                                            && string.Equals(attributeValue.Name?.Trim(), requestedColor.Trim(), StringComparison.CurrentCultureIgnoreCase);
+                                        var swatchHex = colorLike
+                                            ? (!string.IsNullOrWhiteSpace(attributeValue.ColorSquaresRgb) && (attributeValue.ColorSquaresRgb.StartsWith("#") || attributeValue.ColorSquaresRgb.StartsWith("hsl"))
+                                                ? attributeValue.ColorSquaresRgb
+                                                : ElileColorPalette.HexFor(attributeValue.Name))
+                                            : null;
+                                        if (attributeValue.PictureId > 0 && !colorPictureList.Contains(attributeValue.PictureId))
+                                            colorPictureList.Insert(0, attributeValue.PictureId);
+                                        <li data-attr-value="@attributeValue.Id" style="@(colorLike ? $"--c:{swatchHex}" : null)">
+                                            <input id="@(controlId)_@(attributeValue.Id)" type="radio" name="@(controlId)" value="@attributeValue.Id" checked="@(colorLike ? (string.IsNullOrWhiteSpace(requestedColor) ? attributeValue.IsPreSelected : colorSelected) : attributeValue.IsPreSelected)"
                                                    data-pictureid="@(colorLike ? colorPictureList.FirstOrDefault() : attributeValue.PictureId)"
                                                    data-color-pictures="@(colorLike ? string.Join(",", colorPictureList) : null)"
                                                    @(attribute.Values.Any(value => value.CustomerEntersQty) ? Html.Raw($"onclick=\"showHideRadioQuantity('{controlId}')\"") : null) />
                                             <label for="@(controlId)_@(attributeValue.Id)">
-                                                @if (colorLike && !string.IsNullOrEmpty(swatchUrl))
+                                                @if (colorLike)
                                                 {
-                                                    <span class="DYSHOES-color-photo"><img src="@swatchUrl" alt="" /></span>
+                                                    <span class="DYSHOES-color-dot" style="--c:@swatchHex"></span>
                                                     <span class="DYSHOES-color-name">@attributeValue.Name</span>
                                                 }
                                                 else

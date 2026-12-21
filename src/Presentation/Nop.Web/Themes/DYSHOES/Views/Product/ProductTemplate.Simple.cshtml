@@ -84,8 +84,6 @@
                             }
                             @await Html.PartialAsync("_ProductPrice", Model.ProductPrice, dataDictPrice)
 
-                            @await Html.PartialAsync("_DYSHOESProductLabels", Model)
-
                             @await Html.PartialAsync("_Discontinued", Model)
                             <div class="DYSHOES-pdp-purchase-meta">
                                 @await Html.PartialAsync("_DYSHOESProductColorOptions", Model)
@@ -117,6 +115,7 @@
                                 dataDictAddToCart.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
                                 @await Html.PartialAsync("_AddToCart", Model.AddToCart, dataDictAddToCart)
                             }
+                            @await Html.PartialAsync("_DYSHOESProductLabels", Model)
                             <div class="DYSHOES-pdp-buy-clear" aria-hidden="true"></div>
 
                             @await Html.PartialAsync("_DYSHOESProductAccordions", Model)

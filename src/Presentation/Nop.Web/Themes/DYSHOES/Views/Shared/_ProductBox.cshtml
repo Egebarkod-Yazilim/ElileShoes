@@ -21,7 +21,7 @@
         : (Model.ProductPrice.Price ?? string.Empty).Replace("$", "₺").Replace("USD", "TL");
 
     var cacheKey = staticCacheManager.PrepareKeyForDefaultCache(
-        new CacheKey("Elile.frame.colors-{0}-{1}"), Model.Id, webHelper.IsCurrentConnectionSecured());
+        new CacheKey("Elile.frame.colors.v2-{0}-{1}"), Model.Id, webHelper.IsCurrentConnectionSecured());
     var colorLines = await staticCacheManager.GetAsync(cacheKey, async () =>
     {
         var lines = new List<string>();
@@ -77,15 +77,11 @@
                 var picture = await pictureService.GetPictureByIdAsync(pictureId);
                 if (picture == null)
                     continue;
-                var (fullUrl, _) = await pictureService.GetPictureUrlAsync(picture);
+                var (fullUrl, _) = await pictureService.GetPictureUrlAsync(picture, 640);
                 if (string.IsNullOrEmpty(fullUrl))
                     continue;
                 urls.Add(fullUrl);
-                if (thumb == null)
-                {
-                    var (thumbUrl, _) = await pictureService.GetPictureUrlAsync(picture, 160);
-                    thumb = string.IsNullOrEmpty(thumbUrl) ? fullUrl : thumbUrl;
-                }
+                thumb ??= fullUrl;
             }
             if (urls.Count == 0 || string.IsNullOrEmpty(thumb))
                 continue;
@@ -101,50 +97,35 @@
         .ToList();
 
     var fallbackImages = (Model.PictureModels ?? new List<PictureModel>())
-        .Select(picture => !string.IsNullOrEmpty(picture.FullSizeImageUrl) ? picture.FullSizeImageUrl : picture.ImageUrl)
+        .Select(picture => !string.IsNullOrEmpty(picture.ImageUrl) ? picture.ImageUrl : picture.FullSizeImageUrl)
         .Where(url => !string.IsNullOrEmpty(url))
         .Take(6)
         .ToList();
-    var activeImages = colors.Count > 0
-        ? colors[0].Images.Split('|', StringSplitOptions.RemoveEmptyEntries).ToList()
-        : fallbackImages;
+    var shown = colors.FirstOrDefault();
+    var activeImages = shown == null
+        ? fallbackImages
+        : shown.Images.Split('|', StringSplitOptions.RemoveEmptyEntries).ToList();
     var primarySrc = activeImages.FirstOrDefault();
+    var productHref = shown == null ? productUrl : productUrl + "?color=" + Uri.EscapeDataString(shown.Label);
 }
 
 <article class="product-item DYSHOES-product-card DYSHOES-frame-card" data-productid="@Model.Id">
     @await Html.PartialAsync("_DYSHOESWishlistHeart", Model)
-    <a class="DYSHOES-frame-media" href="@productUrl" title="@Model.Name" data-images="@string.Join("|", activeImages)">
+    <a class="DYSHOES-frame-media" href="@productHref" title="@Model.Name" data-images="@string.Join("|", activeImages)">
         @if (!string.IsNullOrEmpty(primarySrc))
         {
             <img class="DYSHOES-frame-img is-active"
                  alt="@Model.Name"
                  src="@primarySrc"
-                 width="640"
-                 height="800"
+                 width="400"
+                 height="600"
+                 loading="lazy"
                  decoding="async" />
         }
     </a>
     <div class="DYSHOES-frame-body">
-        @if (colors.Count > 1)
-        {
-            <ul class="DYSHOES-frame-swatches" aria-label="Renk">
-                @for (var i = 0; i < colors.Count; i++)
-                {
-                    var color = colors[i];
-                    <li>
-                        <button type="button"
-                                class="DYSHOES-frame-swatch@(i == 0 ? " is-active" : null)"
-                                data-images="@color.Images"
-                                aria-label="@color.Label"
-                                title="@color.Label">
-                            <img src="@color.Thumb" alt="@color.Label" />
-                        </button>
-                    </li>
-                }
-            </ul>
-        }
         <h2 class="product-title DYSHOES-frame-title">
-            <a href="@productUrl">@Model.Name</a>
+            <a href="@productHref">@Model.Name</a>
         </h2>
         @if (!string.IsNullOrWhiteSpace(priceText))
         {
