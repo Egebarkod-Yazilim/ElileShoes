@@ -34,13 +34,13 @@ public class BankTransferPaymentInfoModel
         [
             new BankTransferAccountModel
             {
-                BankName = "Kuveyt Türk",
+                BankName = settings.FirstBankName,
                 AccountHolder = settings.KuveytTurkAccountHolder,
                 Iban = settings.KuveytTurkIban
             },
             new BankTransferAccountModel
             {
-                BankName = "DenizBank",
+                BankName = settings.SecondBankName,
                 AccountHolder = settings.DenizBankAccountHolder,
                 Iban = settings.DenizBankIban
             }

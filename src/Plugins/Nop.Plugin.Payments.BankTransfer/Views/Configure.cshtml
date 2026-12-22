@@ -1,6 +1,8 @@
 @model Nop.Plugin.Payments.BankTransfer.Models.ConfigurationModel
 @{
     Layout = "_ConfigurePlugin";
+    var firstBankTitle = string.IsNullOrWhiteSpace(Model.FirstBankName) ? "1. banka" : Model.FirstBankName;
+    var secondBankTitle = string.IsNullOrWhiteSpace(Model.SecondBankName) ? "2. banka" : Model.SecondBankName;
 }
 
 <form asp-controller="PaymentBankTransfer" asp-action="Configure" method="post">
@@ -10,30 +12,44 @@
                 <h3 class="card-title">Havale / EFT hesap bilgileri</h3>
             </div>
             <div class="card-body">
-                <p class="text-muted">Müşterilerin ödeme sırasında göreceği IBAN ve hesap sahibi bilgilerini buradan düzenleyebilirsiniz.</p>
+                <p class="text-muted">Müşterilerin göreceği banka adlarını, IBAN ve hesap sahibi bilgilerini buradan düzenleyebilirsiniz.</p>
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label" asp-for="KuveytTurkIban">Kuveyt Türk IBAN</label>
+                    <label class="col-md-3 col-form-label" asp-for="FirstBankName">1. banka adı</label>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="FirstBankName" />
+                        <span asp-validation-for="FirstBankName"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label" asp-for="KuveytTurkIban">@firstBankTitle IBAN</label>
                     <div class="col-md-9">
                         <nop-editor asp-for="KuveytTurkIban" />
                         <span asp-validation-for="KuveytTurkIban"></span>
                     </div>
                 </div>
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label" asp-for="KuveytTurkAccountHolder">Kuveyt Türk hesap sahibi</label>
+                    <label class="col-md-3 col-form-label" asp-for="KuveytTurkAccountHolder">@firstBankTitle hesap sahibi</label>
                     <div class="col-md-9">
                         <nop-editor asp-for="KuveytTurkAccountHolder" />
                         <span asp-validation-for="KuveytTurkAccountHolder"></span>
                     </div>
                 </div>
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label" asp-for="DenizBankIban">DenizBank IBAN</label>
+                    <label class="col-md-3 col-form-label" asp-for="SecondBankName">2. banka adı</label>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="SecondBankName" />
+                        <span asp-validation-for="SecondBankName"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label" asp-for="DenizBankIban">@secondBankTitle IBAN</label>
                     <div class="col-md-9">
                         <nop-editor asp-for="DenizBankIban" />
                         <span asp-validation-for="DenizBankIban"></span>
                     </div>
                 </div>
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label" asp-for="DenizBankAccountHolder">DenizBank hesap sahibi</label>
+                    <label class="col-md-3 col-form-label" asp-for="DenizBankAccountHolder">@secondBankTitle hesap sahibi</label>
                     <div class="col-md-9">
                         <nop-editor asp-for="DenizBankAccountHolder" />
                         <span asp-validation-for="DenizBankAccountHolder"></span>

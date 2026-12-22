@@ -59,7 +59,7 @@
         {
             <article class="bank-transfer-payment-info__account">
                 <div class="bank-transfer-payment-info__account-head">
-                    <span class="bank-transfer-payment-info__bank-mark" aria-hidden="true">@(account.BankName == "DenizBank" ? "DB" : "KT")</span>
+                    <span class="bank-transfer-payment-info__bank-mark" aria-hidden="true">@(string.Concat((account.BankName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[..1])).ToUpperInvariant())</span>
                     <h4>@account.BankName</h4>
                 </div>
                 <dl>

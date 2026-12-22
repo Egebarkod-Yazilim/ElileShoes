@@ -37,6 +37,8 @@ public class PaymentBankTransferController : BasePaymentController
         var settings = await _settingService.LoadSettingAsync<BankTransferPaymentSettings>();
         var model = new ConfigurationModel
         {
+            FirstBankName = settings.FirstBankName,
+            SecondBankName = settings.SecondBankName,
             KuveytTurkIban = settings.KuveytTurkIban,
             KuveytTurkAccountHolder = settings.KuveytTurkAccountHolder,
             DenizBankIban = settings.DenizBankIban,
@@ -54,6 +56,8 @@ public class PaymentBankTransferController : BasePaymentController
             return View("~/Plugins/Payments.BankTransfer/Views/Configure.cshtml", model);
 
         var settings = await _settingService.LoadSettingAsync<BankTransferPaymentSettings>();
+        settings.FirstBankName = model.FirstBankName.Trim();
+        settings.SecondBankName = model.SecondBankName.Trim();
         settings.KuveytTurkIban = model.KuveytTurkIban.Trim();
         settings.KuveytTurkAccountHolder = model.KuveytTurkAccountHolder.Trim();
         settings.DenizBankIban = model.DenizBankIban.Trim();
