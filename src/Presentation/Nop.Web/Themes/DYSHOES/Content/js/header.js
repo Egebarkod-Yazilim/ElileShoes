@@ -93,8 +93,19 @@
     }
   });
 
-  drawer.querySelectorAll("a.menu__link").forEach((link) => {
-    link.addEventListener("click", () => setDrawerOpen(false));
+  // Category links and the logo are also navigation links, not only .menu__link.
+  drawer.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a[href]");
+    if (!link || !drawer.contains(link)) return;
+    const href = link.getAttribute("href").trim();
+    if (!href || href === "#" || /^javascript:/i.test(href)) return;
+    setDrawerOpen(false);
+  });
+
+  // A page restored from browser history must not retain its navigation overlay.
+  window.addEventListener("pageshow", () => {
+    setDrawerOpen(false);
   });
 
   if (searchWrap && searchToggle) {
