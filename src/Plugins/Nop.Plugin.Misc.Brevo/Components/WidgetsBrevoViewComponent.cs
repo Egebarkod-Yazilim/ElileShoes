@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Core;
 using Nop.Services.Customers;
 using Nop.Web.Framework.Components;
@@ -61,7 +61,7 @@ public class WidgetsBrevoViewComponent : NopViewComponent
             .Replace(BrevoDefaults.TrackingScriptId, _brevoSettings.MarketingAutomationKey)
             .Replace(BrevoDefaults.TrackingScriptCustomerEmail, customerEmail);
 
-        return View("~/Plugins/Misc.Brevo/Views/PublicInfo.cshtml", trackingScript);
+        return await ViewAsync("~/Plugins/Misc.Brevo/Views/PublicInfo.cshtml", trackingScript);
     }
 
     #endregion

@@ -1,4 +1,4 @@
-﻿using Nop.Data;
+using Nop.Data;
 using Nop.Plugin.Payments.PayPalCommerce.Domain;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services;

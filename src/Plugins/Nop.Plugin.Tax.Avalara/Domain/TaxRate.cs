@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Tax.Avalara.Domain;
+namespace Nop.Plugin.Tax.Avalara.Domain;
 
 /// <summary>
 /// Represents a tax rate record

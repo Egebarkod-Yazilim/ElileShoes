@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Search.Lucene;
+namespace Nop.Plugin.Search.Lucene;
 
 /// <summary>
 /// Represents plugin constants

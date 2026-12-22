@@ -1,6 +1,7 @@
-﻿@model HeaderLinksModel
+@using Nop.Services.Helpers
+@model HeaderLinksModel
 @using Nop.Core.Domain.Customers
-@inject Nop.Core.IWebHelper webHelper
+@inject Nop.Services.Helpers.IWebHelper webHelper
 
 @{
     var returnUrl = Context.Request.Query.TryGetValue("returnUrl", out var url) && !StringValues.IsNullOrEmpty(url)
@@ -14,13 +15,17 @@
 
         @if (Model.IsAuthenticated)
         {
-            <li>
-                <a href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_INFO)" class="ico-account DYSHOES-icon-link" title="@T("Account.MyAccount")" aria-label="@T("Account.MyAccount")">
+            <li class="DYSHOES-account" data-account-dropdown>
+                <button type="button" class="ico-account DYSHOES-icon-link" title="@T("Account.MyAccount")" aria-label="@T("Account.MyAccount")" aria-expanded="false" aria-controls="DYSHOES-account-panel" data-account-toggle>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/>
                         <path d="M5 19c1.8-3.2 4.2-4.5 7-4.5s5.2 1.3 7 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                     </svg>
-                </a>
+                </button>
+                <div id="DYSHOES-account-panel" class="DYSHOES-account-panel" hidden>
+                    <a href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_INFO)">@T("Account.MyAccount")</a>
+                    <a href="@Url.RouteUrl(NopRouteNames.Standard.LOGOUT)">@T("Account.Logout")</a>
+                </div>
             </li>
         }
         else

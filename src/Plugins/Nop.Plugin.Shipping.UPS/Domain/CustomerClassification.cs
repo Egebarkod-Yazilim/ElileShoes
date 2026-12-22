@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Shipping.UPS.Domain;
+namespace Nop.Plugin.Shipping.UPS.Domain;
 
 /// <summary>
 /// Represents customer classification

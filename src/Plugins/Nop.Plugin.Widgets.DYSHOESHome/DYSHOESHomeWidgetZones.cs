@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Widgets.DYSHOESHome;
+namespace Nop.Plugin.Widgets.DYSHOESHome;
 
 /// <summary>
 /// Custom widget zone names used by the DYSHOES homepage.

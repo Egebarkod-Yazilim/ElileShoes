@@ -1,4 +1,4 @@
-﻿using Nop.Core;
+using Nop.Core;
 using Nop.Data;
 using Nop.Plugin.Tax.Avalara.Domain;
 

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Core;
 using Nop.Core.Domain.Customers;
 using Nop.Plugin.MultiFactorAuth.GoogleAuthenticator.Models;
@@ -119,6 +119,7 @@ public class GoogleAuthenticatorController : BasePluginController
     }
 
     [HttpPost]
+    [CheckPermission(StandardPermission.Configuration.MANAGE_MULTIFACTOR_AUTHENTICATION_METHODS)]
     public async Task<IActionResult> GoogleAuthenticatorDelete(GoogleAuthenticatorModel model)
     {
         if (!ModelState.IsValid)

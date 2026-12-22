@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using Nop.Core;
 using Nop.Core.Domain.Common;
 using Nop.Core.Domain.Localization;
@@ -9,6 +9,7 @@ using Nop.Services.Affiliates;
 using Nop.Services.Catalog;
 using Nop.Services.Common;
 using Nop.Services.Customers;
+using Nop.Services.Helpers;
 using Nop.Services.Localization;
 using Nop.Services.Messages;
 using Nop.Services.Orders;

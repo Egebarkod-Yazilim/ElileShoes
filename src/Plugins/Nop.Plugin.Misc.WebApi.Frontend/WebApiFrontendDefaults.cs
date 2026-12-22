@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.WebApi.Frontend;
+namespace Nop.Plugin.Misc.WebApi.Frontend;
 
 /// <summary>
 /// Represents plugin constants

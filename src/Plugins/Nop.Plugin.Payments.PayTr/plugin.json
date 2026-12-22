@@ -3,7 +3,9 @@
   "FriendlyName": "PayTR",
   "SystemName": "Payments.PayTr",
   "Version": "4.90.1",
-  "SupportedVersions": [ "4.90" ],
+  "SupportedVersions": [
+    "5.00"
+  ],
   "Author": "Inroen",
   "DisplayOrder": 1,
   "FileName": "Nop.Plugin.Payments.PayTr.dll",

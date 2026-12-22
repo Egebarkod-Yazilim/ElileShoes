@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.OmnibusDirective;
+namespace Nop.Plugin.Misc.OmnibusDirective;
 
 /// <summary>
 /// Represents plugin constants

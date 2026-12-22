@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Nop.Plugin.Pickup.PickupInStore.Models;
 using Nop.Services.Localization;
 using Nop.Web.Framework.Validators;

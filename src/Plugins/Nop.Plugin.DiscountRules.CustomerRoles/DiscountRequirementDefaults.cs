@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.DiscountRules.CustomerRoles;
+namespace Nop.Plugin.DiscountRules.CustomerRoles;
 
 /// <summary>
 /// Represents defaults for the discount requirement rule

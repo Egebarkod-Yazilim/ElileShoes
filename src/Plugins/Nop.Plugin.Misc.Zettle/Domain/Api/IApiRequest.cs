@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Zettle.Domain.Api;
+namespace Nop.Plugin.Misc.Zettle.Domain.Api;
 
 /// <summary>
 /// Represents request object

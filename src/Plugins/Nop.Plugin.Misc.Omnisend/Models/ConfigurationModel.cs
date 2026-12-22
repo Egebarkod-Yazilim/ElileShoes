@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Nop.Plugin.Misc.Omnisend.DTO;
 using Nop.Web.Framework.Models;
 using Nop.Web.Framework.Mvc.ModelBinding;
@@ -22,8 +22,6 @@ public record ConfigurationModel : BaseNopModel
     public bool BlockSyncContacts { get; set; }
 
     public bool BlockSyncProducts { get; set; }
-
-    public bool BlockSyncOrders { get; set; }
 
     public IList<BatchResponse> Batches { get; set; } = new List<BatchResponse>();
 

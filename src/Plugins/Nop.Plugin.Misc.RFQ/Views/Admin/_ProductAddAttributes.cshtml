@@ -1,4 +1,4 @@
-﻿@model IList<AddProductModel.ProductAttributeModel>
+@model IList<AddProductModel.ProductAttributeModel>
 
 @using Nop.Core.Domain.Catalog;
 @using Nop.Plugin.Misc.RFQ.Models.Admin
@@ -200,7 +200,6 @@
                                                             if (!string.IsNullOrEmpty(allowedFileExtensions))
                                                             {
                                                                 @Html.Raw("allowedExtensions: [" + allowedFileExtensions + "]")
-                                                                ;
                                                             }
                                                         }
                                                     }

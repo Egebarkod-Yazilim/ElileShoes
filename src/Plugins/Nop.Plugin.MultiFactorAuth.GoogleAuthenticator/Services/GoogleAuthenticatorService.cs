@@ -1,4 +1,4 @@
-﻿using Google.Authenticator;
+using Google.Authenticator;
 using Nop.Core;
 using Nop.Core.Caching;
 using Nop.Data;

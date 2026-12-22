@@ -1,4 +1,4 @@
-﻿using Nop.Core.Http;
+using Nop.Core.Http;
 using Nop.Services.Installation;
 using Nop.Web.Framework.Mvc.Routing;
 
@@ -59,6 +59,10 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: "DYSHOESSpinWheel",
             pattern: "cark/cevir",
             defaults: new { controller = "DYSHOESSpinWheel", action = "Spin" });
+
+        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_CART,
+            pattern: $"{lang}/customercart/",
+            defaults: new { controller = "ShoppingCart", action = "CustomerCart" });
 
         //estimate shipping (AJAX)
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.ESTIMATE_SHIPPING,
@@ -131,6 +135,14 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
             pattern: $"catalog/searchtermautocomplete",
             defaults: new { controller = "Catalog", action = "SearchTermAutoComplete" });
 
+        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.PRODUCT_SEARCH_HISTORY_AUTOCOMPLETE,
+            pattern: $"catalog/searchtermhistoryautocomplete",
+            defaults: new { controller = "Catalog", action = "SearchTermHistoryAutoComplete" });
+
+        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.DELETE_PRODUCT_SEARCH_TERMS,
+            pattern: $"catalog/deleteproductsearchterms",
+            defaults: new { controller = "Catalog", action = "DeleteProductSearchTermItems" });
+
         //change currency
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CHANGE_CURRENCY,
             pattern: $"{lang}/changecurrency/{{customercurrency:min(0)}}",
@@ -165,16 +177,6 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.General.BLOG,
             pattern: $"{lang}/blog",
             defaults: new { controller = "Blog", action = "List" });
-
-        //news
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.General.NEWS,
-            pattern: $"{lang}/news",
-            defaults: new { controller = "News", action = "List" });
-
-        //forum
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.General.BOARDS,
-            pattern: $"{lang}/boards",
-            defaults: new { controller = "Boards", action = "Index" });
 
         //compare products
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.General.COMPARE_PRODUCTS,
@@ -229,6 +231,11 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.ADD_WISHLIST,
             pattern: $"addcustomwishlist",
             defaults: new { controller = "ShoppingCart", action = "AddWishlist" });
+
+        // rename custom wishlist. (AJAX)
+        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.RENAME_WISHLIST,
+            pattern: $"renamecustomwishlist",
+            defaults: new { controller = "ShoppingCart", action = "RenameWishlist" });
 
         //comparing products (AJAX)
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.ADD_PRODUCT_TO_COMPARE,
@@ -338,6 +345,21 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
             pattern: $"{lang}/registerresult/{{resultId:min(0)}}",
             defaults: new { controller = "Customer", action = "RegisterResult" });
 
+        //otp phone verification page
+        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.OTP_PHONE_VERIFICATION,
+            pattern: $"{lang}/otpphoneverification/{{typeId:min(0)}}",
+            defaults: new { controller = "Customer", action = "OtpPhoneVerification" });
+
+        //send otp code to phone number (AJAX)
+        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.SEND_OTP,
+            pattern: $"sendotp",
+            defaults: new { controller = "Customer", action = "SendOtp" });
+
+        //otp code to phone number (AJAX)
+        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.COMMON_VERIFICATION_OTP,
+            pattern: $"commonverificationotp",
+            defaults: new { controller = "Customer", action = "CommonVerificationOtp" });
+
         //check username availability (AJAX)
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.CHECK_USERNAME_AVAILABILITY,
             pattern: $"customer/checkusernameavailability",
@@ -371,11 +393,6 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.BLOG_RSS,
             pattern: $"blog/rss/{{languageId:min(0)}}",
             defaults: new { controller = "Blog", action = "ListRss" });
-
-        //news RSS (file result)
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.NEWS_RSS,
-            pattern: $"news/rss/{{languageId:min(0)}}",
-            defaults: new { controller = "News", action = "ListRss" });
 
         //set review helpfulness (AJAX)
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.SET_PRODUCT_REVIEW_HELPFULNESS,
@@ -419,10 +436,6 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
             pattern: $"{lang}/customer/revalidateemail",
             defaults: new { controller = "Customer", action = "EmailRevalidation" });
 
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_FORUM_SUBSCRIPTIONS,
-            pattern: $"{lang}/boards/forumsubscriptions/{{pageNumber:int?}}",
-            defaults: new { controller = "Boards", action = "CustomerForumSubscriptions" });
-
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_ADDRESS_EDIT,
             pattern: $"{lang}/customer/addressedit/{{addressId:min(0)}}",
             defaults: new { controller = "Customer", action = "AddressEdit" });
@@ -456,6 +469,10 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.RETURN_REQUEST,
             pattern: $"{lang}/returnrequest/{{orderId:min(0)}}",
             defaults: new { controller = "ReturnRequest", action = "ReturnRequest" });
+
+        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.General.WITHDRAWAL_REQUEST_FORM,
+            pattern: $"{lang}/returnrequest/find",
+            defaults: new { controller = "ReturnRequest", action = "Find" });
 
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.RE_ORDER,
             pattern: $"{lang}/reorder/{{orderId:min(0)}}",
@@ -521,11 +538,6 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.MULTI_FACTOR_AUTHENTICATION_SETTINGS,
             pattern: $"{lang}/customer/multifactorauthentication",
             defaults: new { controller = "Customer", action = "MultiFactorAuthentication" });
-
-        //poll vote (AJAX)
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.POLL_VOTE,
-            pattern: $"poll/vote",
-            defaults: new { controller = "Poll", action = "Vote" });
 
         //comparing products
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.REMOVE_PRODUCT_FROM_COMPARE_LIST,
@@ -614,96 +626,6 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.UPLOAD_FILE_RETURN_REQUEST,
             pattern: $"uploadfilereturnrequest",
             defaults: new { controller = "ReturnRequest", action = "UploadFileReturnRequest" });
-
-        //forums
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.ACTIVE_DISCUSSIONS,
-            pattern: $"{lang}/boards/activediscussions",
-            defaults: new { controller = "Boards", action = "ActiveDiscussions" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.ACTIVE_DISCUSSIONS_PAGED,
-            pattern: $"{lang}/boards/activediscussions/page/{{pageNumber:int}}",
-            defaults: new { controller = "Boards", action = "ActiveDiscussions" });
-
-        //forums RSS (file result)
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.ACTIVE_DISCUSSIONS_RSS,
-            pattern: $"boards/activediscussionsrss",
-            defaults: new { controller = "Boards", action = "ActiveDiscussionsRSS" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.POST_EDIT,
-            pattern: $"{lang}/boards/postedit/{{id:min(0)}}",
-            defaults: new { controller = "Boards", action = "PostEdit" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.POST_DELETE,
-            pattern: $"{lang}/boards/postdelete/{{id:int?}}",
-            defaults: new { controller = "Boards", action = "PostDelete" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.POST_CREATE,
-            pattern: $"{lang}/boards/postcreate/{{id:min(0)}}",
-            defaults: new { controller = "Boards", action = "PostCreate" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.POST_CREATE_QUOTE,
-            pattern: $"{lang}/boards/postcreate/{{id:min(0)}}/{{quote:min(0)}}",
-            defaults: new { controller = "Boards", action = "PostCreate" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.TOPIC_EDIT,
-            pattern: $"{lang}/boards/topicedit/{{id:min(0)}}",
-            defaults: new { controller = "Boards", action = "TopicEdit" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.TOPIC_DELETE,
-            pattern: $"{lang}/boards/topicdelete/{{id:int?}}",
-            defaults: new { controller = "Boards", action = "TopicDelete" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.TOPIC_CREATE,
-            pattern: $"{lang}/boards/topiccreate/{{id:min(0)}}",
-            defaults: new { controller = "Boards", action = "TopicCreate" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.TOPIC_MOVE,
-            pattern: $"{lang}/boards/topicmove/{{id:min(0)}}",
-            defaults: new { controller = "Boards", action = "TopicMove" });
-
-        //topic watch (AJAX)
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.TOPIC_WATCH,
-            pattern: $"boards/topicwatch/{{id:min(0)}}",
-            defaults: new { controller = "Boards", action = "TopicWatch" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.TOPIC_SLUG,
-            pattern: $"{lang}/boards/topic/{{id:min(0)}}/{{slug?}}",
-            defaults: new { controller = "Boards", action = "Topic" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.TOPIC_SLUG_PAGED,
-            pattern: $"{lang}/boards/topic/{{id:min(0)}}/{{slug?}}/page/{{pageNumber:int}}",
-            defaults: new { controller = "Boards", action = "Topic" });
-
-        //forum watch (AJAX)
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.FORUM_WATCH,
-            pattern: $"boards/forumwatch/{{id:min(0)}}",
-            defaults: new { controller = "Boards", action = "ForumWatch" });
-
-        //forums RSS (file result)
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.FORUM_RSS,
-            pattern: $"boards/forumrss/{{id:min(0)}}",
-            defaults: new { controller = "Boards", action = "ForumRSS" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.FORUM_SLUG,
-            pattern: $"{lang}/boards/forum/{{id:min(0)}}/{{slug?}}",
-            defaults: new { controller = "Boards", action = "Forum" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.FORUM_SLUG_PAGED,
-            pattern: $"{lang}/boards/forum/{{id:min(0)}}/{{slug?}}/page/{{pageNumber:int}}",
-            defaults: new { controller = "Boards", action = "Forum" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.FORUM_GROUP_SLUG,
-            pattern: $"{lang}/boards/forumgroup/{{id:min(0)}}/{{slug?}}",
-            defaults: new { controller = "Boards", action = "ForumGroup" });
-
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.BOARDS_SEARCH,
-            pattern: $"{lang}/boards/search",
-            defaults: new { controller = "Boards", action = "Search" });
-
-        //post vote (AJAX)
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.POST_VOTE,
-            pattern: "boards/postvote",
-            defaults: new { controller = "Boards", action = "PostVote" });
 
         //private messages
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.PRIVATE_MESSAGES,

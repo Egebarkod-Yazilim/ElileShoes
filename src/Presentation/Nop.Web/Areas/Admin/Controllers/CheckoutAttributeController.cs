@@ -138,8 +138,10 @@ public partial class CheckoutAttributeController : BaseAdminController
                             .ToList();
 
                         if (selectedValues?.Any() ?? false)
+                        {
                             foreach (var value in selectedValues)
                                 attributesXml = _checkoutAttributeParser.AddAttribute(attributesXml, attribute, value);
+                        }
                         else
                             attributesXml = _checkoutAttributeParser.AddAttribute(null, attribute, string.Empty);
                     }
@@ -341,6 +343,7 @@ public partial class CheckoutAttributeController : BaseAdminController
     }
 
     [CheckPermission(StandardPermission.Catalog.CHECKOUT_ATTRIBUTES_CREATE_EDIT_DELETE)]
+    [ValidateQueryParams]
     public virtual async Task<IActionResult> ValueCreatePopup(int checkoutAttributeId)
     {
         //try to get a checkout attribute with the specified id
@@ -404,6 +407,7 @@ public partial class CheckoutAttributeController : BaseAdminController
     }
 
     [CheckPermission(StandardPermission.Catalog.CHECKOUT_ATTRIBUTES_VIEW)]
+    [ValidateQueryParams]
     public virtual async Task<IActionResult> ValueEditPopup(int id)
     {
         //try to get a checkout attribute value with the specified id

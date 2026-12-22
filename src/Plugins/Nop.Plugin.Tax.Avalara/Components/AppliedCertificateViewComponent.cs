@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Core;
 using Nop.Plugin.Tax.Avalara.Services;
 using Nop.Services.Customers;
@@ -87,7 +87,7 @@ public class AppliedCertificateViewComponent : NopViewComponent
             ? validCertificate.exemptionNumber
             : validCertificate?.id?.ToString();
 
-        return View("~/Plugins/Tax.Avalara/Views/Checkout/AppliedCertificate.cshtml", certificateValue);
+        return await ViewAsync("~/Plugins/Tax.Avalara/Views/Checkout/AppliedCertificate.cshtml", certificateValue);
     }
 
     #endregion

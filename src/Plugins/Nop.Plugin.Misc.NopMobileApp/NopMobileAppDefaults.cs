@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.NopMobileApp;
+namespace Nop.Plugin.Misc.NopMobileApp;
 
 /// <summary>
 /// Represents plugin constants

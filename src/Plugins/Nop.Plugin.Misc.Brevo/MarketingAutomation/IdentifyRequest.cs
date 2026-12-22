@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 
 namespace Nop.Plugin.Misc.Brevo.MarketingAutomation;

@@ -1,4 +1,5 @@
-﻿@model ProductOverviewModel
+@using Nop.Services.Helpers
+@model ProductOverviewModel
 
 @using Nop.Core
 @using Nop.Core.Caching
@@ -110,7 +111,8 @@
 }
 
 <article class="product-item DYSHOES-product-card DYSHOES-frame-card" data-productid="@Model.Id">
-    @await Html.PartialAsync("_DYSHOESWishlistHeart", Model)
+    <div class="DYSHOES-frame-visual">
+        @await Html.PartialAsync("_DYSHOESWishlistHeart", Model)
     <a class="DYSHOES-frame-media" href="@productHref" title="@Model.Name" data-images="@string.Join("|", activeImages)">
         @if (!string.IsNullOrEmpty(primarySrc))
         {
@@ -123,6 +125,7 @@
                  decoding="async" />
         }
     </a>
+    </div>
     <div class="DYSHOES-frame-body">
         <h2 class="product-title DYSHOES-frame-title">
             <a href="@productHref">@Model.Name</a>

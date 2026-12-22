@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Payments.PayPalCommerce.Models.Public;
+namespace Nop.Plugin.Payments.PayPalCommerce.Models.Public;
 
 /// <summary>
 /// Represents the order approved model

@@ -1,4 +1,4 @@
-﻿using Nop.Core.Domain.Media;
+using Nop.Core.Domain.Media;
 using Nop.Core.Infrastructure;
 using Nop.Data;
 using Nop.Services.Media;

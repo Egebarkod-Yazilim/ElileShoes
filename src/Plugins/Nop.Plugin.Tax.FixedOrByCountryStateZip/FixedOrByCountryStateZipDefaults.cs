@@ -1,4 +1,4 @@
-﻿
+
 namespace Nop.Plugin.Tax.FixedOrByCountryStateZip;
 
 /// <summary>

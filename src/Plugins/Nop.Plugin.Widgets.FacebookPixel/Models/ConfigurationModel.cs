@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Widgets.FacebookPixel.Models;
+namespace Nop.Plugin.Widgets.FacebookPixel.Models;
 
 /// <summary>
 /// Represents a configuration model

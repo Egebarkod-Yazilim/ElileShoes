@@ -1,4 +1,4 @@
-﻿using Nop.Plugin.Payments.PayPalCommerce.Domain;
+using Nop.Plugin.Payments.PayPalCommerce.Domain;
 using Nop.Web.Framework.Models;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Models.Public;

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Copyright>Copyright © Iyzico</Copyright>
     <Company>Iyzico</Company>
     <Authors>Iyzico</Authors>
@@ -66,7 +66,7 @@
 
   <ItemGroup>
     <PackageReference Include="Iyzipay" Version="2.1.67" />
-    <PackageReference Include="FluentValidation" Version="11.9.0" />
+    <PackageReference Include="FluentValidation" Version="12.1.1" />
   </ItemGroup>
 
   <!-- This target execute after "Build" target -->

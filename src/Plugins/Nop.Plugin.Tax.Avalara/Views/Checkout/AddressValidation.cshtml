@@ -1,4 +1,4 @@
-﻿@model AddressValidationModel
+@model AddressValidationModel
 
 <script asp-location="Footer">
     $(function() {
@@ -12,8 +12,7 @@
                 var customerConfirmation = confirm('@Model.Message');
                 if (customerConfirmation) {
                     var postData = {
-                        addressId: '@Model.AddressId',
-                        isNewAddress: '@Model.IsNewAddress'
+                        addressId: '@Model.AddressId'
                     };
                     addAntiForgeryToken(postData);
 

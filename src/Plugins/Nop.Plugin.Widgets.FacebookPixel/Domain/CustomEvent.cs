@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Widgets.FacebookPixel.Domain;
+namespace Nop.Plugin.Widgets.FacebookPixel.Domain;
 
 /// <summary>
 /// Represents custom event configuration

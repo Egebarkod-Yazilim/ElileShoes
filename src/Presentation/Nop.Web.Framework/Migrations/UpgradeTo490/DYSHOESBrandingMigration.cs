@@ -19,7 +19,7 @@ public class DYSHOESBrandingMigration : Migration
         var storeService = EngineContext.Current.Resolve<IStoreService>();
         var settingService = EngineContext.Current.Resolve<ISettingService>();
 
-        foreach (var store in storeService.GetAllStores())
+        foreach (var store in storeService.GetAllStoresAsync().GetAwaiter().GetResult())
         {
             var isPlaceholderName = string.Equals(store.Name, "Your store name", StringComparison.OrdinalIgnoreCase)
                 || string.IsNullOrWhiteSpace(store.Name);
@@ -37,10 +37,10 @@ public class DYSHOESBrandingMigration : Migration
             if (isPlaceholderHomeTitle)
                 store.HomepageTitle = string.Empty;
 
-            storeService.UpdateStore(store);
+            storeService.UpdateStoreAsync(store).GetAwaiter().GetResult();
         }
 
-        var commonSettings = settingService.LoadSetting<CommonSettings>();
+        var commonSettings = settingService.LoadSettingAsync<CommonSettings>().GetAwaiter().GetResult();
         commonSettings.FaviconAndAppIconsHeadCode =
             "<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/icons/icons_0/apple-touch-icon.png?v=ELILESHOES1\">" +
             "<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/icons/icons_0/favicon-32x32.png?v=ELILESHOES1\">" +
@@ -53,7 +53,7 @@ public class DYSHOESBrandingMigration : Migration
             "<meta name=\"msapplication-TileImage\" content=\"/icons/icons_0/mstile-144x144.png?v=ELILESHOES1\">" +
             "<meta name=\"msapplication-config\" content=\"/icons/icons_0/browserconfig.xml?v=ELILESHOES1\">" +
             "<meta name=\"theme-color\" content=\"#1c1814\">";
-        settingService.SaveSetting(commonSettings, settings => settings.FaviconAndAppIconsHeadCode);
+        settingService.SaveSettingAsync(commonSettings, settings => settings.FaviconAndAppIconsHeadCode).GetAwaiter().GetResult();
     }
 
     public override void Down()

@@ -1,4 +1,4 @@
-﻿using Nop.Plugin.Misc.RFQ.Domains;
+using Nop.Plugin.Misc.RFQ.Domains;
 using Nop.Web.Framework.Models;
 using Nop.Web.Framework.Mvc.ModelBinding;
 
@@ -29,6 +29,8 @@ public record QuoteModel : BaseNopEntityModel
     public QuoteStatus StatusType { get; set; }
 
     public IList<QuoteItemModel> CustomerItems { get; set; }
+
+    public bool AllowCustomerGenerateQuotePdf { get; set; }
 
     public bool DisplayCreateOrderButton => StatusType != QuoteStatus.Expired && StatusType != QuoteStatus.OrderCreated;
 }

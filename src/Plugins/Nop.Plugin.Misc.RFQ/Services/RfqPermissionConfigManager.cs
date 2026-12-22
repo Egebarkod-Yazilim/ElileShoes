@@ -1,4 +1,4 @@
-﻿using Nop.Core.Domain.Customers;
+using Nop.Core.Domain.Customers;
 using Nop.Services.Security;
 
 namespace Nop.Plugin.Misc.RFQ.Services;

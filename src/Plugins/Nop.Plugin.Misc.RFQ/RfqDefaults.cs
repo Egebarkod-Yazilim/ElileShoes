@@ -1,4 +1,4 @@
-﻿using Nop.Core.Caching;
+using Nop.Core.Caching;
 
 namespace Nop.Plugin.Misc.RFQ;
 
@@ -73,6 +73,11 @@ public class RfqDefaults
     /// Gets the customer quote route name
     /// </summary>
     public static string CustomerQuoteRouteName => "Nop.Plugin.Misc.RFQ.CustomerQuote";
+
+    /// <summary>
+    /// Gets the customer quote route name
+    /// </summary>
+    public static string CustomerQuotePdfRouteName => "Nop.Plugin.Misc.RFQ.CustomerQuotePdf";
 
     /// <summary>
     /// Gets the requests administration menu system name

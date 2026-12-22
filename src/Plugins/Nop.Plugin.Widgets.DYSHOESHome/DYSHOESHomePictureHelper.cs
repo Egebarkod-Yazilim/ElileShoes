@@ -1,4 +1,4 @@
-﻿using Nop.Core.Infrastructure;
+using Nop.Core.Infrastructure;
 using Nop.Plugin.Widgets.DYSHOESHome.Domain;
 using Nop.Services.Media;
 

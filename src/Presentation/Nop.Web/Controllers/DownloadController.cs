@@ -163,6 +163,8 @@ public partial class DownloadController : BasePublicController
         return new FileContentResult(download.DownloadBinary, contentType) { FileDownloadName = fileName + download.Extension };
     }
 
+    //ignore SEO friendly URLs checks
+    [CheckLanguageSeoCode(ignore: true)]
     public virtual async Task<IActionResult> GetFileUpload(Guid downloadId)
     {
         var download = await _downloadService.GetDownloadByGuidAsync(downloadId);
@@ -189,7 +191,7 @@ public partial class DownloadController : BasePublicController
     public virtual async Task<IActionResult> GetOrderNoteFile(int orderNoteId)
     {
         var orderNote = await _orderService.GetOrderNoteByIdAsync(orderNoteId);
-        if (orderNote == null)
+        if (orderNote is not { DisplayToCustomer: true })
             return InvokeHttp404();
 
         var order = await _orderService.GetOrderByIdAsync(orderNote.OrderId);

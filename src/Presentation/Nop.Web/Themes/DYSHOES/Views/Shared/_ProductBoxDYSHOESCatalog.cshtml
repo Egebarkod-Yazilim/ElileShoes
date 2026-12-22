@@ -1,4 +1,4 @@
-﻿@model ProductOverviewModel
+@model ProductOverviewModel
 
 @using Nop.Core.Domain.Catalog
 
@@ -34,8 +34,8 @@
 }
 
 <article class="product-item DYSHOES-product-card DYSHOES-product-card--catalog@(hasHoverImage ? " has-hover-image" : null)" data-productid="@Model.Id">
-    @await Html.PartialAsync("_DYSHOESWishlistHeart", Model)
     <div class="picture">
+        @await Html.PartialAsync("_DYSHOESWishlistHeart", Model)
         <a href="@productUrl" title="@primaryPicture?.Title">
             @if (primaryPicture != null)
             {

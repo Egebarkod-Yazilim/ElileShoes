@@ -1,4 +1,4 @@
-﻿using Nop.Plugin.Misc.RFQ.Domains;
+using Nop.Plugin.Misc.RFQ.Domains;
 using Nop.Services.Caching;
 
 namespace Nop.Plugin.Misc.RFQ.Services.Caching;

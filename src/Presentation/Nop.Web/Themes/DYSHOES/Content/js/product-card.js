@@ -1,4 +1,51 @@
 (function () {
+  // Align the heart with the visible photo when object-fit: contain adds space.
+  function alignWishlistHeart(card) {
+    var visual = card.querySelector('.DYSHOES-frame-visual');
+    var media = card.querySelector('.DYSHOES-frame-media');
+    var img = card.querySelector('.DYSHOES-frame-img');
+    if (!visual || !media || !img || !img.naturalWidth || !img.naturalHeight) return;
+    var width = media.clientWidth;
+    var height = media.clientHeight;
+    var scale = Math.min(width / img.naturalWidth, height / img.naturalHeight);
+    visual.style.setProperty('--photo-inset-x', Math.max(0, (width - img.naturalWidth * scale) / 2) + 'px');
+    visual.style.setProperty('--photo-inset-top', Math.max(0, height - img.naturalHeight * scale) + 'px');
+  }
+
+  var photoObserver = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(function (entries) {
+        entries.forEach(function (entry) {
+          alignWishlistHeart(entry.target.closest('.DYSHOES-frame-card'));
+        });
+      })
+    : null;
+
+  var observedCards = new WeakSet();
+  function initPhotoAlignment() {
+    document.querySelectorAll('.DYSHOES-frame-card').forEach(function (card) {
+      if (observedCards.has(card)) return;
+      var img = card.querySelector('.DYSHOES-frame-img');
+      var visual = card.querySelector('.DYSHOES-frame-visual');
+      if (!img || !visual) return;
+      observedCards.add(card);
+      img.addEventListener('load', function () { alignWishlistHeart(card); });
+      if (photoObserver) photoObserver.observe(visual);
+      alignWishlistHeart(card);
+    });
+  }
+
+  initPhotoAlignment();
+  function bindCatalogAlignment() {
+    if (window.jQuery && window.CatalogProducts) {
+      window.jQuery(window.CatalogProducts).on('loaded', initPhotoAlignment);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindCatalogAlignment);
+  } else {
+    bindCatalogAlignment();
+  }
+
   function imageList(value) {
     return (value || '').split('|').map(function (url) { return url.trim(); }).filter(Boolean);
   }

@@ -1,4 +1,4 @@
-﻿using Nop.Web.Framework.Models;
+using Nop.Web.Framework.Models;
 
 namespace Nop.Plugin.Tax.Avalara.Models.Checkout;
 
@@ -12,8 +12,6 @@ public record AddressValidationModel : BaseNopModel
     public string Message { get; set; }
 
     public bool IsError { get; set; }
-
-    public bool IsNewAddress { get; set; }
 
     public int AddressId { get; set; }
 

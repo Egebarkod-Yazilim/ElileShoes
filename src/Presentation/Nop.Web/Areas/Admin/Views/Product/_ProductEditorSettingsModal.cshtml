@@ -1,6 +1,7 @@
-﻿@model ProductModel
+﻿@using Nop.Services.Helpers
+@model ProductModel
 
-@inject Nop.Core.IWebHelper webHelper
+@inject IWebHelper webHelper
 
 <div id="productsettings-window" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="productsettings-window-title">
     <div class="modal-dialog editor-settings-modal-dialog">
@@ -655,7 +656,7 @@
                     </div>
                     <div class="row">
                         <div class="col-md-12 text-center margin-t-5">
-                            <button type="submit" name="save-product-editor-settings" class="btn btn-primary">Save</button>
+                            <button type="submit" name="save-product-editor-settings" class="btn btn-primary">@T("Admin.Common.Save")</button>
                         </div>
                     </div>
                 </form>

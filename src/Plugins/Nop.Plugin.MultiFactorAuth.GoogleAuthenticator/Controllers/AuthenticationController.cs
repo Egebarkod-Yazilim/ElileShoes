@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Core;
 using Nop.Core.Domain.Customers;
 using Nop.Core.Http;
@@ -60,13 +60,9 @@ public class AuthenticationController : BasePluginController
         {
             //try to find config with current customer and update
             if (_googleAuthenticatorService.IsRegisteredCustomer(currentCustomer.Email))
-            {
                 await _googleAuthenticatorService.UpdateGoogleAuthenticatorAccountAsync(currentCustomer.Email, model.SecretKey);
-            }
             else
-            {
                 await _googleAuthenticatorService.AddGoogleAuthenticatorAccountAsync(currentCustomer.Email, model.SecretKey);
-            }
             _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Plugins.MultiFactorAuth.GoogleAuthenticator.Token.Successful"));
         }
         else
@@ -82,6 +78,10 @@ public class AuthenticationController : BasePluginController
     public async Task<IActionResult> VerifyGoogleAuthenticator(TokenModel model)
     {
         var customerMultiFactorAuthenticationInfo = await HttpContext.Session.GetAsync<CustomerMultiFactorAuthenticationInfo>(NopCustomerDefaults.CustomerMultiFactorAuthenticationInfo);
+
+        if (customerMultiFactorAuthenticationInfo == null)
+            return RedirectToRoute(NopRouteNames.General.LOGIN);
+
         var username = customerMultiFactorAuthenticationInfo.UserName;
         var returnUrl = customerMultiFactorAuthenticationInfo.ReturnUrl;
         var isPersist = customerMultiFactorAuthenticationInfo.RememberMe;

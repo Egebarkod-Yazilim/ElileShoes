@@ -1,4 +1,4 @@
-﻿using Nop.Core.Domain.Media;
+using Nop.Core.Domain.Media;
 using Nop.Plugin.Misc.Zettle.Services;
 using Nop.Services.Common;
 using Nop.Services.Configuration;

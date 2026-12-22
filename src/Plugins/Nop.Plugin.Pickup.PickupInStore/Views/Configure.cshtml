@@ -1,4 +1,4 @@
-﻿@inject Nop.Core.Domain.Common.AdminAreaSettings adminAreaSettings
+@inject Nop.Core.Domain.Common.AdminAreaSettings adminAreaSettings
 @using Nop.Plugin.Pickup.PickupInStore.Models
 @using Nop.Web.Framework.Models.DataTables
 @model StorePickupPointSearchModel
@@ -21,28 +21,23 @@
                 {
                     new ColumnProperty(nameof(StorePickupPointModel.Name))
                     {
-                        Title = T("Plugins.Pickup.PickupInStore.Fields.Name").Text,
-                        Width = "200"
+                        Title = T("Plugins.Pickup.PickupInStore.Fields.Name").Text
                     },
                     new ColumnProperty(nameof(StorePickupPointModel.OpeningHours))
                     {
-                        Title = T("Plugins.Pickup.PickupInStore.Fields.OpeningHours").Text,
-                        Width = "200"
+                        Title = T("Plugins.Pickup.PickupInStore.Fields.OpeningHours").Text
                     },
                     new ColumnProperty(nameof(StorePickupPointModel.PickupFee))
                     {
-                        Title = T("Plugins.Pickup.PickupInStore.Fields.PickupFee").Text,
-                        Width = "100"
+                        Title = T("Plugins.Pickup.PickupInStore.Fields.PickupFee").Text
                     },
                     new ColumnProperty(nameof(StorePickupPointModel.DisplayOrder))
                     {
-                        Title = T("Plugins.Pickup.PickupInStore.Fields.DisplayOrder").Text,
-                        Width = "100"
+                        Title = T("Plugins.Pickup.PickupInStore.Fields.DisplayOrder").Text
                     },
                     new ColumnProperty(nameof(StorePickupPointModel.StoreName))
                     {
-                        Title = T("Plugins.Pickup.PickupInStore.Fields.Store").Text,
-                        Width = "100"
+                        Title = T("Plugins.Pickup.PickupInStore.Fields.Store").Text
                     },
                     new ColumnProperty(nameof(StorePickupPointModel.Id))
                     {

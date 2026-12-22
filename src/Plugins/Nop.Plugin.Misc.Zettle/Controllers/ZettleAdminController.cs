@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Core;
 using Nop.Core.Domain.Catalog;
 using Nop.Core.Domain.Directory;
@@ -396,6 +396,7 @@ public class ZettleAdminController : BasePluginController
 
     [CheckPermission(StandardPermission.Catalog.PRODUCTS_VIEW)]
     [CheckPermission(StandardPermission.Configuration.MANAGE_PLUGINS)]
+    [ValidateQueryParams]
     public async Task<IActionResult> ProductToSync()
     {
         var model = new AddProductToSyncSearchModel();

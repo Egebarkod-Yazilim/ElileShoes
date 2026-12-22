@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Widgets.DYSHOESHome.Domain;
+namespace Nop.Plugin.Widgets.DYSHOESHome.Domain;
 
 /// <summary>
 /// Reusable homepage content card (collection, promo, feature).

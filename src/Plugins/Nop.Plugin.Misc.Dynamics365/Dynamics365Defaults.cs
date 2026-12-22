@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Dynamics365;
+namespace Nop.Plugin.Misc.Dynamics365;
 
 /// <summary>
 /// Represents plugin constants

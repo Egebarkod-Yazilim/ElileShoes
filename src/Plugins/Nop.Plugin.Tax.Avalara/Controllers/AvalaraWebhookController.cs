@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Plugin.Tax.Avalara.Services;
 
 namespace Nop.Plugin.Tax.Avalara.Controllers;

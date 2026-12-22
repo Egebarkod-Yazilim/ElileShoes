@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Zettle.Domain.Api.Pusher;
+namespace Nop.Plugin.Misc.Zettle.Domain.Api.Pusher;
 
 /// <summary>
 /// Represents base request to Pusher API

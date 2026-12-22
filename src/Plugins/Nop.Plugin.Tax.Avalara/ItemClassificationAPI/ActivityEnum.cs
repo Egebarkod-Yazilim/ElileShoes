@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Tax.Avalara.ItemClassificationAPI;
+namespace Nop.Plugin.Tax.Avalara.ItemClassificationAPI;
 
 public enum ActivityEnum
 {

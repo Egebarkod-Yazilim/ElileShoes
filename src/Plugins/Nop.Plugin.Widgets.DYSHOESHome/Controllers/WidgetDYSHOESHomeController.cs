@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Plugin.Widgets.DYSHOESHome.Models;
 using Nop.Services.Configuration;
 using Nop.Services.Catalog;

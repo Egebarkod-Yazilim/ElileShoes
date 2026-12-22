@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Core.Infrastructure;
 using Nop.Plugin.Widgets.DYSHOESHome;
 using Nop.Plugin.Widgets.DYSHOESHome.Domain;

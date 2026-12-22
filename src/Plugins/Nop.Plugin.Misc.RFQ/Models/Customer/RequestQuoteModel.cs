@@ -1,4 +1,4 @@
-﻿using Nop.Plugin.Misc.RFQ.Domains;
+using Nop.Plugin.Misc.RFQ.Domains;
 using Nop.Web.Framework.Models;
 using Nop.Web.Framework.Mvc.ModelBinding;
 
@@ -38,4 +38,6 @@ public record RequestQuoteModel : BaseNopEntityModel
         StatusType != RequestQuoteStatus.Canceled &&
         StatusType != RequestQuoteStatus.QuoteIsCreated &&
         StatusType != RequestQuoteStatus.Submitted;
+
+    public bool DisplayCaptcha { get; set; }
 }

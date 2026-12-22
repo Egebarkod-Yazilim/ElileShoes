@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Nop.Core.Caching;
 using Nop.Core.Domain.Tax;
@@ -136,6 +136,7 @@ public class AvalaraTaxController : TaxController
         return Json(model);
     }
 
+    [CheckPermission(StandardPermission.Configuration.MANAGE_TAX_SETTINGS)]
     [HttpPost]
     public async Task<IActionResult> TaxCategoryUpdate(Models.Tax.TaxCategoryModel model)
     {

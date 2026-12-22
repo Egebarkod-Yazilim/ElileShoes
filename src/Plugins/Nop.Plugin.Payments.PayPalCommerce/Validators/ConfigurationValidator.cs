@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Nop.Plugin.Payments.PayPalCommerce.Models.Admin;
 using Nop.Services.Localization;
 using Nop.Web.Framework.Validators;

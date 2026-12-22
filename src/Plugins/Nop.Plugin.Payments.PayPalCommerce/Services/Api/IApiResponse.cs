@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api;
+namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api;
 
 /// <summary>
 /// Represents API response

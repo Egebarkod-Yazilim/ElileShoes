@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models.Enums;
+namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models.Enums;
 
 /// <summary>
 /// Represents the type of the pricing model

@@ -1,12 +1,11 @@
-﻿{
+{
   "Group": "Payment methods",
-  "FriendlyName": "Havale / EFT",
+  "FriendlyName": "Havale / EFT (%5 İndirim)",
   "SystemName": "Payments.BankTransfer",
-  "Version": "4.90.1",
-  "SupportedVersions": [ "4.90" ],
-  "Author": "DYSHOES",
-  "DisplayOrder": 1,
+  "Version": "1.0.1",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "Narinbebe",
+  "DisplayOrder": 2,
   "FileName": "Nop.Plugin.Payments.BankTransfer.dll",
-  "Description": "Havale / EFT Ã¶deme yÃ¶ntemini etkinleÅŸtirir"
+  "Description": "Banka havalesi ve EFT ile ödeme; bu yöntem seçildiğinde sipariş ara toplamında %5 indirim uygulanır."
 }
-

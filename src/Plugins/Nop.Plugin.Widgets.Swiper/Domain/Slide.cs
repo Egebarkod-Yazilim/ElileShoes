@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Widgets.Swiper.Domain;
+namespace Nop.Plugin.Widgets.Swiper.Domain;
 
 /// <summary>
 /// Represents a slider item in the settings

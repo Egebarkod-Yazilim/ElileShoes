@@ -3,7 +3,9 @@
   "FriendlyName": "Korgün API",
   "SystemName": "Misc.Korgun",
   "Version": "4.90.01",
-  "SupportedVersions": [ "4.90" ],
+  "SupportedVersions": [
+    "5.00"
+  ],
   "Author": "Egebarkod",
   "DisplayOrder": 1,
   "FileName": "Nop.Plugin.Misc.Korgun.dll",

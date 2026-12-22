@@ -1,4 +1,4 @@
-﻿using Nop.Core.Domain.Customers;
+using Nop.Core.Domain.Customers;
 using Nop.Services.Caching;
 
 namespace Nop.Plugin.Tax.Avalara.Services.Caching;

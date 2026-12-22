@@ -1,4 +1,4 @@
-﻿using Nop.Plugin.Widgets.DYSHOESHome.Domain;
+using Nop.Plugin.Widgets.DYSHOESHome.Domain;
 using Nop.Plugin.Widgets.DYSHOESHome.Models;
 using Nop.Web.Models.Catalog;
 

@@ -1,4 +1,4 @@
-﻿using Nop.Core.Domain.Media;
+using Nop.Core.Domain.Media;
 using Nop.Services.Caching;
 
 namespace Nop.Plugin.Misc.AzureBlob.Services.Caching;

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Nop.Web.Framework.Models;
 
 namespace Nop.Plugin.Misc.RFQ.Models.Customer;

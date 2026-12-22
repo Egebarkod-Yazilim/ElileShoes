@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Widgets.DYSHOESHome.Models;
+namespace Nop.Plugin.Widgets.DYSHOESHome.Models;
 
 public class HomepageViewModel
 {

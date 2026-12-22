@@ -1,4 +1,4 @@
-﻿using Nop.Web.Areas.Admin.Models.Catalog;
+using Nop.Web.Areas.Admin.Models.Catalog;
 using Nop.Web.Framework.Models;
 
 namespace Nop.Plugin.Tax.Avalara.Models.ItemClassification;

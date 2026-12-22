@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.ExternalAuth.Facebook;
+namespace Nop.Plugin.ExternalAuth.Facebook;
 
 /// <summary>
 /// Represents plugin constants

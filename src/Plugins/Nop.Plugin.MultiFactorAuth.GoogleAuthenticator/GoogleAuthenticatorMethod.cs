@@ -1,4 +1,4 @@
-﻿using Nop.Core;
+using Nop.Core;
 using Nop.Plugin.MultiFactorAuth.GoogleAuthenticator.Components;
 using Nop.Services.Authentication.MultiFactor;
 using Nop.Services.Configuration;

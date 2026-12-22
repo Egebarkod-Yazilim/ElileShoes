@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.RFQ.Domains;
+namespace Nop.Plugin.Misc.RFQ.Domains;
 
 /// <summary>
 /// Represent the entity with administration notes field

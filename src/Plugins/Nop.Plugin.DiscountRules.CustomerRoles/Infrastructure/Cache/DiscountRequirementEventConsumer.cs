@@ -1,4 +1,4 @@
-﻿using Nop.Core.Domain.Discounts;
+using Nop.Core.Domain.Discounts;
 using Nop.Core.Events;
 using Nop.Services.Configuration;
 using Nop.Services.Events;

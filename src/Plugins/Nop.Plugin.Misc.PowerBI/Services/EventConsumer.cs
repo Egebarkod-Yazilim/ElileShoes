@@ -1,4 +1,4 @@
-﻿using Nop.Services.Plugins;
+using Nop.Services.Plugins;
 using Nop.Web.Framework.Events;
 
 namespace Nop.Plugin.Misc.PowerBI.Services;

@@ -15,13 +15,13 @@ public class ElileShoesBrandingMigration : Migration
             return;
 
         var storeService = EngineContext.Current.Resolve<IStoreService>();
-        foreach (var store in storeService.GetAllStores())
+        foreach (var store in storeService.GetAllStoresAsync().GetAwaiter().GetResult())
         {
             if (string.Equals(store.Name, "DYSHOES", StringComparison.OrdinalIgnoreCase))
                 store.Name = "Elile Shoes";
             if (string.Equals(store.DefaultTitle, "DYSHOES", StringComparison.OrdinalIgnoreCase))
                 store.DefaultTitle = "Elile Shoes";
-            storeService.UpdateStore(store);
+            storeService.UpdateStoreAsync(store).GetAwaiter().GetResult();
         }
     }
 

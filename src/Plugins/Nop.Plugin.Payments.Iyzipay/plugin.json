@@ -3,7 +3,9 @@
   "FriendlyName": "Iyzipay CheckoutForm",
   "SystemName": "Payments.IyzipayCheckoutForm",
   "Version": "1.0.0",
-  "SupportedVersions": [ "4.90" ],
+  "SupportedVersions": [
+    "5.00"
+  ],
   "Author": "Iyzico",
   "DisplayOrder": 1,
   "FileName": "Nop.Plugin.Payments.Iyzipay.dll",

@@ -165,10 +165,7 @@ public partial class ProductAttributeParser : IProductAttributeParser
                 senderEmail = form[formKey];
                 continue;
             }
-            if (formKey.Equals($"giftcard_{product.Id}.Message", StringComparison.InvariantCultureIgnoreCase))
-            {
-                giftCardMessage = form[formKey];
-            }
+            if (formKey.Equals($"giftcard_{product.Id}.Message", StringComparison.InvariantCultureIgnoreCase)) giftCardMessage = form[formKey];
         }
 
         attributesXml = AddGiftCardAttribute(attributesXml, recipientName, recipientEmail, senderName, senderEmail, giftCardMessage);
@@ -201,8 +198,7 @@ public partial class ProductAttributeParser : IProductAttributeParser
                     var ctrlAttributes = form[controlId];
                     if (!StringValues.IsNullOrEmpty(ctrlAttributes))
                     {
-                        var selectedAttributeId = int.Parse(ctrlAttributes);
-                        if (selectedAttributeId > 0)
+                        if (int.TryParse(ctrlAttributes, out var selectedAttributeId) && selectedAttributeId > 0)
                         {
                             //get quantity entered by customer
                             var quantity = 1;
@@ -225,8 +221,7 @@ public partial class ProductAttributeParser : IProductAttributeParser
                         foreach (var item in ctrlAttributes.ToString()
                                      .Split(_separator, StringSplitOptions.RemoveEmptyEntries))
                         {
-                            var selectedAttributeId = int.Parse(item);
-                            if (selectedAttributeId > 0)
+                            if (int.TryParse(item, out var selectedAttributeId) && selectedAttributeId > 0)
                             {
                                 //get quantity entered by customer
                                 var quantity = 1;
@@ -298,8 +293,10 @@ public partial class ProductAttributeParser : IProductAttributeParser
                     _ = Guid.TryParse(form[controlId], out var downloadGuid);
                     var download = await _downloadService.GetDownloadByGuidAsync(downloadGuid);
                     if (download != null)
+                    {
                         attributesXml = AddProductAttribute(attributesXml,
                             attribute, download.DownloadGuid.ToString());
+                    }
                 }
                     break;
                 default:
@@ -310,10 +307,8 @@ public partial class ProductAttributeParser : IProductAttributeParser
         foreach (var attribute in productAttributes)
         {
             var conditionMet = await IsConditionMetAsync(attribute, attributesXml);
-            if (conditionMet.HasValue && !conditionMet.Value)
-            {
+            if (conditionMet.HasValue && !conditionMet.Value) 
                 attributesXml = RemoveProductAttribute(attributesXml, attribute);
-            }
         }
         return attributesXml;
     }
@@ -752,8 +747,11 @@ public partial class ProductAttributeParser : IProductAttributeParser
         {
             var found = false;
             foreach (var t2 in selectedValues)
+            {
                 if (t1 == t2)
                     found = true;
+            }
+
             if (!found)
                 allFound = false;
         }
@@ -908,7 +906,7 @@ public partial class ProductAttributeParser : IProductAttributeParser
             {
                 if (formKey.Equals($"addtocart_{product.Id}.CustomerEnteredPrice", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    if (decimal.TryParse(form[formKey], NumberStyles.Any, CultureInfo.InvariantCulture, out var customerEnteredPrice))
+                    if (decimal.TryParse(form[formKey], out var customerEnteredPrice))
                         customerEnteredPriceConverted = await _currencyService.ConvertToPrimaryStoreCurrencyAsync(customerEnteredPrice, await _workContext.GetWorkingCurrencyAsync());
                     break;
                 }
@@ -931,11 +929,13 @@ public partial class ProductAttributeParser : IProductAttributeParser
 
         var quantity = 1;
         foreach (var formKey in form.Keys)
+        {
             if (formKey.Equals($"addtocart_{product.Id}.EnteredQuantity", StringComparison.InvariantCultureIgnoreCase))
             {
                 _ = int.TryParse(form[formKey], out quantity);
                 break;
             }
+        }
 
         return quantity;
     }

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.PaymentTokens;

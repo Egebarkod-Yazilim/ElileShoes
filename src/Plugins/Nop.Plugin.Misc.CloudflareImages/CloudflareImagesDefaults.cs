@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.CloudflareImages;
+namespace Nop.Plugin.Misc.CloudflareImages;
 
 /// <summary>
 /// Represents plugin constants

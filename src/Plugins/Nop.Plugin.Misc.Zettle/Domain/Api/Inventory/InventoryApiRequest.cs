@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Zettle.Domain.Api.Inventory;
+namespace Nop.Plugin.Misc.Zettle.Domain.Api.Inventory;
 
 /// <summary>
 /// Represents base request to Inventory API

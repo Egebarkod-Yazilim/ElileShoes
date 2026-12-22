@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 
 namespace Nop.Plugin.Misc.Zettle.Domain.Api.Inventory;
 

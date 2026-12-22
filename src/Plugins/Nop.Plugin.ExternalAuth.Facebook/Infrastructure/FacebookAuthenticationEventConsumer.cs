@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Nop.Services.Authentication.External;
 using Nop.Services.Customers;
 using Nop.Services.Events;

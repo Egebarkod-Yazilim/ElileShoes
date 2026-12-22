@@ -1,4 +1,4 @@
-﻿using Nop.Core;
+using Nop.Core;
 using Nop.Core.Caching;
 
 namespace Nop.Plugin.Misc.Brevo;

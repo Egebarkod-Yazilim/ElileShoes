@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Brevo.Domain;
+namespace Nop.Plugin.Misc.Brevo.Domain;
 
 /// <summary>
 /// Represents Brevo account language enumeration

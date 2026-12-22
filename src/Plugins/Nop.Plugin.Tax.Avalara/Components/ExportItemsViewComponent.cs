@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Services.Security;
 using Nop.Services.Tax;
 using Nop.Web.Framework.Components;
@@ -53,7 +53,7 @@ public class ExportItemsViewComponent : NopViewComponent
         if (!widgetZone.Equals(AdminWidgetZones.ProductListButtons))
             return Content(string.Empty);
 
-        return View("~/Plugins/Tax.Avalara/Views/Product/ExportItems.cshtml");
+        return await ViewAsync("~/Plugins/Tax.Avalara/Views/Product/ExportItems.cshtml");
     }
 
     #endregion

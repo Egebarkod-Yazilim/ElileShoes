@@ -1,4 +1,4 @@
-﻿@model ProductReviewOverviewModel
+@model ProductReviewOverviewModel
 
 @{
     var ratingPercent = 0;
@@ -10,13 +10,13 @@
     var ratingValue = noReviews ? 0 : (double)Model.RatingSum / Model.TotalReviews;
 }
 
-@* Yorum yokken boş 0,0 çubuğu gösterme; etiket alanı başlık altında ayrı partial. *@
+@* Yorum yokken boş puan gösterme; etiket alanı başlık altında ayrı partial. *@
 @if (Model.AllowCustomerReviews && Model.TotalReviews > 0)
 {
     <div class="product-reviews-overview DYSHOES-pdp-rating">
         <div class="product-review-box">
-            <div class="rating">
-                <div style="width: @(ratingPercent)%"></div>
+            <div class="rating" role="img" aria-label="@ratingValue.ToString("0.0") / 5">
+                <div style="width: @(ratingPercent)%" aria-hidden="true"></div>
             </div>
         </div>
         <div class="product-review-links">

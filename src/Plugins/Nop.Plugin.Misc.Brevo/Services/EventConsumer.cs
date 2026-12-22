@@ -1,4 +1,4 @@
-﻿using Nop.Core.Domain.Customers;
+using Nop.Core.Domain.Customers;
 using Nop.Core.Domain.Messages;
 using Nop.Core.Domain.Orders;
 using Nop.Core.Domain.Stores;

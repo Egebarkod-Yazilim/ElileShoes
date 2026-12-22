@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Omnisend.DTO.Events;
+namespace Nop.Plugin.Misc.Omnisend.DTO.Events;
 
 public static class CustomerEventType
 {

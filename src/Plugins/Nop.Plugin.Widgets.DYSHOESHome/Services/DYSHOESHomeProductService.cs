@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Microsoft.AspNetCore.Mvc.Routing;
 using Nop.Core;
 using Nop.Core.Domain.Catalog;
 using Nop.Plugin.Widgets.DYSHOESHome.Domain;
@@ -25,8 +22,7 @@ public class DYSHOESHomeProductService : IDYSHOESHomeProductService
     protected readonly IProductService _productService;
     protected readonly IStoreContext _storeContext;
     protected readonly IStoreMappingService _storeMappingService;
-    protected readonly IUrlHelperFactory _urlHelperFactory;
-    protected readonly IActionContextAccessor _actionContextAccessor;
+    protected readonly INopUrlHelper _nopUrlHelper;
     protected readonly IUrlRecordService _urlRecordService;
 
     public DYSHOESHomeProductService(
@@ -37,8 +33,7 @@ public class DYSHOESHomeProductService : IDYSHOESHomeProductService
         IProductService productService,
         IStoreContext storeContext,
         IStoreMappingService storeMappingService,
-        IUrlHelperFactory urlHelperFactory,
-        IActionContextAccessor actionContextAccessor,
+        INopUrlHelper nopUrlHelper,
         IUrlRecordService urlRecordService)
     {
         _aclService = aclService;
@@ -48,8 +43,7 @@ public class DYSHOESHomeProductService : IDYSHOESHomeProductService
         _productService = productService;
         _storeContext = storeContext;
         _storeMappingService = storeMappingService;
-        _urlHelperFactory = urlHelperFactory;
-        _actionContextAccessor = actionContextAccessor;
+        _nopUrlHelper = nopUrlHelper;
         _urlRecordService = urlRecordService;
     }
 
@@ -150,8 +144,7 @@ public class DYSHOESHomeProductService : IDYSHOESHomeProductService
                 if (category is not null)
                 {
                     var seName = await _urlRecordService.GetSeNameAsync(category, 0, true, ensureTwoPublishedLanguages: false);
-                    var urlHelper = _urlHelperFactory.GetUrlHelper(_actionContextAccessor.ActionContext);
-                    viewAllUrl = urlHelper.RouteUrl(NopRoutingDefaults.RouteName.Generic.Category, new { SeName = seName }) ?? $"/{seName}";
+                    viewAllUrl = await _nopUrlHelper.RouteGenericUrlAsync<Category>(new { SeName = seName }) ?? $"/{seName}";
                 }
             }
         }

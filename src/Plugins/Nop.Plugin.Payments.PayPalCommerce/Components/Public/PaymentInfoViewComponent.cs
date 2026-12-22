@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Web.Framework.Components;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Components.Public;
@@ -19,9 +19,9 @@ public class PaymentInfoViewComponent : NopViewComponent
     /// A task that represents the asynchronous operation
     /// The task result contains the view component result
     /// </returns>
-    public IViewComponentResult Invoke(string widgetZone, object additionalData)
+    public async Task<IViewComponentResult> InvokeAsync(string widgetZone, object additionalData)
     {
-        return View("~/Plugins/Payments.PayPalCommerce/Views/Public/PaymentInfo.cshtml");
+        return await ViewAsync("~/Plugins/Payments.PayPalCommerce/Views/Public/PaymentInfo.cshtml");
     }
 
     #endregion

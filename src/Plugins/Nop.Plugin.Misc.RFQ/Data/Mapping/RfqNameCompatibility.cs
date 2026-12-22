@@ -1,4 +1,4 @@
-﻿using Nop.Data.Mapping;
+using Nop.Data.Mapping;
 using Nop.Plugin.Misc.RFQ.Domains;
 
 namespace Nop.Plugin.Misc.RFQ.Data.Mapping;

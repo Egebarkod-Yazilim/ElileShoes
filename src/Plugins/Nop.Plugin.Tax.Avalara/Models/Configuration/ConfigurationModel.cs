@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Nop.Plugin.Tax.Avalara.Models.ItemClassification;
 using Nop.Plugin.Tax.Avalara.Models.Log;

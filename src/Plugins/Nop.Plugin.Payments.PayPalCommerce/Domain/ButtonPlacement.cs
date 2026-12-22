@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Payments.PayPalCommerce.Domain;
+namespace Nop.Plugin.Payments.PayPalCommerce.Domain;
 
 /// <summary>
 /// Represents the button placement

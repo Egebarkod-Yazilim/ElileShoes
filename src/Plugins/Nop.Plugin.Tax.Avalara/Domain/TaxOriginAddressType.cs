@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Tax.Avalara.Domain;
+namespace Nop.Plugin.Tax.Avalara.Domain;
 
 /// <summary>
 /// Represents the tax origin address type enumeration

@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.PowerBI;
+namespace Nop.Plugin.Misc.PowerBI;
 
 /// <summary>
 /// Represents plugin constants

@@ -1,0 +1,68 @@
+@model Nop.Plugin.Payments.BankTransfer.Components.BankTransferCompletedModel
+@{
+    Layout = "";
+    var en = Model.IsEnglish;
+    string L(string tr, string english) => en ? english : tr;
+    var number = string.IsNullOrWhiteSpace(Model.OrderNumber) ? Model.OrderId.ToString() : Model.OrderNumber;
+    var orderUrl = Url.RouteUrl("OrderDetails", new { orderId = Model.OrderId });
+}
+@Html.Raw("<link rel=\"stylesheet\" href=\"" + Url.Content("~/Plugins/Payments.BankTransfer/Content/completed-order.css") + "?v=20261218bank15\" />")
+<article class="sn-bank-completed">
+    <header class="sn-bank-completed__header">
+        <div class="sn-bank-completed__brand"><img src="@Url.Content("~/Plugins/Payments.BankTransfer/Content/studio-nina-wordmark.png")" alt="STUDIO NINA" /></div>
+        <p class="sn-bank-completed__eyebrow">@L("Havale / EFT – Ödeme bilgilendirmesi", "Bank transfer – Payment information")</p>
+    </header>
+    <h1>@L("Studio Nina’yı tercih ettiğiniz için teşekkür ederiz.", "Thank you for choosing Studio Nina.")</h1>
+    <div class="sn-bank-completed__intro">
+        <strong>@(string.IsNullOrWhiteSpace(Model.FirstName) ? L("Değerli müşterimiz,", "Dear customer,") : L("Sevgili ", "Dear ") + Model.FirstName + ",")</strong>
+        <p>@(Model.Cancelled
+            ? L("Bu sipariş iptal edilmiştir. Bu sipariş için ödeme yapmayınız.", "This order has been cancelled. Please do not send payment for this order.")
+            : Model.AwaitingPayment
+                ? L("Siparişinizi aldık. Havale / EFT ödemenizi tamamlamanızın ardından siparişiniz hazırlık sürecine alınacaktır.", "We have received your order. Your order will be prepared once your bank transfer payment is confirmed.")
+                : L("Siparişinizin güncel ödeme durumunu aşağıda görüntüleyebilirsiniz.", "You can view the current payment status of your order below."))</p>
+    </div>
+    <dl class="sn-bank-completed__summary">
+        <div><dt>@L("Sipariş numarası", "Order number")</dt><dd>#@number</dd></div>
+        <div><dt>@L("Ödeme durumu", "Payment status")</dt><dd><span class="sn-bank-completed__status">@(Model.Cancelled ? L("İptal edildi", "Cancelled") : Model.AwaitingPayment ? L("Ödeme bekleniyor", "Awaiting payment") : Model.PaymentStatus)</span></dd></div>
+        <div><dt>@(Model.AwaitingPayment ? L("Ödenecek tutar", "Amount due") : L("Sipariş tutarı", "Order total"))</dt><dd>@Model.Total</dd></div>
+    </dl>
+    @if (Model.AwaitingPayment)
+    {
+        <section class="sn-bank-completed__banks" aria-labelledby="sn-bank-accounts-title">
+            <h2 id="sn-bank-accounts-title">@L("Banka Hesap Bilgilerimiz", "Our Bank Account Details")</h2>
+            <p>@L("Ödemenizi aşağıdaki banka hesaplarımızdan dilediğinize gerçekleştirebilirsiniz.", "You can make your payment to either of the bank accounts below.")</p>
+            @foreach (var account in Model.Accounts)
+            {
+                <div class="sn-bank-completed__account">
+                    <h3>@account.BankName</h3>
+                    <dl>
+                        <dt>@L("Hesap sahibi", "Account holder")</dt>
+                        <dd>@account.AccountHolder</dd>
+                        <dt>IBAN</dt>
+                        <dd class="sn-bank-completed__iban" dir="ltr">@account.Iban</dd>
+                    </dl>
+                    <button type="button" class="sn-bank-completed__copy" data-bank-iban="@account.Iban"
+                            aria-label="@L("IBAN numarasını kopyala", "Copy IBAN")"
+                            data-success="@L("Kopyalandı", "Copied")" data-error="@L("Kopyalanamadı. IBAN’ı seçerek kopyalayın.", "Unable to copy. Select the IBAN to copy it.")">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="1.6"/></svg>
+                    </button>
+                </div>
+            }
+        </section>
+        <aside class="sn-bank-completed__notice">
+            <span class="sn-bank-completed__info" aria-hidden="true">i</span>
+            <div>
+                <h2>@L("Önemli bilgilendirme", "Important information")</h2>
+                <ul>
+                    <li>@L("Ödemenizi, sipariş toplam tutarıyla eksiksiz olarak gerçekleştiriniz.", "Please transfer the exact order total.")</li>
+                    <li>@L("Havale / EFT işleminizin açıklama alanına ", "Please enter your order number ")<strong>#@number</strong>@L(" sipariş numaranızı yazınız.", " in the transfer reference.")</li>
+                </ul>
+                <p>@L("Ödemeniz onaylandığında sizi e-posta ile bilgilendireceğiz.", "We will notify you by email once your payment has been confirmed.")</p>
+            </div>
+        </aside>
+    }
+    <div class="sn-bank-completed__live" role="status" aria-live="polite"></div>
+    <div class="sn-bank-completed__action"><a href="@orderUrl">@L("Siparişimi görüntüle", "View my order")</a></div>
+    <footer class="sn-bank-completed__footer"><span class="sn-bank-completed__monogram"><img src="@Url.Content("~/Plugins/Payments.BankTransfer/Content/studio-nina-monogram.png")" alt="Studio Nina" width="45" height="35" /></span><a href="/">studionina.co</a><a href="https://www.instagram.com/studionina.co/" rel="noopener" target="_blank">@@studionina.co</a></footer>
+</article>
+@Html.Raw("<script src=\"" + Url.Content("~/Plugins/Payments.BankTransfer/Content/completed-order.js") + "?v=20261218bank2\"></script>")

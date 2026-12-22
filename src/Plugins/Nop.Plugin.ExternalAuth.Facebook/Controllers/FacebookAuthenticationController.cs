@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Facebook;
 using Microsoft.AspNetCore.Mvc;
@@ -110,9 +110,7 @@ public class FacebookAuthenticationController : BasePluginController
 
         if (string.IsNullOrEmpty(_facebookExternalAuthSettings.ClientKeyIdentifier) ||
             string.IsNullOrEmpty(_facebookExternalAuthSettings.ClientSecret))
-        {
             throw new NopException("Facebook authentication module not configured");
-        }
 
         //configure login callback action
         var authenticationProperties = new AuthenticationProperties

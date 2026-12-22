@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using Newtonsoft.Json;
 using Nop.Core;
 using Nop.Plugin.Widgets.FacebookPixel.Domain;

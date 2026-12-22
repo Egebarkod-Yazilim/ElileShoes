@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Plugin.Misc.AzureBlob.Models;
 using Nop.Services.Configuration;
 using Nop.Services.Localization;

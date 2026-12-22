@@ -1,4 +1,30 @@
 ﻿(() => {
+  document.querySelectorAll('[data-account-dropdown]').forEach((account) => {
+    const button = account.querySelector('[data-account-toggle]');
+    const menu = account.querySelector('.DYSHOES-account-panel');
+    if (!button || !menu) return;
+
+    const setOpen = (open) => {
+      button.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+    };
+
+    button.addEventListener('click', () => setOpen(menu.hidden));
+    document.addEventListener('click', (event) => {
+      if (!account.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('focusin', (event) => {
+      if (!account.contains(event.target)) setOpen(false);
+    });
+    account.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        event.preventDefault();
+        setOpen(false);
+        button.focus();
+      }
+    });
+  });
+
   const header = document.querySelector("[data-DYSHOES-header]");
   const drawer = document.querySelector("[data-DYSHOES-drawer]");
   if (!header || !drawer) return;

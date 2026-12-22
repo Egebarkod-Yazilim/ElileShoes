@@ -1,4 +1,4 @@
-﻿using Nop.Plugin.Shipping.UPS.Services;
+using Nop.Plugin.Shipping.UPS.Services;
 
 namespace Nop.Plugin.Shipping.UPS.API.OAuth;
 

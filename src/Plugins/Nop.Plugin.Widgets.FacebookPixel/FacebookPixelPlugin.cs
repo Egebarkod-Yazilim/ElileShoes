@@ -1,4 +1,4 @@
-﻿using Nop.Core.Domain.Cms;
+using Nop.Core.Domain.Cms;
 using Nop.Plugin.Widgets.FacebookPixel.Components;
 using Nop.Plugin.Widgets.FacebookPixel.Services;
 using Nop.Services.Cms;

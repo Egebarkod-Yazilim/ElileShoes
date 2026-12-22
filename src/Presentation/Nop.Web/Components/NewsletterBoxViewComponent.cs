@@ -5,6 +5,7 @@ using Nop.Web.Framework.Components;
 
 namespace Nop.Web.Components;
 
+[ViewComponent(Name = "NewsletterBox")]
 public partial class NewsLetterBoxViewComponent : NopViewComponent
 {
     protected readonly CustomerSettings _customerSettings;
@@ -22,6 +23,6 @@ public partial class NewsLetterBoxViewComponent : NopViewComponent
             return Content("");
 
         var model = await _newsLetterModelFactory.PrepareNewsLetterBoxModelAsync();
-        return View(model);
+        return await ViewAsync(model);
     }
 }

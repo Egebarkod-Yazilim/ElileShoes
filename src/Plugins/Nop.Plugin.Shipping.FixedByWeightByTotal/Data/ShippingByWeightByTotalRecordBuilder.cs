@@ -1,4 +1,4 @@
-﻿using FluentMigrator.Builders.Create.Table;
+using FluentMigrator.Builders.Create.Table;
 using Nop.Data.Mapping.Builders;
 using Nop.Plugin.Shipping.FixedByWeightByTotal.Domain;
 

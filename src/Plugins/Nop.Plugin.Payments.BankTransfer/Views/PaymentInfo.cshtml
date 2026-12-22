@@ -1,44 +1,132 @@
+@model Nop.Plugin.Payments.BankTransfer.Components.BankTransferPaymentInfoModel
 @{
     Layout = "";
 }
-@model Nop.Plugin.Payments.BankTransfer.Models.PaymentInfoModel
-<table width="100%" cellpadding="0" cellspacing="0">
-    <tr>
-        <td>
-            @Html.Raw(Model.DescriptionText)
-        </td>
-    </tr>
-</table>
-@if (!string.IsNullOrEmpty(Model.BankName) || !string.IsNullOrEmpty(Model.AccountHolder) || !string.IsNullOrEmpty(Model.Iban) || !string.IsNullOrEmpty(Model.BranchCode))
-{
-    <table width="100%" cellpadding="5" cellspacing="0" class="table table-bordered" style="margin-top: 15px;">
-        @if (!string.IsNullOrEmpty(Model.BankName))
-        {
-            <tr>
-                <td><strong>@Model.BankNameLabel</strong></td>
-                <td>@Model.BankName</td>
-            </tr>
+
+<section class="bank-transfer-payment-info" aria-labelledby="bank-transfer-title">
+    <style>
+        .bank-transfer-payment-info {
+            --bt-ink: #302014;
+            --bt-muted: #766b62;
+            --bt-line: #eee7df;
+            --bt-accent: #795638;
+            width: 100%;
+            padding: clamp(20px, 4vw, 32px);
+            border: 1px solid #eee9e3;
+            border-radius: 18px;
+            background: #fff;
+            color: var(--bt-ink);
+            box-shadow: 0 14px 38px rgba(48, 32, 20, .07);
+            text-align: left;
         }
-        @if (!string.IsNullOrEmpty(Model.AccountHolder))
-        {
-            <tr>
-                <td><strong>@Model.AccountHolderLabel</strong></td>
-                <td>@Model.AccountHolder</td>
-            </tr>
+        .bank-transfer-payment-info__heading { margin: 0 0 7px; color: var(--bt-ink); font-size: 21px; font-weight: 600; letter-spacing: -.025em; }
+        .bank-transfer-payment-info__intro { margin: 0; color: var(--bt-muted); font-size: 14px; line-height: 1.65; }
+        .bank-transfer-payment-info__accounts { display: grid; gap: 12px; }
+        .bank-transfer-payment-info__account { padding: 17px 18px; border: 1px solid var(--bt-line); border-radius: 13px; background: #fff; }
+        .bank-transfer-payment-info__account-head { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+        .bank-transfer-payment-info__bank-mark {
+            display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: 0 0 38px;
+            border-radius: 11px; background: #f6f1eb; color: var(--bt-accent); font-size: 13px; font-weight: 700;
         }
-        @if (!string.IsNullOrEmpty(Model.Iban))
-        {
-            <tr>
-                <td><strong>@Model.IbanLabel</strong></td>
-                <td>@Model.Iban</td>
-            </tr>
+        .bank-transfer-payment-info__account h4 { margin: 0; color: var(--bt-ink); font-size: 15px; font-weight: 600; }
+        .bank-transfer-payment-info__account dl { display: grid; grid-template-columns: minmax(86px, .32fr) minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: 13px; line-height: 1.5; }
+        .bank-transfer-payment-info__account dt { color: var(--bt-muted); }
+        .bank-transfer-payment-info__account dd { min-width: 0; margin: 0; color: var(--bt-ink); overflow-wrap: anywhere; }
+        .bank-transfer-payment-info__iban { font-weight: 600; letter-spacing: .025em; }
+        .bank-transfer-payment-info__copy-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .bank-transfer-payment-info__copy {
+            display: inline-flex; align-items: center; justify-content: center; flex: 0 0 32px; width: 32px; height: 32px;
+            padding: 0; border: 1px solid var(--bt-line); border-radius: 9px; background: #fff; color: var(--bt-accent);
+            cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease;
         }
-        @if (!string.IsNullOrEmpty(Model.BranchCode))
-        {
-            <tr>
-                <td><strong>@Model.BranchCodeLabel</strong></td>
-                <td>@Model.BranchCode</td>
-            </tr>
+        .bank-transfer-payment-info__copy:hover { border-color: #d7c5b3; background: #faf6f1; }
+        .bank-transfer-payment-info__copy svg { width: 16px; height: 16px; }
+        .bank-transfer-payment-info__copy .copy-success-icon { display: none; }
+        .bank-transfer-payment-info__copy[data-copied="true"] { border-color: #cfe3d6; background: #f0f8f2; color: #287448; }
+        .bank-transfer-payment-info__copy[data-copied="true"] .copy-default-icon { display: none; }
+        .bank-transfer-payment-info__copy[data-copied="true"] .copy-success-icon { display: block; }
+        @@media (max-width: 480px) {
+            .bank-transfer-payment-info { padding: 18px; border-radius: 14px; }
+            .bank-transfer-payment-info__account { padding: 14px; }
+            .bank-transfer-payment-info__account dl { grid-template-columns: 1fr; gap: 3px; }
+            .bank-transfer-payment-info__account dd + dt { margin-top: 7px; }
         }
-    </table>
-}
+    </style>
+    <h3 class="bank-transfer-payment-info__heading" id="bank-transfer-title">@T("Plugins.Payments.BankTransfer.PaymentInfo.Title")</h3>
+    <p class="bank-transfer-payment-info__intro">@T("Plugins.Payments.BankTransfer.PaymentInfo.Instructions")</p>
+    <div class="bank-transfer-payment-info__accounts">
+        @foreach (var account in Model.Accounts)
+        {
+            <article class="bank-transfer-payment-info__account">
+                <div class="bank-transfer-payment-info__account-head">
+                    <span class="bank-transfer-payment-info__bank-mark" aria-hidden="true">@(account.BankName == "DenizBank" ? "DB" : "KT")</span>
+                    <h4>@account.BankName</h4>
+                </div>
+                <dl>
+                    <dt>@T("Plugins.Payments.BankTransfer.PaymentInfo.AccountHolder")</dt>
+                    <dd class="bank-transfer-payment-info__copy-row">
+                        <span>@account.AccountHolder</span>
+                        <button type="button" class="bank-transfer-payment-info__copy" data-copy-value="@account.AccountHolder" aria-label="Hesap adını kopyala" title="Hesap adını kopyala">
+                            <svg class="copy-default-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="1.7"/></svg>
+                            <svg class="copy-success-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                    </dd>
+                    <dt>@T("Plugins.Payments.BankTransfer.PaymentInfo.Iban")</dt>
+                    <dd class="bank-transfer-payment-info__copy-row">
+                        <strong class="bank-transfer-payment-info__iban" dir="ltr">@account.Iban</strong>
+                        <button type="button" class="bank-transfer-payment-info__copy" data-copy-value="@account.Iban" aria-label="IBAN numarasını kopyala" title="IBAN'ı kopyala">
+                            <svg class="copy-default-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="1.7"/></svg>
+                            <svg class="copy-success-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                    </dd>
+                </dl>
+            </article>
+        }
+    </div>
+</section>
+
+<script>
+    (function () {
+        if (window.bankTransferIbanCopyBound) return;
+        window.bankTransferIbanCopyBound = true;
+
+        async function copyText(value) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(value);
+                return;
+            }
+
+            var helper = document.createElement('textarea');
+            helper.value = value;
+            helper.setAttribute('readonly', '');
+            helper.style.position = 'fixed';
+            helper.style.opacity = '0';
+            document.body.appendChild(helper);
+            helper.select();
+            var copied = document.execCommand('copy');
+            helper.remove();
+            if (!copied) throw new Error('Copy failed');
+        }
+
+        document.addEventListener('click', async function (event) {
+            var button = event.target.closest('.bank-transfer-payment-info__copy');
+            if (!button) return;
+
+            try {
+                await copyText(button.getAttribute('data-copy-value'));
+                var originalLabel = button.getAttribute('aria-label');
+                var originalTitle = button.getAttribute('title');
+                button.setAttribute('data-copied', 'true');
+                button.setAttribute('aria-label', 'Kopyalandı');
+                button.setAttribute('title', 'Kopyalandı');
+                window.setTimeout(function () {
+                    button.removeAttribute('data-copied');
+                    button.setAttribute('aria-label', originalLabel);
+                    button.setAttribute('title', originalTitle);
+                }, 1800);
+            } catch (error) {
+                button.setAttribute('title', 'Kopyalama başarısız oldu');
+            }
+        });
+    })();
+</script>

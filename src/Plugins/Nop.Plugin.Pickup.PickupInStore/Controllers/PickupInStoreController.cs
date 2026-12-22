@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Nop.Core.Domain.Common;
 using Nop.Core.Domain.Directory;
@@ -84,6 +84,7 @@ public class PickupInStoreController : BasePluginController
     }
 
     [CheckPermission(StandardPermission.Configuration.MANAGE_SHIPPING_SETTINGS)]
+    [ValidateQueryParams]
     public async Task<IActionResult> Create()
     {
         var model = new StorePickupPointModel
@@ -150,6 +151,7 @@ public class PickupInStoreController : BasePluginController
     }
 
     [CheckPermission(StandardPermission.Configuration.MANAGE_SHIPPING_SETTINGS)]
+    [ValidateQueryParams]
     public async Task<IActionResult> Edit(int id)
     {
         var pickupPoint = await _storePickupPointService.GetStorePickupPointByIdAsync(id);

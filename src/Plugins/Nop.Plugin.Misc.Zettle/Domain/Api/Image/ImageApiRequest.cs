@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Zettle.Domain.Api.Image;
+namespace Nop.Plugin.Misc.Zettle.Domain.Api.Image;
 
 /// <summary>
 /// Represents base request to Image API

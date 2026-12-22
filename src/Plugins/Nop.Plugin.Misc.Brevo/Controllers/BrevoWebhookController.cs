@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Plugin.Misc.Brevo.Services;
 
 namespace Nop.Plugin.Misc.Brevo.Controllers;

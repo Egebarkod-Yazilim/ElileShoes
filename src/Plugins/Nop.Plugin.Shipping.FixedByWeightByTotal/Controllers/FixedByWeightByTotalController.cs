@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Nop.Core.Domain.Directory;
@@ -264,6 +264,7 @@ public class FixedByWeightByTotalController : BasePluginController
     }
 
     [CheckPermission(StandardPermission.Configuration.MANAGE_SHIPPING_SETTINGS)]
+    [ValidateQueryParams]
     public async Task<IActionResult> AddRateByWeightByTotalPopup()
     {
         var model = new ShippingByWeightByTotalModel
@@ -329,6 +330,7 @@ public class FixedByWeightByTotalController : BasePluginController
     }
 
     [CheckPermission(StandardPermission.Configuration.MANAGE_SHIPPING_SETTINGS)]
+    [ValidateQueryParams]
     public async Task<IActionResult> EditRateByWeightByTotalPopup(int id)
     {
         var sbw = await _shippingByWeightService.GetByIdAsync(id);

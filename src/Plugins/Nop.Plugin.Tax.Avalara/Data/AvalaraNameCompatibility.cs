@@ -1,4 +1,4 @@
-﻿using Nop.Data.Mapping;
+using Nop.Data.Mapping;
 using Nop.Plugin.Tax.Avalara.Domain;
 
 namespace Nop.Plugin.Tax.Avalara.Data;

@@ -1,0 +1,487 @@
+/* Colors sampled from the approved payment reference. */
+.html-bank-transfer-completed {
+  --sn-bank-page: #fbf6f2;
+  --sn-bank-panel: #f7f0ea;
+  --sn-bank-card: #faf5f1;
+  --sn-bank-status: #f2e0d4;
+  --sn-bank-line: #dfd1c8;
+  --sn-bank-divider: #cec1bb;
+  --sn-bank-ink: #24170f;
+  --sn-bank-accent: #835e43;
+}
+.html-bank-transfer-completed .master-wrapper-content,
+.html-bank-transfer-completed .center-1,
+.html-bank-transfer-completed .checkout-data { width: 100%; max-width: none; padding: 0; margin: 0; }
+.html-bank-transfer-completed .order-completed-page { background: var(--sn-bank-page, #fbf6f2); padding: 0; }
+.sn-bank-completed { box-sizing: border-box; max-width: 1024px; padding: 54px 78px 36px; margin: 0 auto; color: var(--sn-bank-ink, #24170f); background: var(--sn-bank-page, #fbf6f2); font-family: Arial, Helvetica, sans-serif; text-align: left; font-size: 18px; line-height: 1.5; }
+.sn-bank-completed *, .sn-bank-completed *::before, .sn-bank-completed *::after { box-sizing: border-box; }
+.sn-bank-completed__brand { font-family: "Poppins", Arial, sans-serif; font-size: clamp(30px, 4.3vw, 46px); font-weight: 500; letter-spacing: -.045em; line-height: 1.2; }
+.sn-bank-completed__eyebrow { margin: 38px 0 0; font-size: 17px; letter-spacing: .2em; text-transform: uppercase; }
+.sn-bank-completed__eyebrow::after { content: ""; display: block; width: 46px; height: 1px; background: var(--sn-bank-divider, #cec1bb); margin-top: 17px; }
+.sn-bank-completed h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 4.1vw, 42px); font-weight: 400; line-height: 1.16; letter-spacing: -.015em; max-width: 760px; margin: 50px 0 38px; color: var(--sn-bank-ink, #24170f); text-transform: none; }
+.sn-bank-completed__intro strong { font-weight: 600; }
+.sn-bank-completed__intro p { margin: 0; }
+.sn-bank-completed__summary { display: grid; grid-template-columns: 1fr 1.15fr 1.15fr; margin: 38px -24px 46px; padding: 24px 18px; background: var(--sn-bank-panel, #f7f0ea); border-radius: 5px; }
+.sn-bank-completed__summary > div { padding: 0 18px; min-width: 0; }
+.sn-bank-completed__summary > div + div { border-left: 1px solid var(--sn-bank-line, #dfd1c8); }
+.sn-bank-completed__summary dt { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; margin-bottom: 12px; }
+.sn-bank-completed__summary dd { margin: 0; font-size: clamp(24px, 3.4vw, 36px); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.sn-bank-completed__status { display: inline-block; border-radius: 24px; padding: 7px 14px; background: var(--sn-bank-status, #f2e0d4); font-size: 17px; font-weight: 400; }
+.sn-bank-completed__banks > h2 { font: 400 clamp(27px, 3.3vw, 34px)/1.2 Georgia, "Times New Roman", serif; margin: 0 0 8px; color: var(--sn-bank-ink, #24170f); text-transform: none; }
+.sn-bank-completed__banks > p { margin: 0 0 24px; }
+.sn-bank-completed__account { display: grid; grid-template-columns: 175px minmax(0, 1fr) 36px; align-items: center; gap: 24px; padding: 24px 0; }
+.sn-bank-completed__account + .sn-bank-completed__account { border-top: 1px solid var(--sn-bank-line, #dfd1c8); }
+.sn-bank-completed__account h3 { font: 600 26px/1.25 Georgia, "Times New Roman", serif; margin: 0; color: var(--sn-bank-ink, #24170f); }
+.sn-bank-completed__account dl { margin: 0; padding-left: 32px; border-left: 1px solid var(--sn-bank-divider, #cec1bb); min-width: 0; }
+.sn-bank-completed__account dt { font-size: 11px; text-transform: uppercase; letter-spacing: .16em; line-height: 1.4; margin-top: 10px; }
+.sn-bank-completed__account dt:first-child { margin-top: 0; }
+.sn-bank-completed__account dd { margin: 2px 0 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.sn-bank-completed__account .sn-bank-completed__iban { font-size: 18px; font-weight: 600; letter-spacing: .025em; user-select: all; }
+.sn-bank-completed__copy { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--sn-bank-accent, #835e43); cursor: pointer; align-self: end; }
+.sn-bank-completed__copy svg { width: 23px; height: 23px; }
+.sn-bank-completed__copy:hover { border-color: #d2bda8; background: #f0e8de; }
+.sn-bank-completed__copy:focus-visible, .sn-bank-completed__action a:focus-visible { outline: 2px solid #6e4520; outline-offset: 4px; }
+.sn-bank-completed__copy[data-copied="true"] { background: #e4eadf; color: #315b2d; }
+.sn-bank-completed__notice { display: flex; align-items: center; gap: 28px; background: var(--sn-bank-panel, #f7f0ea); padding: 28px 34px; margin: 35px -24px 0; border-radius: 6px; }
+.sn-bank-completed__info { font: italic 25px Georgia, serif; border: 1px solid var(--sn-bank-accent, #835e43); width: 34px; height: 34px; border-radius: 50%; text-align: center; line-height: 32px; flex-shrink: 0; color: var(--sn-bank-accent, #835e43); }
+.sn-bank-completed__notice > div { padding-left: 28px; border-left: 1px solid var(--sn-bank-divider, #cec1bb); }
+.sn-bank-completed__notice h2 { margin: 0 0 14px; text-transform: uppercase; font: italic 400 18px/1.5 Arial, Helvetica, sans-serif; letter-spacing: .2em; color: var(--sn-bank-ink, #24170f); }
+.sn-bank-completed__notice ul { list-style: disc; padding-left: 22px; margin: 0; }
+.sn-bank-completed__notice p { font-style: italic; margin: 16px 0 0; font-size: 16px; }
+.sn-bank-completed__live { min-height: 24px; text-align: center; font-size: 12px; margin-top: 8px; color: #6e4520; }
+.sn-bank-completed__action { display: flex; justify-content: center; margin: 12px 0 45px; }
+.sn-bank-completed__action a { display: inline-block; background: linear-gradient(110deg, #88563b, #8a583d); color: #fff; text-transform: uppercase; text-align: center; font-size: 16px; letter-spacing: .22em; padding: 15px 42px; border-radius: 3px; text-decoration: none; transition: background .2s; }
+.sn-bank-completed__action a:hover { background: #77492f; }
+.sn-bank-completed__footer { display: flex; align-items: center; gap: 40px; border-top: 1px solid var(--sn-bank-line, #dfd1c8); padding-top: 25px; font-size: 13px; }
+.sn-bank-completed__footer a { color: var(--sn-bank-ink, #24170f); text-decoration: none; border-left: 1px solid var(--sn-bank-divider, #cec1bb); padding-left: 35px; }
+.sn-bank-completed__monogram { color: #916c4e; font: 500 32px/1 Georgia, serif; letter-spacing: -.15em; }
+@media (max-width: 700px) {
+  .sn-bank-completed { padding: 32px 22px 26px; font-size: 15px; }
+  .sn-bank-completed__eyebrow { margin-top: 25px; font-size: 11px; letter-spacing: .14em; }
+  .sn-bank-completed h1 { margin: 32px 0 25px; font-size: clamp(28px, 5.5vw, 36px); }
+  .sn-bank-completed__summary { margin: 28px -6px 30px; padding: 18px 2px; }
+  .sn-bank-completed__summary > div { padding: 0 9px; }
+  .sn-bank-completed__summary dt { font-size: 9px; letter-spacing: .1em; }
+  .sn-bank-completed__summary dd { font-size: 20px; }
+  .sn-bank-completed__status { font-size: 12px; padding: 5px 8px; }
+  .sn-bank-completed__account { grid-template-columns: 86px minmax(0, 1fr) 29px; gap: 12px; padding: 18px 12px; margin: 12px -6px; border: 1px solid var(--sn-bank-line, #dfd1c8); border-radius: 12px; }
+  .sn-bank-completed__account + .sn-bank-completed__account { border-top-color: var(--sn-bank-line, #dfd1c8); }
+  .sn-bank-completed__account h3 { font-size: 22px; }
+  .sn-bank-completed__account dl { padding-left: 12px; }
+  .sn-bank-completed__account dd { font-size: 13px; }
+  .sn-bank-completed__account .sn-bank-completed__iban { font-size: 12px; letter-spacing: 0; }
+  .sn-bank-completed__copy { width: 29px; height: 32px; border-color: var(--sn-bank-line, #dfd1c8); }
+  .sn-bank-completed__copy svg { width: 19px; height: 19px; }
+  .sn-bank-completed__notice { gap: 13px; padding: 20px 16px; margin: 24px -6px 0; }
+  .sn-bank-completed__notice > div { padding-left: 15px; }
+  .sn-bank-completed__notice h2 { font-size: 12px; letter-spacing: .14em; }
+  .sn-bank-completed__notice p { font-size: 13px; }
+  .sn-bank-completed__info { width: 26px; height: 26px; line-height: 24px; font-size: 20px; }
+  .sn-bank-completed__action a { width: 100%; padding: 14px 16px; font-size: 13px; }
+  .sn-bank-completed__footer { gap: 18px; font-size: 11px; }
+  .sn-bank-completed__footer a { padding-left: 17px; }
+  .sn-bank-completed__monogram { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { .sn-bank-completed__action a { transition: none; } }
+
+.sn-bank-completed__monogram { display: inline-flex; align-items: center; flex-shrink: 0; }
+.sn-bank-completed__monogram img { display: block; width: 45px; height: auto; }
+@media (max-width: 700px) { .sn-bank-completed__monogram img { width: 34px; } }
+
+/* Page-specific typography, independent of the global checkout headings. */
+.html-bank-transfer-completed .sn-bank-completed {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.html-bank-transfer-completed .sn-bank-completed__brand {
+  font-size: 34px !important;
+  line-height: 1.2;
+  font-weight: 500;
+}
+.html-bank-transfer-completed .sn-bank-completed__eyebrow {
+  font-size: 12px !important;
+  letter-spacing: .18em;
+}
+.html-bank-transfer-completed .sn-bank-completed h1,
+.html-bank-transfer-completed .sn-bank-completed__banks > h2,
+.html-bank-transfer-completed .sn-bank-completed__account h3 {
+  font-family: Georgia, "Times New Roman", serif !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+.html-bank-transfer-completed .sn-bank-completed h1 {
+  font-size: 32px !important;
+  font-weight: 400 !important;
+  line-height: 1.22 !important;
+  max-width: 660px;
+  margin: 36px 0 26px;
+}
+.html-bank-transfer-completed .sn-bank-completed__banks > h2 {
+  font-size: 26px !important;
+  font-weight: 400 !important;
+  line-height: 1.3;
+}
+.html-bank-transfer-completed .sn-bank-completed__account h3 {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  line-height: 1.3;
+}
+.html-bank-transfer-completed .sn-bank-completed__intro,
+.html-bank-transfer-completed .sn-bank-completed__intro p,
+.html-bank-transfer-completed .sn-bank-completed__banks > p,
+.html-bank-transfer-completed .sn-bank-completed__notice li {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px !important;
+  line-height: 1.65;
+}
+.html-bank-transfer-completed .sn-bank-completed__account dd {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px !important;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.html-bank-transfer-completed .sn-bank-completed__account .sn-bank-completed__iban {
+  font-size: 14px !important;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.html-bank-transfer-completed .sn-bank-completed__summary dt,
+.html-bank-transfer-completed .sn-bank-completed__account dt {
+  font-size: 10px !important;
+  font-weight: 400;
+}
+.html-bank-transfer-completed .sn-bank-completed__summary dd {
+  font-size: 26px !important;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.html-bank-transfer-completed .sn-bank-completed__status {
+  font-size: 13px !important;
+  line-height: 1.4;
+}
+.html-bank-transfer-completed .sn-bank-completed__notice h2 {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400;
+  letter-spacing: .16em;
+}
+.html-bank-transfer-completed .sn-bank-completed__notice p {
+  font-size: 13px !important;
+  line-height: 1.6;
+}
+.html-bank-transfer-completed .sn-bank-completed__action a {
+  font-size: 12px !important;
+  letter-spacing: .18em;
+  padding: 14px 36px;
+}
+.html-bank-transfer-completed .sn-bank-completed__footer {
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .html-bank-transfer-completed .sn-bank-completed__brand { font-size: 28px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__eyebrow { font-size: 10px !important; }
+  .html-bank-transfer-completed .sn-bank-completed h1 { font-size: 26px !important; margin: 28px 0 22px; }
+  .html-bank-transfer-completed .sn-bank-completed__banks > h2 { font-size: 23px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__account h3 { font-size: 18px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__intro,
+  .html-bank-transfer-completed .sn-bank-completed__intro p,
+  .html-bank-transfer-completed .sn-bank-completed__banks > p,
+  .html-bank-transfer-completed .sn-bank-completed__notice li { font-size: 13px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__account dd { font-size: 12px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__account .sn-bank-completed__iban { font-size: 12px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__summary dd { font-size: 22px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__summary dt { font-size: 9px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__status { font-size: 11px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__notice h2 { font-size: 12px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__notice p { font-size: 12px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__action a { font-size: 11px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__footer { font-size: 10px; }
+}
+/* Mobile bank account layout matches the two-column reference. */
+@media (max-width: 700px) {
+  .sn-bank-completed { padding: 28px 24px 26px; }
+  .sn-bank-completed__summary { grid-template-columns: 1fr 1.15fr 1.15fr; align-items: stretch; }
+  .sn-bank-completed__summary > div { display: flex; flex-direction: column; justify-content: space-between; }
+  .sn-bank-completed__summary dt { line-height: 1.5; }
+  .sn-bank-completed__summary dd { margin-top: 4px; }
+  .sn-bank-completed__account {
+    position: relative;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    padding: 18px 14px;
+    margin: 12px -6px;
+    border: 1px solid var(--sn-bank-line, #dfd1c8);
+    border-radius: 12px;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__account h3 {
+    grid-column: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 13px !important;
+    white-space: nowrap;
+    line-height: 1.3;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .sn-bank-completed__account dl {
+    grid-column: 2;
+    min-width: 0;
+    padding-left: 10px;
+    border-left: 1px solid var(--sn-bank-divider, #cec1bb);
+    margin: 0;
+  }
+  .sn-bank-completed__account dd:not(.sn-bank-completed__iban) { padding-right: 27px; }
+  .sn-bank-completed__account dt { font-size: 9px !important; line-height: 1.4; }
+  .sn-bank-completed__account .sn-bank-completed__iban {
+    line-height: 1.6;
+    overflow-wrap: normal;
+    word-break: normal;
+    white-space: normal;
+    font-size: 11px !important;
+    letter-spacing: 0;
+  }
+  .sn-bank-completed__copy {
+    position: absolute;
+    right: 10px;
+    top: 36px;
+    width: 29px;
+    height: 32px;
+    border: 1px solid var(--sn-bank-line, #dfd1c8);
+    border-radius: 9px;
+    background: var(--sn-bank-page, #fbf6f2);
+  }
+  .sn-bank-completed__notice { align-items: center; padding: 22px 16px; }
+  .sn-bank-completed__notice > div { padding-left: 16px; }
+  .sn-bank-completed__notice h2 { margin-bottom: 12px; }
+  .sn-bank-completed__action { margin: 16px 0 35px; }
+  .sn-bank-completed__action a { width: 86%; border-radius: 7px; }
+  .sn-bank-completed__footer { justify-content: space-between; gap: 12px; }
+  .sn-bank-completed__footer a { padding-left: 14px; }
+}
+@media (max-width: 359px) {
+  .sn-bank-completed { padding-left: 18px; padding-right: 18px; }
+  .sn-bank-completed__account { grid-template-columns: max-content minmax(0, 1fr); gap: 10px; padding-left: 10px; padding-right: 10px; }
+  .sn-bank-completed__account dl { padding-left: 10px; }
+
+  .sn-bank-completed__footer { gap: 8px; }
+  .sn-bank-completed__footer a { padding-left: 10px; }
+}
+/* Keep IBANs readable and use the space released by compact bank names. */
+@media (max-width: 700px) {
+  .html-bank-transfer-completed .sn-bank-completed__account .sn-bank-completed__iban {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1.6;
+    letter-spacing: 0;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .sn-bank-completed__copy { top: 18px; }
+}
+/* Compact copy buttons with a soft frame. */
+.html-bank-transfer-completed .sn-bank-completed__copy {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sn-bank-line, #dfd1c8);
+  border-radius: 8px;
+  background: var(--sn-bank-card, #faf5f1);
+  color: var(--sn-bank-accent, #835e43);
+  box-shadow: 0 1px 3px rgba(91, 62, 37, .04);
+}
+.html-bank-transfer-completed .sn-bank-completed__copy svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.html-bank-transfer-completed .sn-bank-completed__copy:hover {
+  background: #f0e7dd;
+  border-color: #ccb69e;
+}
+.html-bank-transfer-completed .sn-bank-completed__copy[data-copied="true"] {
+  color: #42633d;
+  border-color: #d1ddcb;
+  background: #eef3e9;
+}
+@media (max-width: 700px) {
+  .html-bank-transfer-completed .sn-bank-completed__copy {
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+.html-bank-transfer-completed .sn-bank-completed__account {
+  background: var(--sn-bank-card, #faf5f1);
+}
+.html-bank-transfer-completed .sn-bank-completed__monogram img {
+  filter: none;
+}
+/* Desktop proportions and colors from the supplied 1024px reference. */
+@media (min-width: 701px) {
+  .html-bank-transfer-completed {
+    --sn-bank-page: #f9f5f2;
+    --sn-bank-panel: #f5eee8;
+    --sn-bank-card: #f9f5f2;
+    --sn-bank-status: #eedfd2;
+    --sn-bank-divider: #c2b9b4;
+    --sn-bank-line: #d2c3b8;
+  }
+  .html-bank-transfer-completed .sn-bank-completed { max-width: 1024px; padding: 54px 78px 36px; }
+  .html-bank-transfer-completed .sn-bank-completed__brand { font-size: 46px !important; font-weight: 500; letter-spacing: -.045em; }
+  .html-bank-transfer-completed .sn-bank-completed__eyebrow { font-size: 19px !important; margin-top: 45px; letter-spacing: .17em; line-height: 1.4; }
+  .html-bank-transfer-completed .sn-bank-completed h1 { font-size: 42px !important; line-height: 1.16 !important; max-width: 760px; margin: 50px 0 38px; }
+  .html-bank-transfer-completed .sn-bank-completed__intro,
+  .html-bank-transfer-completed .sn-bank-completed__intro p,
+  .html-bank-transfer-completed .sn-bank-completed__banks > p,
+  .html-bank-transfer-completed .sn-bank-completed__notice li { font-size: 20px !important; line-height: 1.5; }
+  .html-bank-transfer-completed .sn-bank-completed__intro strong { font-weight: 600; }
+  .html-bank-transfer-completed .sn-bank-completed__summary { margin: 38px -24px 54px; padding: 24px 36px; grid-template-columns: 1fr 1.35fr 1.1fr; }
+  .html-bank-transfer-completed .sn-bank-completed__summary > div { padding: 0 30px; }
+  .html-bank-transfer-completed .sn-bank-completed__summary dt { font-size: 14px !important; letter-spacing: .13em; margin-bottom: 14px; }
+  .html-bank-transfer-completed .sn-bank-completed__summary dd { font-size: 36px !important; line-height: 1.2; }
+  .html-bank-transfer-completed .sn-bank-completed__status { font-size: 18px !important; padding: 7px 17px; line-height: 1.3; white-space: nowrap; }
+  .html-bank-transfer-completed .sn-bank-completed__banks > h2 { font-size: 34px !important; line-height: 1.2; }
+  .html-bank-transfer-completed .sn-bank-completed__account { grid-template-columns: 179px minmax(0, 1fr) 30px; gap: 24px; padding: 22px 4px; }
+  .html-bank-transfer-completed .sn-bank-completed__account h3 { font-size: 26px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__account dl { padding-left: 52px; }
+  .html-bank-transfer-completed .sn-bank-completed__account dt { font-size: 12px !important; letter-spacing: .16em; }
+  .html-bank-transfer-completed .sn-bank-completed__account dd { font-size: 16px !important; line-height: 1.4; }
+  .html-bank-transfer-completed .sn-bank-completed__account .sn-bank-completed__iban { font-size: 20px !important; line-height: 1.4; font-weight: 600 !important; letter-spacing: .02em; }
+  .html-bank-transfer-completed .sn-bank-completed__copy { width: 30px; height: 30px; border-color: transparent; background: transparent; box-shadow: none; padding: 3px; }
+  .html-bank-transfer-completed .sn-bank-completed__copy svg { width: 23px; height: 23px; }
+  .html-bank-transfer-completed .sn-bank-completed__notice { padding: 28px 56px; gap: 0; margin-top: 27px; }
+  .html-bank-transfer-completed .sn-bank-completed__info { display: none; }
+  .html-bank-transfer-completed .sn-bank-completed__notice > div { padding-left: 34px; }
+  .html-bank-transfer-completed .sn-bank-completed__notice h2 { font-size: 20px !important; font-style: italic; font-weight: 400; letter-spacing: .17em; }
+  .html-bank-transfer-completed .sn-bank-completed__notice p { font-size: 18px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__action a { font-size: 17px !important; padding: 14px 36px; min-width: 448px; border-radius: 3px; background: linear-gradient(110deg, #88563b, #8a5a3c); }
+  .html-bank-transfer-completed .sn-bank-completed__footer { gap: 46px; padding-top: 36px; font-size: 16px; }
+  .html-bank-transfer-completed .sn-bank-completed__footer a { padding-left: 46px; }
+  .html-bank-transfer-completed .sn-bank-completed__monogram img { width: 54px; filter: none; }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .html-bank-transfer-completed .sn-bank-completed { padding-left: 44px; padding-right: 44px; }
+  .html-bank-transfer-completed .sn-bank-completed__summary { padding-left: 12px; padding-right: 12px; }
+  .html-bank-transfer-completed .sn-bank-completed__summary > div { padding-left: 18px; padding-right: 18px; }
+  .html-bank-transfer-completed .sn-bank-completed__summary dt { font-size: 11px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__summary dd { font-size: 29px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__status { font-size: 15px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__account { grid-template-columns: 145px minmax(0, 1fr) 28px; gap: 16px; }
+  .html-bank-transfer-completed .sn-bank-completed__account dl { padding-left: 22px; }
+  .html-bank-transfer-completed .sn-bank-completed__account .sn-bank-completed__iban { font-size: 16px !important; }
+}
+
+.sn-bank-completed__brand img { display: block; width: 294px; max-width: 100%; height: auto; filter: brightness(0); }
+@media (max-width: 700px) { .sn-bank-completed__brand img { width: 220px; } }
+
+@media (min-width: 701px) {
+  .html-bank-transfer-completed .sn-bank-completed__banks > p { margin-bottom: 4px; }
+}
+.html-bank-transfer-completed .sn-bank-completed__monogram img { filter: none; }
+
+/* Header and summary proportions for compact desktop screens. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .html-bank-transfer-completed .sn-bank-completed {
+    padding: 24px 47px 32px;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__brand img {
+    width: 242px;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__eyebrow {
+    margin-top: 32px;
+    font-size: 14px !important;
+    line-height: 1.4;
+    letter-spacing: .18em;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__eyebrow::after {
+    width: 39px;
+    margin-top: 17px;
+  }
+  .html-bank-transfer-completed .sn-bank-completed h1 {
+    font-size: 36px !important;
+    max-width: 680px;
+    margin: 43px 0 36px;
+    line-height: 1.16 !important;
+    text-wrap: pretty;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__intro,
+  .html-bank-transfer-completed .sn-bank-completed__intro p {
+    font-size: 17px !important;
+    line-height: 1.5;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__intro {
+    max-width: 690px;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__summary {
+    margin: 28px -20px 38px;
+    padding: 20px 0;
+    grid-template-columns: 1fr 1.1fr 1.05fr;
+    border-radius: 4px;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__summary > div {
+    padding: 0 40px;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__summary > div:nth-child(2) {
+    text-align: center;
+    padding: 0 12px;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__summary > div:last-child {
+    text-align: center;
+    padding: 0 20px;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__summary dt {
+    font-size: 12px !important;
+    letter-spacing: .13em;
+    margin-bottom: 14px;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__summary dd {
+    font-size: 30px !important;
+    line-height: 1.2;
+  }
+  .html-bank-transfer-completed .sn-bank-completed__status {
+    font-size: 15px !important;
+    padding: 6px 16px;
+  }
+}
+@media (min-width: 701px) and (max-width: 780px) {
+  .html-bank-transfer-completed .sn-bank-completed { padding-left: 32px; padding-right: 32px; }
+  .html-bank-transfer-completed .sn-bank-completed__summary > div { padding-left: 25px; padding-right: 25px; }
+  .html-bank-transfer-completed .sn-bank-completed__summary dt { font-size: 10px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__summary dd { font-size: 27px !important; }
+}
+
+/* More compact desktop text while preserving legible payment details. */
+@media (min-width: 701px) {
+  .html-bank-transfer-completed .sn-bank-completed__eyebrow { font-size: 14px !important; }
+  .html-bank-transfer-completed .sn-bank-completed h1 { font-size: 32px !important; line-height: 1.2 !important; }
+  .html-bank-transfer-completed .sn-bank-completed__intro,
+  .html-bank-transfer-completed .sn-bank-completed__intro p,
+  .html-bank-transfer-completed .sn-bank-completed__banks > p,
+  .html-bank-transfer-completed .sn-bank-completed__notice li { font-size: 16px !important; line-height: 1.5; }
+  .html-bank-transfer-completed .sn-bank-completed__summary dt { font-size: 11px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__summary dd { font-size: 28px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__status { font-size: 14px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__banks > h2 { font-size: 26px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__account h3 { font-size: 20px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__account dd { font-size: 14px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__account .sn-bank-completed__iban { font-size: 16px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__account dt { font-size: 10px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__notice h2 { font-size: 16px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__notice p { font-size: 14px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__action a { font-size: 14px !important; }
+  .html-bank-transfer-completed .sn-bank-completed__footer { font-size: 13px; }
+}

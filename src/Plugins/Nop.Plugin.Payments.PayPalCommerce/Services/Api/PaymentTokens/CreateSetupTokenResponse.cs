@@ -1,4 +1,4 @@
-﻿using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
+using Nop.Plugin.Payments.PayPalCommerce.Services.Api.Models;
 
 namespace Nop.Plugin.Payments.PayPalCommerce.Services.Api.PaymentTokens;
 

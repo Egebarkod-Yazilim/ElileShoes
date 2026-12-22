@@ -1,4 +1,4 @@
-﻿using Nop.Web.Framework.Models;
+using Nop.Web.Framework.Models;
 
 namespace Nop.Plugin.MultiFactorAuth.GoogleAuthenticator.Models;
 

@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Zettle.Domain.Api.OAuth;
+namespace Nop.Plugin.Misc.Zettle.Domain.Api.OAuth;
 
 /// <summary>
 /// Represents base request to OAuth API

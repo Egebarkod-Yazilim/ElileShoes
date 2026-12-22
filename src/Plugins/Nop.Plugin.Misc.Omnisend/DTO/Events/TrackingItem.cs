@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 
 namespace Nop.Plugin.Misc.Omnisend.DTO.Events;
 

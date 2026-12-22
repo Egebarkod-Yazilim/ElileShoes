@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Zettle.Domain.Api.Product;
+namespace Nop.Plugin.Misc.Zettle.Domain.Api.Product;
 
 /// <summary>
 /// Represents base request to Product API

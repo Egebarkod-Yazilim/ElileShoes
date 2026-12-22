@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Zettle.Domain;
+namespace Nop.Plugin.Misc.Zettle.Domain;
 
 /// <summary>
 /// Represents an operation type enumeration

@@ -1,4 +1,4 @@
-﻿namespace Nop.Plugin.Misc.Zettle.Domain.Api.Secure;
+namespace Nop.Plugin.Misc.Zettle.Domain.Api.Secure;
 
 /// <summary>
 /// Represents base request to Secure API

@@ -1,4 +1,4 @@
-﻿using Nop.Services.ScheduleTasks;
+using Nop.Services.ScheduleTasks;
 
 namespace Nop.Plugin.Misc.Brevo.Services;
 
