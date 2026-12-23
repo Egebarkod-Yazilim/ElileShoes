@@ -3,7 +3,7 @@
 @{
     Layout = "";
     var announcementItems = (Model.AnnouncementText ?? string.Empty)
-        .Split(new[] { "|", "·", Environment.NewLine, ";" }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Split(new[] { '|', '·', '\r', '\n', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Where(s => !string.IsNullOrWhiteSpace(s))
         .ToList();
 

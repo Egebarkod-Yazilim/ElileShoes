@@ -57,11 +57,11 @@ public class PaymentBankTransferController : BasePaymentController
 
         var settings = await _settingService.LoadSettingAsync<BankTransferPaymentSettings>();
         settings.FirstBankName = model.FirstBankName.Trim();
-        settings.SecondBankName = model.SecondBankName.Trim();
+        settings.SecondBankName = model.SecondBankName?.Trim() ?? string.Empty;
         settings.KuveytTurkIban = model.KuveytTurkIban.Trim();
         settings.KuveytTurkAccountHolder = model.KuveytTurkAccountHolder.Trim();
-        settings.DenizBankIban = model.DenizBankIban.Trim();
-        settings.DenizBankAccountHolder = model.DenizBankAccountHolder.Trim();
+        settings.DenizBankIban = model.DenizBankIban?.Trim() ?? string.Empty;
+        settings.DenizBankAccountHolder = model.DenizBankAccountHolder?.Trim() ?? string.Empty;
 
         await _settingService.SaveSettingAsync(settings);
         await _settingService.ClearCacheAsync();

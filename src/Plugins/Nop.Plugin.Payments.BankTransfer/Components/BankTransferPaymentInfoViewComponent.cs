@@ -38,12 +38,14 @@ public class BankTransferPaymentInfoModel
                 AccountHolder = settings.KuveytTurkAccountHolder,
                 Iban = settings.KuveytTurkIban
             },
-            new BankTransferAccountModel
-            {
-                BankName = settings.SecondBankName,
-                AccountHolder = settings.DenizBankAccountHolder,
-                Iban = settings.DenizBankIban
-            }
+            .. (string.IsNullOrWhiteSpace(settings.SecondBankName) || string.IsNullOrWhiteSpace(settings.DenizBankIban) || string.IsNullOrWhiteSpace(settings.DenizBankAccountHolder)
+                ? Array.Empty<BankTransferAccountModel>()
+                : new[] { new BankTransferAccountModel
+                {
+                    BankName = settings.SecondBankName,
+                    AccountHolder = settings.DenizBankAccountHolder,
+                    Iban = settings.DenizBankIban
+                } })
         ]
     };
 }

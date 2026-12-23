@@ -346,7 +346,7 @@
                     <div class="card-header">@T("Plugins.Widgets.DYSHOESHome.Admin.Announcement")</div>
                     <div class="card-body">
                         <p class="text-muted">
-                            Bu metin header altında kayan yazı olarak görünür. Birden fazla mesaj için <strong>|</strong> ile ayırın.
+                            Her duyuruyu ayrı satıra yazın. Yeni duyuru eklemek için <strong>Enter</strong> tuşuna basın.
                         </p>
                         <div class="form-group row">
                             <div class="col-md-3"><nop-label asp-for="ShowAnnouncement" /></div>
@@ -354,7 +354,7 @@
                         </div>
                         <div class="form-group row">
                             <div class="col-md-3"><nop-label asp-for="AnnouncementText" /></div>
-                            <div class="col-md-9"><nop-editor asp-for="AnnouncementText" /></div>
+                            <div class="col-md-9"><textarea asp-for="AnnouncementText" class="form-control" rows="5"></textarea></div>
                         </div>
                         <div class="form-group row">
                             <div class="col-md-3"><nop-label asp-for="AnnouncementLinkUrl" /></div>
